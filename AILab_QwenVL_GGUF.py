@@ -727,11 +727,43 @@ def _unexpected_kwarg_names_from_type_error(exc: TypeError) -> list[str]:
     return names
 
 
+_MODEL_SPECIFIC_MMPROJ_HANDLER_KWARGS = ("force_reasoning", "enable_thinking")
+
+
+def _handler_declares_param(handler_cls, name: str) -> bool:
+    """Return True when handler_cls (or a forwarded __init__ in its MRO) declares `name` explicitly."""
+    named_kinds = (inspect.Parameter.POSITIONAL_OR_KEYWORD, inspect.Parameter.KEYWORD_ONLY)
+    if isinstance(handler_cls, type):
+        for cls in handler_cls.__mro__:
+            if cls is object:
+                continue
+            init = cls.__dict__.get("__init__")
+            if init is None:
+                continue
+            try:
+                params = inspect.signature(init).parameters
+            except Exception:
+                continue
+            param = params.get(name)
+            if param is not None and param.kind in named_kinds:
+                return True
+            if not any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values()):
+                break
+        return False
+
+    try:
+        param = inspect.signature(handler_cls).parameters.get(name)
+    except Exception:
+        return False
+    return param is not None and param.kind in named_kinds
+
+
 def _filter_mmproj_handler_kwargs(handler_cls, kwargs: dict) -> dict:
-    filtered = _filter_kwargs_for_callable(getattr(handler_cls, "__init__", handler_cls), kwargs)
-    handler_name = getattr(handler_cls, "__name__", "")
-    if "Qwen" not in handler_name:
-        filtered.pop("force_reasoning", None)
+    target = handler_cls.__init__ if isinstance(handler_cls, type) else handler_cls
+    filtered = _filter_kwargs_for_callable(target, kwargs)
+    for key in _MODEL_SPECIFIC_MMPROJ_HANDLER_KWARGS:
+        if key in filtered and not _handler_declares_param(handler_cls, key):
+            filtered.pop(key, None)
     return filtered
 
 
