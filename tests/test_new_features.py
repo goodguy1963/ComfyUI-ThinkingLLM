@@ -4099,47 +4099,31 @@ class TestGGUFWindllRuntimeFallback(unittest.TestCase):
         self.assertNotIn("force_reasoning", captured_chat_kwargs[0])
         self.assertIn("clip_model_path", captured_chat_kwargs[0])
 
-    def _run_strict_mmproj_loader_test(self, handler_map: dict, *, model_name: str, arch: str, enable_thinking: bool = True):
+    def _run_strict_mmproj_loader_test(self, handler_name: str, make_handler, *, model_name: str, arch: str, enable_thinking: bool = True):
         captured = []
         _unset = object()
 
         class StrictMTMDBaseHandler:
-            def __init__(
-                self,
-                mmproj_path=None,
-                verbose=True,
-                image_min_tokens=-1,
-                image_max_tokens=-1,
-                **kwargs,
-            ):
-                clip_model_path = kwargs.pop("clip_model_path", None)
+            def __init__(self, mmproj_path=None, verbose=True, image_min_tokens=-1, image_max_tokens=-1, **kwargs):
+                kwargs.pop("clip_model_path", None)
                 if kwargs:
                     unexpected = ", ".join(f"'{k}'" for k in kwargs.keys())
                     raise TypeError(
                         f"Initialization Error in {self.__class__.__name__}: Received unexpected keyword argument(s) {unexpected}."
                     )
-                captured.append(
-                    {
-                        "handler": self.__class__.__name__,
-                        "clip_model_path": clip_model_path,
-                        "mmproj_path": mmproj_path,
-                        "verbose": verbose,
-                        "image_min_tokens": image_min_tokens,
-                        "image_max_tokens": image_max_tokens,
-                    }
-                )
+                captured.append({"handler": self.__class__.__name__})
 
         class DummyLlama:
             def __init__(self, **kwargs):
                 pass
 
-        resolved_handlers = {name: factory(StrictMTMDBaseHandler, captured, _unset) for name, factory in handler_map.items()}
-        chat_format_module = build_stub_module("llama_cpp.llama_chat_format", **resolved_handlers)
+        handler_cls = make_handler(StrictMTMDBaseHandler, captured, _unset)
+        chat_format_module = build_stub_module("llama_cpp.llama_chat_format", **{handler_name: handler_cls})
         installer_module = build_stub_module(
             "AILab_LlamaCppInstaller",
             ensure_llama_cpp_backend=lambda *args, **kwargs: DummyLlama,
             format_llama_cpp_backend_info=lambda info=None: "stub backend",
-            get_last_llama_cpp_backend_info=lambda: {"gpu_offload": True, "vision_handlers": list(resolved_handlers)},
+            get_last_llama_cpp_backend_info=lambda: {"gpu_offload": True, "vision_handlers": [handler_name]},
             relax_windows_dll_directory_for_long_paths=contextlib.nullcontext,
         )
         stub_modules = build_loader_test_stubs()
@@ -4210,21 +4194,19 @@ class TestGGUFWindllRuntimeFallback(unittest.TestCase):
                     super().__init__(**kwargs)
                     if enable_thinking is not _unset:
                         captured[-1]["enable_thinking"] = enable_thinking
-                    captured[-1]["add_vision_id"] = add_vision_id
-                    captured[-1]["preserve_thinking"] = preserve_thinking
 
             return Qwen35ChatHandler
 
         captured = self._run_strict_mmproj_loader_test(
-            {"Qwen35ChatHandler": make_qwen35},
+            "Qwen35ChatHandler",
+            make_qwen35,
             model_name="Qwen3.5-4B-Q8_0.gguf",
             arch="qwen35",
             enable_thinking=False,
         )
         self.assertEqual(len(captured), 1)
         self.assertEqual(captured[0]["handler"], "Qwen35ChatHandler")
-        self.assertNotIn("force_reasoning", captured[0])
-        self.assertEqual(captured[0].get("enable_thinking"), False)
+        self.assertIs(captured[0].get("enable_thinking"), False)
 
     def test_qwen35_fallback_to_qwen3vl_handler_drops_enable_thinking_and_keeps_force_reasoning(self):
         def make_qwen3vl(StrictBase, captured, _unset):
@@ -4233,20 +4215,19 @@ class TestGGUFWindllRuntimeFallback(unittest.TestCase):
                     super().__init__(**kwargs)
                     if force_reasoning is not _unset:
                         captured[-1]["force_reasoning"] = force_reasoning
-                    captured[-1]["add_vision_id"] = add_vision_id
 
             return Qwen3VLChatHandler
 
         captured = self._run_strict_mmproj_loader_test(
-            {"Qwen3VLChatHandler": make_qwen3vl},
+            "Qwen3VLChatHandler",
+            make_qwen3vl,
             model_name="Qwen3.5-4B-Q8_0.gguf",
             arch="qwen35",
             enable_thinking=True,
         )
         self.assertEqual(len(captured), 1)
         self.assertEqual(captured[0]["handler"], "Qwen3VLChatHandler")
-        self.assertNotIn("enable_thinking", captured[0])
-        self.assertEqual(captured[0].get("force_reasoning"), False)
+        self.assertIs(captured[0].get("force_reasoning"), False)
 
     def test_qwen25vl_chat_handler_drops_force_reasoning(self):
         def make_qwen25vl(StrictBase, captured, _unset):
@@ -4256,15 +4237,14 @@ class TestGGUFWindllRuntimeFallback(unittest.TestCase):
             return Qwen25VLChatHandler
 
         captured = self._run_strict_mmproj_loader_test(
-            {"Qwen25VLChatHandler": make_qwen25vl},
+            "Qwen25VLChatHandler",
+            make_qwen25vl,
             model_name="Qwen2.5-VL-7B-Instruct-Q8_0.gguf",
             arch="qwen25vl",
             enable_thinking=True,
         )
         self.assertEqual(len(captured), 1)
         self.assertEqual(captured[0]["handler"], "Qwen25VLChatHandler")
-        self.assertNotIn("force_reasoning", captured[0])
-        self.assertNotIn("enable_thinking", captured[0])
 
     def test_filter_mmproj_handler_kwargs_handles_callables_and_mro_without_var_kwargs(self):
         with mock.patch.dict(sys.modules, build_loader_test_stubs(), clear=False):

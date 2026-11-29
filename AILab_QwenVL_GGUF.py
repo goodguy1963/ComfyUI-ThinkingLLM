@@ -728,42 +728,41 @@ def _unexpected_kwarg_names_from_type_error(exc: TypeError) -> list[str]:
 
 
 _MODEL_SPECIFIC_MMPROJ_HANDLER_KWARGS = ("force_reasoning", "enable_thinking")
+_NAMED_PARAM_KINDS = (inspect.Parameter.POSITIONAL_OR_KEYWORD, inspect.Parameter.KEYWORD_ONLY)
 
 
-def _handler_declares_param(handler_cls, name: str) -> bool:
-    """Return True when handler_cls (or a forwarded __init__ in its MRO) declares `name` explicitly."""
-    named_kinds = (inspect.Parameter.POSITIONAL_OR_KEYWORD, inspect.Parameter.KEYWORD_ONLY)
-    if isinstance(handler_cls, type):
-        for cls in handler_cls.__mro__:
-            if cls is object:
-                continue
-            init = cls.__dict__.get("__init__")
-            if init is None:
-                continue
-            try:
-                params = inspect.signature(init).parameters
-            except Exception:
-                continue
-            param = params.get(name)
-            if param is not None and param.kind in named_kinds:
-                return True
-            if not any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values()):
-                break
-        return False
-
-    try:
-        param = inspect.signature(handler_cls).parameters.get(name)
-    except Exception:
-        return False
-    return param is not None and param.kind in named_kinds
+def _declared_mmproj_handler_params(handler_cls) -> set[str]:
+    """Collect parameter names declared explicitly by a handler callable or its forwarded __init__ MRO."""
+    callables = (
+        [
+            init
+            for cls in handler_cls.__mro__
+            if cls is not object and (init := cls.__dict__.get("__init__")) is not None
+        ]
+        if isinstance(handler_cls, type)
+        else [handler_cls]
+    )
+    declared: set[str] = set()
+    for fn in callables:
+        try:
+            params = tuple(inspect.signature(fn).parameters.values())
+        except Exception:
+            continue
+        declared.update(p.name for p in params if p.kind in _NAMED_PARAM_KINDS)
+        if not any(p.kind == inspect.Parameter.VAR_KEYWORD for p in params):
+            break
+    return declared
 
 
 def _filter_mmproj_handler_kwargs(handler_cls, kwargs: dict) -> dict:
     target = handler_cls.__init__ if isinstance(handler_cls, type) else handler_cls
     filtered = _filter_kwargs_for_callable(target, kwargs)
-    for key in _MODEL_SPECIFIC_MMPROJ_HANDLER_KWARGS:
-        if key in filtered and not _handler_declares_param(handler_cls, key):
-            filtered.pop(key, None)
+    keys_to_check = [key for key in _MODEL_SPECIFIC_MMPROJ_HANDLER_KWARGS if key in filtered]
+    if keys_to_check:
+        declared = _declared_mmproj_handler_params(handler_cls)
+        for key in keys_to_check:
+            if key not in declared:
+                filtered.pop(key, None)
     return filtered
 
 
