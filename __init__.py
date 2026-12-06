@@ -47,12 +47,55 @@ if COMMERCIAL_RELEASE:
         old: new for old, new in LEGACY_NODE_REPLACEMENTS.items() if "GGUF" not in old
     }
 
+def _is_inside_package(path):
+    try:
+        package_root = os.path.realpath(current_dir)
+        return os.path.commonpath([package_root, os.path.realpath(path)]) == package_root
+    except (TypeError, ValueError):
+        return False
+
+
+def _foreign_module_conflict(module_name):
+    """Return the owner of an already-claimed module name, or None.
+
+    Modules here are registered in sys.modules under their bare file name. A
+    stray file such as server.py or folder_paths.py in this folder would
+    therefore replace the host application's module of the same name and break
+    every node pack loaded afterwards. Names that belong to something outside
+    this package are left alone.
+    """
+    main_file = getattr(sys.modules.get("__main__"), "__file__", None)
+    if main_file and os.path.splitext(os.path.basename(main_file))[0] == module_name:
+        if not _is_inside_package(main_file):
+            return main_file
+
+    existing = sys.modules.get(module_name)
+    if existing is None:
+        return None
+    existing_file = getattr(existing, "__file__", None)
+    if existing_file is None:
+        if getattr(existing, "__spec__", None) is None:
+            return None
+        return "a built-in or namespace module"
+    if _is_inside_package(existing_file):
+        return None
+    return existing_file
+
+
 def load_modules_from_directory(directory):
     for file in os.listdir(directory):
         if file.endswith(".py"):
             file_path = os.path.join(directory, file)
             module_name = os.path.basename(file)[:-3]
             if module_name == os.path.basename(__file__)[:-3]:
+                continue
+            conflict = _foreign_module_conflict(module_name)
+            if conflict is not None:
+                print(
+                    f"[ThinkingLLM] WARNING: skipped {file_path}: the module name "
+                    f"'{module_name}' already belongs to {conflict}. This file is not "
+                    "part of ComfyUI-ThinkingLLM and should be removed from this folder."
+                )
                 continue
             if COMMERCIAL_RELEASE:
                 allowed = (
