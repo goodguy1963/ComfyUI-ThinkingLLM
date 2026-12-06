@@ -47,26 +47,38 @@ if COMMERCIAL_RELEASE:
         old: new for old, new in LEGACY_NODE_REPLACEMENTS.items() if "GGUF" not in old
     }
 
-def _is_inside_package(path):
+def _is_inside(path, root):
     try:
-        package_root = os.path.realpath(current_dir)
-        return os.path.commonpath([package_root, os.path.realpath(path)]) == package_root
+        root = os.path.realpath(root)
+        return os.path.commonpath([root, os.path.realpath(path)]) == root
     except (TypeError, ValueError):
         return False
 
 
-def _foreign_module_conflict(module_name):
-    """Return the owner of an already-claimed module name, or None.
+def _custom_node_roots():
+    roots = [os.path.dirname(os.path.realpath(current_dir))]
+    try:
+        import folder_paths
+
+        roots.extend(folder_paths.get_folder_paths("custom_nodes"))
+    except Exception:
+        pass
+    return roots
+
+
+def _host_module_conflict(module_name):
+    """Return the host file that already owns a module name, or None.
 
     Modules here are registered in sys.modules under their bare file name. A
     stray file such as server.py or folder_paths.py in this folder would
     therefore replace the host application's module of the same name and break
-    every node pack loaded afterwards. Names that belong to something outside
-    this package are left alone.
+    every node pack loaded afterwards. Names owned by the host application or
+    an installed library are left alone. Names registered by this pack or by
+    another custom node pack keep the previous behaviour and are replaced.
     """
     main_file = getattr(sys.modules.get("__main__"), "__file__", None)
     if main_file and os.path.splitext(os.path.basename(main_file))[0] == module_name:
-        if not _is_inside_package(main_file):
+        if not _is_inside(main_file, current_dir):
             return main_file
 
     existing = sys.modules.get(module_name)
@@ -77,7 +89,7 @@ def _foreign_module_conflict(module_name):
         if getattr(existing, "__spec__", None) is None:
             return None
         return "a built-in or namespace module"
-    if _is_inside_package(existing_file):
+    if any(_is_inside(existing_file, root) for root in _custom_node_roots()):
         return None
     return existing_file
 
@@ -89,7 +101,7 @@ def load_modules_from_directory(directory):
             module_name = os.path.basename(file)[:-3]
             if module_name == os.path.basename(__file__)[:-3]:
                 continue
-            conflict = _foreign_module_conflict(module_name)
+            conflict = _host_module_conflict(module_name)
             if conflict is not None:
                 print(
                     f"[ThinkingLLM] WARNING: skipped {file_path}: the module name "
