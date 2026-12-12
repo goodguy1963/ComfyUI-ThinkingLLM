@@ -1,7 +1,7 @@
 {
   "version": 1,
   "description": "Curated convenience model lists for the ThinkingLLM API node. These are suggestions only and never override a server-side profile allowed_models allowlist. Maintained by hand; validated by tools/check_api_model_catalogs.py on every PR, push, and release.",
-  "updated_at": "2026-11-06",
+  "updated_at": "2026-12-12",
   "profiles": {
     "OpenAI": {
       "provider": "OpenAI",
@@ -288,18 +288,53 @@
           "vision": false
         },
         {
-          "id": "xiaomi/mimo-v2.5-pro",
-          "label": "xiaomi/mimo-v2.5-pro",
+          "id": "openai/gpt-6.2-astra",
+          "label": "openai/gpt-6.2-astra",
           "vision": false
         },
         {
-          "id": "xiaomi/mimo-v2.6-flash",
-          "label": "xiaomi/mimo-v2.6-flash",
+          "id": "openai/gpt-6.2-astra-pro",
+          "label": "openai/gpt-6.2-astra-pro",
           "vision": false
         },
         {
-          "id": "xiaomi/mimo-v2.6-pro",
-          "label": "xiaomi/mimo-v2.6-pro",
+          "id": "openai/gpt-6.2-astra-pro:batch",
+          "label": "openai/gpt-6.2-astra-pro:batch",
+          "vision": false
+        },
+        {
+          "id": "openai/gpt-6.2-astra:batch",
+          "label": "openai/gpt-6.2-astra:batch",
+          "vision": false
+        },
+        {
+          "id": "openai/gpt-6.2-sol",
+          "label": "openai/gpt-6.2-sol",
+          "vision": false
+        },
+        {
+          "id": "openai/gpt-6.2-sol-pro",
+          "label": "openai/gpt-6.2-sol-pro",
+          "vision": false
+        },
+        {
+          "id": "openai/gpt-6.2-sol-pro:batch",
+          "label": "openai/gpt-6.2-sol-pro:batch",
+          "vision": false
+        },
+        {
+          "id": "openai/gpt-6.2-sol:batch",
+          "label": "openai/gpt-6.2-sol:batch",
+          "vision": false
+        },
+        {
+          "id": "openai/gpt-6.3-astra",
+          "label": "openai/gpt-6.3-astra",
+          "vision": false
+        },
+        {
+          "id": "openai/gpt-6.3-astra:batch",
+          "label": "openai/gpt-6.3-astra:batch",
           "vision": false
         },
         {
@@ -323,8 +358,13 @@
           "vision": false
         },
         {
-          "id": "meituan/longcat-2.0",
-          "label": "meituan/longcat-2.0",
+          "id": "amazon/ergo-1.0",
+          "label": "amazon/ergo-1.0",
+          "vision": false
+        },
+        {
+          "id": "amazon/ergo-1.0:tee",
+          "label": "amazon/ergo-1.0:tee",
           "vision": false
         },
         {
@@ -368,6 +408,16 @@
           "vision": false
         },
         {
+          "id": "deepseek/deepseek-v4.1-flash-1017:batch",
+          "label": "deepseek/deepseek-v4.1-flash-1017:batch",
+          "vision": false
+        },
+        {
+          "id": "deepseek/deepseek-v4.1-flash-1017:tee",
+          "label": "deepseek/deepseek-v4.1-flash-1017:tee",
+          "vision": false
+        },
+        {
           "id": "deepseek/deepseek-v4.1-flash:batch",
           "label": "deepseek/deepseek-v4.1-flash:batch",
           "vision": false
@@ -378,18 +428,8 @@
           "vision": false
         },
         {
-          "id": "google/gemini-2.5-flash",
-          "label": "google/gemini-2.5-flash",
-          "vision": false
-        },
-        {
           "id": "google/gemini-2.5-flash-lite",
           "label": "google/gemini-2.5-flash-lite",
-          "vision": false
-        },
-        {
-          "id": "google/gemini-2.5-pro",
-          "label": "google/gemini-2.5-pro",
           "vision": false
         },
         {
@@ -498,6 +538,36 @@
           "vision": false
         },
         {
+          "id": "google/gemini-4-carbon",
+          "label": "google/gemini-4-carbon",
+          "vision": false
+        },
+        {
+          "id": "google/gemini-4-carbon:batch",
+          "label": "google/gemini-4-carbon:batch",
+          "vision": false
+        },
+        {
+          "id": "google/gemini-4-hydrogen",
+          "label": "google/gemini-4-hydrogen",
+          "vision": false
+        },
+        {
+          "id": "google/gemini-4-hydrogen:batch",
+          "label": "google/gemini-4-hydrogen:batch",
+          "vision": false
+        },
+        {
+          "id": "google/gemini-4-neon",
+          "label": "google/gemini-4-neon",
+          "vision": false
+        },
+        {
+          "id": "google/gemini-4-neon:batch",
+          "label": "google/gemini-4-neon:batch",
+          "vision": false
+        },
+        {
           "id": "google/lyria-3-clip-preview",
           "label": "google/lyria-3-clip-preview",
           "vision": false
@@ -505,6 +575,21 @@
         {
           "id": "google/lyria-3-pro-preview",
           "label": "google/lyria-3-pro-preview",
+          "vision": false
+        },
+        {
+          "id": "inclusionai/ling-3.1-flash",
+          "label": "inclusionai/ling-3.1-flash",
+          "vision": false
+        },
+        {
+          "id": "meta/muse-ember",
+          "label": "meta/muse-ember",
+          "vision": false
+        },
+        {
+          "id": "meta/muse-ember-1.1:free",
+          "label": "meta/muse-ember-1.1:free",
           "vision": false
         },
         {
@@ -568,13 +653,18 @@
           "vision": false
         },
         {
+          "id": "moonshotai/kimi-k3.1-pro:batch",
+          "label": "moonshotai/kimi-k3.1-pro:batch",
+          "vision": false
+        },
+        {
           "id": "moonshotai/kimi-k3:batch",
           "label": "moonshotai/kimi-k3:batch",
           "vision": false
         },
         {
-          "id": "nvidia/nemotron-3-super-120b-a12b",
-          "label": "nvidia/nemotron-3-super-120b-a12b",
+          "id": "nvidia/nemotron-3.5-lightning",
+          "label": "nvidia/nemotron-3.5-lightning",
           "vision": false
         },
         {
@@ -588,8 +678,13 @@
           "vision": false
         },
         {
-          "id": "qwen/qwen3.8-2.4t-a95b",
-          "label": "qwen/qwen3.8-2.4t-a95b",
+          "id": "qwen/qwen4-35b-a3b",
+          "label": "qwen/qwen4-35b-a3b",
+          "vision": false
+        },
+        {
+          "id": "qwen/qwen4-35b-a3b:tee",
+          "label": "qwen/qwen4-35b-a3b:tee",
           "vision": false
         },
         {
@@ -598,18 +693,8 @@
           "vision": false
         },
         {
-          "id": "ricursiveai/ripple-65b-preview",
-          "label": "ricursiveai/ripple-65b-preview",
-          "vision": false
-        },
-        {
-          "id": "stealth/crouton-alpha",
-          "label": "stealth/crouton-alpha",
-          "vision": false
-        },
-        {
-          "id": "stepfun/step-5-preview",
-          "label": "stepfun/step-5-preview",
+          "id": "stepfun/step-5",
+          "label": "stepfun/step-5",
           "vision": false
         },
         {
@@ -618,13 +703,38 @@
           "vision": false
         },
         {
-          "id": "tencent/hy4-preview",
-          "label": "tencent/hy4-preview",
+          "id": "tencent/hy4-flash",
+          "label": "tencent/hy4-flash",
           "vision": false
         },
         {
-          "id": "unbiased/pareto-26.10",
-          "label": "unbiased/pareto-26.10",
+          "id": "thinkingmachines/inkling",
+          "label": "thinkingmachines/inkling",
+          "vision": false
+        },
+        {
+          "id": "thinkingmachines/inkling-2-mini",
+          "label": "thinkingmachines/inkling-2-mini",
+          "vision": false
+        },
+        {
+          "id": "thinkingmachines/inkling-2-small",
+          "label": "thinkingmachines/inkling-2-small",
+          "vision": false
+        },
+        {
+          "id": "xiaomi/mimo-v2.6-flash",
+          "label": "xiaomi/mimo-v2.6-flash",
+          "vision": false
+        },
+        {
+          "id": "xiaomi/mimo-v2.6-flash-mopd",
+          "label": "xiaomi/mimo-v2.6-flash-mopd",
+          "vision": false
+        },
+        {
+          "id": "xiaomi/mimo-v2.6-pro",
+          "label": "xiaomi/mimo-v2.6-pro",
           "vision": false
         },
         {
@@ -653,6 +763,11 @@
           "vision": false
         },
         {
+          "id": "z-ai/glm-5.3-flash:tee",
+          "label": "z-ai/glm-5.3-flash:tee",
+          "vision": false
+        },
+        {
           "id": "z-ai/glm-5.3-flashx",
           "label": "z-ai/glm-5.3-flashx",
           "vision": false
@@ -668,8 +783,18 @@
           "vision": false
         },
         {
+          "id": "z-ai/glm-5.4",
+          "label": "z-ai/glm-5.4",
+          "vision": false
+        },
+        {
           "id": "~deepseek/deepseek-flash-latest",
           "label": "~deepseek/deepseek-flash-latest",
+          "vision": false
+        },
+        {
+          "id": "~deepseek/deepseek-flash-latest:tee",
+          "label": "~deepseek/deepseek-flash-latest:tee",
           "vision": false
         },
         {
@@ -683,8 +808,23 @@
           "vision": false
         },
         {
+          "id": "~google/gemini-carbon-latest",
+          "label": "~google/gemini-carbon-latest",
+          "vision": false
+        },
+        {
           "id": "~google/gemini-flash-latest",
           "label": "~google/gemini-flash-latest",
+          "vision": false
+        },
+        {
+          "id": "~google/gemini-hydrogen-latest",
+          "label": "~google/gemini-hydrogen-latest",
+          "vision": false
+        },
+        {
+          "id": "~google/gemini-neon-latest",
+          "label": "~google/gemini-neon-latest",
           "vision": false
         },
         {
@@ -698,13 +838,18 @@
           "vision": false
         },
         {
-          "id": "~unbiased/pareto-latest",
-          "label": "~unbiased/pareto-latest",
+          "id": "~moonshotai/kimi-pro-latest",
+          "label": "~moonshotai/kimi-pro-latest",
           "vision": false
         },
         {
           "id": "~z-ai/glm-flash-latest",
           "label": "~z-ai/glm-flash-latest",
+          "vision": false
+        },
+        {
+          "id": "~z-ai/glm-flash-latest:tee",
+          "label": "~z-ai/glm-flash-latest:tee",
           "vision": false
         },
         {
@@ -733,11 +878,6 @@
           "vision": false
         },
         {
-          "id": "openai/gpt-4.1-nano:batch",
-          "label": "openai/gpt-4.1-nano:batch",
-          "vision": false
-        },
-        {
           "id": "openai/gpt-4.1:batch",
           "label": "openai/gpt-4.1:batch",
           "vision": false
@@ -745,6 +885,16 @@
         {
           "id": "writer/palmyra-x5",
           "label": "writer/palmyra-x5",
+          "vision": false
+        },
+        {
+          "id": "baidu/ernie-5.5-flash-preview",
+          "label": "baidu/ernie-5.5-flash-preview",
+          "vision": false
+        },
+        {
+          "id": "baidu/ernie-light-dt-1.0-intl",
+          "label": "baidu/ernie-light-dt-1.0-intl",
           "vision": false
         },
         {
@@ -763,11 +913,6 @@
           "vision": false
         },
         {
-          "id": "amazon/nova-premier-v1",
-          "label": "amazon/nova-premier-v1",
-          "vision": false
-        },
-        {
           "id": "anthropic/claude-fable-5",
           "label": "anthropic/claude-fable-5",
           "vision": false
@@ -783,6 +928,16 @@
           "vision": false
         },
         {
+          "id": "anthropic/claude-fable-5.2",
+          "label": "anthropic/claude-fable-5.2",
+          "vision": false
+        },
+        {
+          "id": "anthropic/claude-fable-5.2:batch",
+          "label": "anthropic/claude-fable-5.2:batch",
+          "vision": false
+        },
+        {
           "id": "anthropic/claude-fable-5:batch",
           "label": "anthropic/claude-fable-5:batch",
           "vision": false
@@ -795,6 +950,21 @@
         {
           "id": "anthropic/claude-haiku-5.5:batch",
           "label": "anthropic/claude-haiku-5.5:batch",
+          "vision": false
+        },
+        {
+          "id": "anthropic/claude-mythos-5",
+          "label": "anthropic/claude-mythos-5",
+          "vision": false
+        },
+        {
+          "id": "anthropic/claude-mythos-5.1",
+          "label": "anthropic/claude-mythos-5.1",
+          "vision": false
+        },
+        {
+          "id": "anthropic/claude-mythos-5.2",
+          "label": "anthropic/claude-mythos-5.2",
           "vision": false
         },
         {
@@ -853,11 +1023,6 @@
           "vision": false
         },
         {
-          "id": "anthropic/claude-sonnet-4.5:batch",
-          "label": "anthropic/claude-sonnet-4.5:batch",
-          "vision": false
-        },
-        {
           "id": "anthropic/claude-sonnet-4.6",
           "label": "anthropic/claude-sonnet-4.6",
           "vision": false
@@ -888,18 +1053,8 @@
           "vision": false
         },
         {
-          "id": "inception/mercury-3",
-          "label": "inception/mercury-3",
-          "vision": false
-        },
-        {
-          "id": "inclusionai/ling-3.1-flash",
-          "label": "inclusionai/ling-3.1-flash",
-          "vision": false
-        },
-        {
-          "id": "minimax/minimax-m1",
-          "label": "minimax/minimax-m1",
+          "id": "minimax/minimax-m4",
+          "label": "minimax/minimax-m4",
           "vision": false
         },
         {
@@ -978,6 +1133,11 @@
           "vision": false
         },
         {
+          "id": "qwen/qwen3.8-2.4t-a95b",
+          "label": "qwen/qwen3.8-2.4t-a95b",
+          "vision": false
+        },
+        {
           "id": "qwen/qwen3.8-flash",
           "label": "qwen/qwen3.8-flash",
           "vision": false
@@ -995,6 +1155,11 @@
         {
           "id": "qwen/qwen3.8-omni-flash",
           "label": "qwen/qwen3.8-omni-flash",
+          "vision": false
+        },
+        {
+          "id": "qwen/qwen4-max",
+          "label": "qwen/qwen4-max",
           "vision": false
         },
         {
@@ -1023,6 +1188,11 @@
           "vision": false
         },
         {
+          "id": "scaledown/toolcall:free",
+          "label": "scaledown/toolcall:free",
+          "vision": false
+        },
+        {
           "id": "typesafe/jev-router",
           "label": "typesafe/jev-router",
           "vision": false
@@ -1035,11 +1205,6 @@
         {
           "id": "x-ai/grok-4.3:batch",
           "label": "x-ai/grok-4.3:batch",
-          "vision": false
-        },
-        {
-          "id": "xiaomi/mimo-v2.5",
-          "label": "xiaomi/mimo-v2.5",
           "vision": false
         },
         {
@@ -1078,11 +1243,6 @@
           "vision": false
         },
         {
-          "id": "thinkingmachines/inkling",
-          "label": "thinkingmachines/inkling",
-          "vision": false
-        },
-        {
           "id": "thinkingmachines/inkling-small",
           "label": "thinkingmachines/inkling-small",
           "vision": false
@@ -1093,18 +1253,18 @@
           "vision": false
         },
         {
-          "id": "upstage/solar-mini4",
-          "label": "upstage/solar-mini4",
+          "id": "upstage/solar-mini-4-5",
+          "label": "upstage/solar-mini-4-5",
+          "vision": false
+        },
+        {
+          "id": "upstage/solar-pro-4-contributor",
+          "label": "upstage/solar-pro-4-contributor",
           "vision": false
         },
         {
           "id": "upstage/solar-pro4",
           "label": "upstage/solar-pro4",
-          "vision": false
-        },
-        {
-          "id": "dots-studio/dots-3-note-preview:free",
-          "label": "dots-studio/dots-3-note-preview:free",
           "vision": false
         },
         {
@@ -1143,43 +1303,13 @@
           "vision": false
         },
         {
-          "id": "openai/gpt-5-image",
-          "label": "openai/gpt-5-image",
-          "vision": false
-        },
-        {
-          "id": "openai/gpt-5-image-mini",
-          "label": "openai/gpt-5-image-mini",
-          "vision": false
-        },
-        {
           "id": "openai/gpt-5-mini",
           "label": "openai/gpt-5-mini",
           "vision": false
         },
         {
-          "id": "openai/gpt-5-mini:batch",
-          "label": "openai/gpt-5-mini:batch",
-          "vision": false
-        },
-        {
           "id": "openai/gpt-5-nano",
           "label": "openai/gpt-5-nano",
-          "vision": false
-        },
-        {
-          "id": "openai/gpt-5-nano:batch",
-          "label": "openai/gpt-5-nano:batch",
-          "vision": false
-        },
-        {
-          "id": "openai/gpt-5-pro",
-          "label": "openai/gpt-5-pro",
-          "vision": false
-        },
-        {
-          "id": "openai/gpt-5-pro:batch",
-          "label": "openai/gpt-5-pro:batch",
           "vision": false
         },
         {
@@ -1258,8 +1388,8 @@
           "vision": false
         },
         {
-          "id": "openai/gpt-5:batch",
-          "label": "openai/gpt-5:batch",
+          "id": "openai/gpt-5.6-cyber",
+          "label": "openai/gpt-5.6-cyber",
           "vision": false
         },
         {
@@ -1298,23 +1428,8 @@
           "vision": false
         },
         {
-          "id": "bytedance-seed/seed-1.6",
-          "label": "bytedance-seed/seed-1.6",
-          "vision": false
-        },
-        {
-          "id": "bytedance-seed/seed-1.6-flash",
-          "label": "bytedance-seed/seed-1.6-flash",
-          "vision": false
-        },
-        {
           "id": "bytedance-seed/seed-2-1-turbo",
           "label": "bytedance-seed/seed-2-1-turbo",
-          "vision": false
-        },
-        {
-          "id": "bytedance-seed/seed-2.0-code",
-          "label": "bytedance-seed/seed-2.0-code",
           "vision": false
         },
         {
@@ -1343,6 +1458,11 @@
           "vision": false
         },
         {
+          "id": "google/gemma-4-26b-a4b-it:tee",
+          "label": "google/gemma-4-26b-a4b-it:tee",
+          "vision": false
+        },
+        {
           "id": "google/gemma-4-31b-it",
           "label": "google/gemma-4-31b-it",
           "vision": false
@@ -1358,13 +1478,23 @@
           "vision": false
         },
         {
-          "id": "inclusionai/ling-3.0-tiny",
-          "label": "inclusionai/ling-3.0-tiny",
+          "id": "inclusionai/ling-3.2-air",
+          "label": "inclusionai/ling-3.2-air",
           "vision": false
         },
         {
-          "id": "mistralai/devstral-2512",
-          "label": "mistralai/devstral-2512",
+          "id": "inclusionai/ling-3.2-flash",
+          "label": "inclusionai/ling-3.2-flash",
+          "vision": false
+        },
+        {
+          "id": "liquid/lfm-3-1.7b",
+          "label": "liquid/lfm-3-1.7b",
+          "vision": false
+        },
+        {
+          "id": "liquid/lfm-3-1.7b:free",
+          "label": "liquid/lfm-3-1.7b:free",
           "vision": false
         },
         {
@@ -1378,8 +1508,18 @@
           "vision": false
         },
         {
+          "id": "mistralai/ministral-8b-2512:batch",
+          "label": "mistralai/ministral-8b-2512:batch",
+          "vision": false
+        },
+        {
           "id": "mistralai/mistral-large-2512",
           "label": "mistralai/mistral-large-2512",
+          "vision": false
+        },
+        {
+          "id": "mistralai/mistral-large-2512:batch",
+          "label": "mistralai/mistral-large-2512:batch",
           "vision": false
         },
         {
@@ -1398,13 +1538,8 @@
           "vision": false
         },
         {
-          "id": "moonshotai/kimi-k2-0905",
-          "label": "moonshotai/kimi-k2-0905",
-          "vision": false
-        },
-        {
-          "id": "moonshotai/kimi-k2-thinking",
-          "label": "moonshotai/kimi-k2-thinking",
+          "id": "mistralai/mistral-small-2603:batch",
+          "label": "mistralai/mistral-small-2603:batch",
           "vision": false
         },
         {
@@ -1433,13 +1568,13 @@
           "vision": false
         },
         {
-          "id": "nex-agi/nex-n2.5-mini",
-          "label": "nex-agi/nex-n2.5-mini",
+          "id": "morph/morph-v3-large:batch",
+          "label": "morph/morph-v3-large:batch",
           "vision": false
         },
         {
-          "id": "nex-agi/nex-n2.5-pro",
-          "label": "nex-agi/nex-n2.5-pro",
+          "id": "motif-technologies/motif-3",
+          "label": "motif-technologies/motif-3",
           "vision": false
         },
         {
@@ -1448,13 +1583,13 @@
           "vision": false
         },
         {
-          "id": "nvidia/nemotron-3-ultra-550b-a55b",
-          "label": "nvidia/nemotron-3-ultra-550b-a55b",
+          "id": "nvidia/nemotron-3-super-120b-a12b",
+          "label": "nvidia/nemotron-3-super-120b-a12b",
           "vision": false
         },
         {
-          "id": "nvidia/nemotron-3.5-lightning",
-          "label": "nvidia/nemotron-3.5-lightning",
+          "id": "nvidia/nemotron-3-ultra-550b-a55b",
+          "label": "nvidia/nemotron-3-ultra-550b-a55b",
           "vision": false
         },
         {
@@ -1508,11 +1643,6 @@
           "vision": false
         },
         {
-          "id": "qwen/qwen3-vl-30b-a3b-thinking",
-          "label": "qwen/qwen3-vl-30b-a3b-thinking",
-          "vision": false
-        },
-        {
           "id": "qwen/qwen3-vl-8b-instruct",
           "label": "qwen/qwen3-vl-8b-instruct",
           "vision": false
@@ -1525,6 +1655,11 @@
         {
           "id": "qwen/qwen3.5-27b",
           "label": "qwen/qwen3.5-27b",
+          "vision": false
+        },
+        {
+          "id": "qwen/qwen3.5-27b:tee",
+          "label": "qwen/qwen3.5-27b:tee",
           "vision": false
         },
         {
@@ -1548,6 +1683,11 @@
           "vision": false
         },
         {
+          "id": "qwen/qwen3.6-27b:tee",
+          "label": "qwen/qwen3.6-27b:tee",
+          "vision": false
+        },
+        {
           "id": "qwen/qwen3.6-35b-a3b",
           "label": "qwen/qwen3.6-35b-a3b",
           "vision": false
@@ -1563,8 +1703,23 @@
           "vision": false
         },
         {
-          "id": "recursive/flint-v1.0:free",
-          "label": "recursive/flint-v1.0:free",
+          "id": "qwen/qwen3.8-27b:tee",
+          "label": "qwen/qwen3.8-27b:tee",
+          "vision": false
+        },
+        {
+          "id": "qwen/qwen3.8-max-0902:batch",
+          "label": "qwen/qwen3.8-max-0902:batch",
+          "vision": false
+        },
+        {
+          "id": "radixark/daisyrose-27b",
+          "label": "radixark/daisyrose-27b",
+          "vision": false
+        },
+        {
+          "id": "recursive/flint-v1.1:free",
+          "label": "recursive/flint-v1.1:free",
           "vision": false
         },
         {
@@ -1573,38 +1728,23 @@
           "vision": false
         },
         {
-          "id": "stepfun/step-3.5-flash",
-          "label": "stepfun/step-3.5-flash",
+          "id": "thinkingmachines/inkling-2-mini:tee",
+          "label": "thinkingmachines/inkling-2-mini:tee",
           "vision": false
         },
         {
-          "id": "stepfun/step-3.7-flash",
-          "label": "stepfun/step-3.7-flash",
+          "id": "~recursive/flint-latest:free",
+          "label": "~recursive/flint-latest:free",
           "vision": false
         },
         {
-          "id": "tencent/hy3",
-          "label": "tencent/hy3",
+          "id": "~unbiased/pareto-latest",
+          "label": "~unbiased/pareto-latest",
           "vision": false
         },
         {
-          "id": "tencent/hy3-preview",
-          "label": "tencent/hy3-preview",
-          "vision": false
-        },
-        {
-          "id": "unbiased/pareto-26.9",
-          "label": "unbiased/pareto-26.9",
-          "vision": false
-        },
-        {
-          "id": "xingchen-agi/xing4.0-29b-a4b:free",
-          "label": "xingchen-agi/xing4.0-29b-a4b:free",
-          "vision": false
-        },
-        {
-          "id": "inception/mercury-2.5",
-          "label": "inception/mercury-2.5",
+          "id": "kt/midm-k-3.0-pro",
+          "label": "kt/midm-k-3.0-pro",
           "vision": false
         },
         {
@@ -1613,18 +1753,13 @@
           "vision": false
         },
         {
-          "id": "cohere/north-mini-code:free",
-          "label": "cohere/north-mini-code:free",
-          "vision": false
-        },
-        {
           "id": "mistralai/codestral-2508",
           "label": "mistralai/codestral-2508",
           "vision": false
         },
         {
-          "id": "mistralai/mistral-small-3.2-24b-instruct",
-          "label": "mistralai/mistral-small-3.2-24b-instruct",
+          "id": "mistralai/codestral-2508:batch",
+          "label": "mistralai/codestral-2508:batch",
           "vision": false
         },
         {
@@ -1643,28 +1778,8 @@
           "vision": false
         },
         {
-          "id": "x-ai/grok-build-0.1",
-          "label": "x-ai/grok-build-0.1",
-          "vision": false
-        },
-        {
-          "id": "minimax/minimax-m2.5",
-          "label": "minimax/minimax-m2.5",
-          "vision": false
-        },
-        {
-          "id": "minimax/minimax-m2.7",
-          "label": "minimax/minimax-m2.7",
-          "vision": false
-        },
-        {
-          "id": "z-ai/glm-4.6",
-          "label": "z-ai/glm-4.6",
-          "vision": false
-        },
-        {
-          "id": "z-ai/glm-4.7",
-          "label": "z-ai/glm-4.7",
+          "id": "stepfun/step-3.7-flash",
+          "label": "stepfun/step-3.7-flash",
           "vision": false
         },
         {
@@ -1678,8 +1793,23 @@
           "vision": false
         },
         {
+          "id": "z-ai/glm-4.6",
+          "label": "z-ai/glm-4.6",
+          "vision": false
+        },
+        {
+          "id": "z-ai/glm-4.7",
+          "label": "z-ai/glm-4.7",
+          "vision": false
+        },
+        {
           "id": "z-ai/glm-5-turbo",
           "label": "z-ai/glm-5-turbo",
+          "vision": false
+        },
+        {
+          "id": "z-ai/glm-5.1:tee",
+          "label": "z-ai/glm-5.1:tee",
           "vision": false
         },
         {
@@ -1718,31 +1848,6 @@
           "vision": false
         },
         {
-          "id": "openai/o3",
-          "label": "openai/o3",
-          "vision": false
-        },
-        {
-          "id": "openai/o3-mini:batch",
-          "label": "openai/o3-mini:batch",
-          "vision": false
-        },
-        {
-          "id": "openai/o3-pro",
-          "label": "openai/o3-pro",
-          "vision": false
-        },
-        {
-          "id": "openai/o3:batch",
-          "label": "openai/o3:batch",
-          "vision": false
-        },
-        {
-          "id": "openai/o4-mini:batch",
-          "label": "openai/o4-mini:batch",
-          "vision": false
-        },
-        {
           "id": "openrouter/free",
           "label": "openrouter/free",
           "vision": false
@@ -1758,8 +1863,8 @@
           "vision": false
         },
         {
-          "id": "z-ai/glm-4.7-flash",
-          "label": "z-ai/glm-4.7-flash",
+          "id": "minimax/minimax-m2.7",
+          "label": "minimax/minimax-m2.7",
           "vision": false
         },
         {
@@ -1833,6 +1938,11 @@
           "vision": false
         },
         {
+          "id": "google/gemini-nano-banana-3",
+          "label": "google/gemini-nano-banana-3",
+          "vision": false
+        },
+        {
           "id": "google/gemini-omni-1.1-flash",
           "label": "google/gemini-omni-1.1-flash",
           "vision": false
@@ -1858,6 +1968,11 @@
           "vision": false
         },
         {
+          "id": "google/gemma-4-31b-it:tee",
+          "label": "google/gemma-4-31b-it:tee",
+          "vision": false
+        },
+        {
           "id": "ibm-granite/granite-4.2-8b",
           "label": "ibm-granite/granite-4.2-8b",
           "vision": false
@@ -1865,6 +1980,11 @@
         {
           "id": "inclusionai/ling-3.0-flash-vl",
           "label": "inclusionai/ling-3.0-flash-vl",
+          "vision": false
+        },
+        {
+          "id": "inclusionai/lingsante-3.1-air-vl",
+          "label": "inclusionai/lingsante-3.1-air-vl",
           "vision": false
         },
         {
@@ -1903,38 +2023,18 @@
           "vision": false
         },
         {
-          "id": "mistralai/mistral-large-2407",
-          "label": "mistralai/mistral-large-2407",
-          "vision": false
-        },
-        {
-          "id": "mistralai/mistral-medium-3",
-          "label": "mistralai/mistral-medium-3",
-          "vision": false
-        },
-        {
-          "id": "mistralai/mistral-medium-3.1",
-          "label": "mistralai/mistral-medium-3.1",
-          "vision": false
-        },
-        {
           "id": "mistralai/mistral-nemo",
           "label": "mistralai/mistral-nemo",
           "vision": false
         },
         {
-          "id": "moonshotai/kimi-k2",
-          "label": "moonshotai/kimi-k2",
+          "id": "mistralai/mistral-small-3.2-24b-instruct",
+          "label": "mistralai/mistral-small-3.2-24b-instruct",
           "vision": false
         },
         {
           "id": "nousresearch/hermes-4-405b",
           "label": "nousresearch/hermes-4-405b",
-          "vision": false
-        },
-        {
-          "id": "nvidia/nemotron-3.5-content-safety",
-          "label": "nvidia/nemotron-3.5-content-safety",
           "vision": false
         },
         {
@@ -1968,18 +2068,18 @@
           "vision": false
         },
         {
-          "id": "sao10k/l3.1-euryale-70b",
-          "label": "sao10k/l3.1-euryale-70b",
-          "vision": false
-        },
-        {
-          "id": "tencent/hunyuan-a13b-instruct",
-          "label": "tencent/hunyuan-a13b-instruct",
+          "id": "ricursiveai/ripple-65b-preview",
+          "label": "ricursiveai/ripple-65b-preview",
           "vision": false
         },
         {
           "id": "thedrummer/cydonia-24b-v4.1",
           "label": "thedrummer/cydonia-24b-v4.1",
+          "vision": false
+        },
+        {
+          "id": "tngtech/deepseek-r1t2-chimera",
+          "label": "tngtech/deepseek-r1t2-chimera",
           "vision": false
         },
         {
@@ -1995,6 +2095,11 @@
         {
           "id": "z-ai/glm-4.6v",
           "label": "z-ai/glm-4.6v",
+          "vision": false
+        },
+        {
+          "id": "z-ai/glm-4.7-flash",
+          "label": "z-ai/glm-4.7-flash",
           "vision": false
         },
         {
@@ -2028,11 +2133,6 @@
           "vision": false
         },
         {
-          "id": "inception/mercury-2",
-          "label": "inception/mercury-2",
-          "vision": false
-        },
-        {
           "id": "inference-net/schematron-v2-small",
           "label": "inference-net/schematron-v2-small",
           "vision": false
@@ -2043,18 +2143,8 @@
           "vision": false
         },
         {
-          "id": "liquid/lfm-2.5-2.6b",
-          "label": "liquid/lfm-2.5-2.6b",
-          "vision": false
-        },
-        {
           "id": "liquid/lfm-2.5-24b-a2b",
           "label": "liquid/lfm-2.5-24b-a2b",
-          "vision": false
-        },
-        {
-          "id": "mistralai/mistral-large",
-          "label": "mistralai/mistral-large",
           "vision": false
         },
         {
@@ -2063,8 +2153,8 @@
           "vision": false
         },
         {
-          "id": "openai/gpt-4-turbo:batch",
-          "label": "openai/gpt-4-turbo:batch",
+          "id": "mistralai/pixtral-large-2502",
+          "label": "mistralai/pixtral-large-2502",
           "vision": false
         },
         {
@@ -2143,13 +2233,13 @@
           "vision": false
         },
         {
-          "id": "qwen/qwen3-235b-a22b-thinking-2507",
-          "label": "qwen/qwen3-235b-a22b-thinking-2507",
+          "id": "perplexity/sonar",
+          "label": "perplexity/sonar",
           "vision": false
         },
         {
-          "id": "perplexity/sonar",
-          "label": "perplexity/sonar",
+          "id": "morph/morph-v3-fast:batch",
+          "label": "morph/morph-v3-fast:batch",
           "vision": false
         },
         {
@@ -2168,18 +2258,23 @@
           "vision": false
         },
         {
+          "id": "google/gemini-3.1-flash-lite-image:batch",
+          "label": "google/gemini-3.1-flash-lite-image:batch",
+          "vision": false
+        },
+        {
           "id": "google/gemini-nano-banana-2.1",
           "label": "google/gemini-nano-banana-2.1",
           "vision": false
         },
         {
-          "id": "liquid/lfm-2.5-2.6b:free",
-          "label": "liquid/lfm-2.5-2.6b:free",
+          "id": "google/gemini-nano-banana-2.1:batch",
+          "label": "google/gemini-nano-banana-2.1:batch",
           "vision": false
         },
         {
-          "id": "mistralai/mixtral-8x22b-instruct",
-          "label": "mistralai/mixtral-8x22b-instruct",
+          "id": "minimax/minimax-m2.5",
+          "label": "minimax/minimax-m2.5",
           "vision": false
         },
         {
@@ -2190,11 +2285,6 @@
         {
           "id": "z-ai/glm-4.5v",
           "label": "z-ai/glm-4.5v",
-          "vision": false
-        },
-        {
-          "id": "meta-llama/llama-3.2-1b-instruct",
-          "label": "meta-llama/llama-3.2-1b-instruct",
           "vision": false
         },
         {
@@ -2218,18 +2308,8 @@
           "vision": false
         },
         {
-          "id": "anthracite-org/magnum-v4-72b",
-          "label": "anthracite-org/magnum-v4-72b",
-          "vision": false
-        },
-        {
           "id": "google/gemini-2.5-flash-image",
           "label": "google/gemini-2.5-flash-image",
-          "vision": false
-        },
-        {
-          "id": "mistralai/mistral-saba",
-          "label": "mistralai/mistral-saba",
           "vision": false
         },
         {
@@ -2253,11 +2333,6 @@
           "vision": false
         },
         {
-          "id": "qwen/qwen-2.5-7b-instruct",
-          "label": "qwen/qwen-2.5-7b-instruct",
-          "vision": false
-        },
-        {
           "id": "qwen/qwen-2.5-coder-32b-instruct",
           "label": "qwen/qwen-2.5-coder-32b-instruct",
           "vision": false
@@ -2265,21 +2340,6 @@
         {
           "id": "thedrummer/skyfall-36b-v2",
           "label": "thedrummer/skyfall-36b-v2",
-          "vision": false
-        },
-        {
-          "id": "moondream/moondream3-preview",
-          "label": "moondream/moondream3-preview",
-          "vision": false
-        },
-        {
-          "id": "moondream/moondream3.1-9b-a2b",
-          "label": "moondream/moondream3.1-9b-a2b",
-          "vision": false
-        },
-        {
-          "id": "openai/gpt-3.5-turbo-16k",
-          "label": "openai/gpt-3.5-turbo-16k",
           "vision": false
         },
         {
@@ -2295,11 +2355,6 @@
         {
           "id": "google/gemma-2-27b-it",
           "label": "google/gemma-2-27b-it",
-          "vision": false
-        },
-        {
-          "id": "gryphe/mythomax-l2-13b",
-          "label": "gryphe/mythomax-l2-13b",
           "vision": false
         },
         {
@@ -2323,23 +2378,8 @@
           "vision": false
         },
         {
-          "id": "openai/gpt-4",
-          "label": "openai/gpt-4",
-          "vision": false
-        },
-        {
-          "id": "mancer/weaver",
-          "label": "mancer/weaver",
-          "vision": false
-        },
-        {
-          "id": "undi95/remm-slerp-l2-13b",
-          "label": "undi95/remm-slerp-l2-13b",
-          "vision": false
-        },
-        {
-          "id": "openai/gpt-3.5-turbo-0613",
-          "label": "openai/gpt-3.5-turbo-0613",
+          "id": "gryphe/mythomax-l2-13b",
+          "label": "gryphe/mythomax-l2-13b",
           "vision": false
         },
         {
@@ -2430,11 +2470,6 @@
         {
           "id": "anthropic/claude-sonnet-5-5",
           "label": "anthropic/claude-sonnet-5-5",
-          "vision": false
-        },
-        {
-          "id": "Audio8/Audio8-TTS-Preview-0.6b",
-          "label": "Audio8/Audio8-TTS-Preview-0.6b",
           "vision": false
         },
         {
@@ -2563,28 +2598,13 @@
           "vision": false
         },
         {
-          "id": "ByteDance/Seed-1.8",
-          "label": "ByteDance/Seed-1.8",
-          "vision": false
-        },
-        {
           "id": "ByteDance/Seed-2.0-code",
           "label": "ByteDance/Seed-2.0-code",
           "vision": false
         },
         {
-          "id": "ByteDance/Seed-2.0-mini",
-          "label": "ByteDance/Seed-2.0-mini",
-          "vision": false
-        },
-        {
           "id": "ByteDance/Seed-2.0-pro",
           "label": "ByteDance/Seed-2.0-pro",
-          "vision": false
-        },
-        {
-          "id": "ByteDance/Seedance-1.5-Pro",
-          "label": "ByteDance/Seedance-1.5-Pro",
           "vision": false
         },
         {
@@ -2650,11 +2670,6 @@
         {
           "id": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
           "label": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
-          "vision": false
-        },
-        {
-          "id": "google/embeddinggemma-300m",
-          "label": "google/embeddinggemma-300m",
           "vision": false
         },
         {
@@ -2758,23 +2773,13 @@
           "vision": false
         },
         {
-          "id": "ibm-granite/granite-4.2-8b",
-          "label": "ibm-granite/granite-4.2-8b",
+          "id": "inclusionAI/Ling-3.2-flash",
+          "label": "inclusionAI/Ling-3.2-flash",
           "vision": false
         },
         {
-          "id": "inclusionAI/Ling-3.0-flash",
-          "label": "inclusionAI/Ling-3.0-flash",
-          "vision": false
-        },
-        {
-          "id": "inclusionAI/Ling-3.0-flash-VL",
-          "label": "inclusionAI/Ling-3.0-flash-VL",
-          "vision": false
-        },
-        {
-          "id": "inclusionAI/Ling-3.1-flash",
-          "label": "inclusionAI/Ling-3.1-flash",
+          "id": "inclusionAI/LingSante-3.1-air-VL",
+          "label": "inclusionAI/LingSante-3.1-air-VL",
           "vision": false
         },
         {
@@ -2798,18 +2803,28 @@
           "vision": false
         },
         {
-          "id": "inworld-ai/realtime-tts-1.5-max",
-          "label": "inworld-ai/realtime-tts-1.5-max",
-          "vision": false
-        },
-        {
-          "id": "inworld-ai/realtime-tts-1.5-mini",
-          "label": "inworld-ai/realtime-tts-1.5-mini",
-          "vision": false
-        },
-        {
           "id": "inworld-ai/realtime-tts-2",
           "label": "inworld-ai/realtime-tts-2",
+          "vision": false
+        },
+        {
+          "id": "Lightricks/LTX-2.3-Fast",
+          "label": "Lightricks/LTX-2.3-Fast",
+          "vision": false
+        },
+        {
+          "id": "Lightricks/LTX-2.3-Pro",
+          "label": "Lightricks/LTX-2.3-Pro",
+          "vision": false
+        },
+        {
+          "id": "Lightricks/LTX-2.5-Fast",
+          "label": "Lightricks/LTX-2.5-Fast",
+          "vision": false
+        },
+        {
+          "id": "Lightricks/LTX-2.5-Pro",
+          "label": "Lightricks/LTX-2.5-Pro",
           "vision": false
         },
         {
@@ -2835,11 +2850,6 @@
         {
           "id": "meta-models/Muse-Glimmer-30B",
           "label": "meta-models/Muse-Glimmer-30B",
-          "vision": false
-        },
-        {
-          "id": "microsoft/phi-4",
-          "label": "microsoft/phi-4",
           "vision": false
         },
         {
@@ -2895,11 +2905,6 @@
         {
           "id": "nvidia/Nemotron-3.5-ASR-Streaming-Multilingual-0.6b",
           "label": "nvidia/Nemotron-3.5-ASR-Streaming-Multilingual-0.6b",
-          "vision": false
-        },
-        {
-          "id": "nvidia/Nemotron-Content-Safety-3.5",
-          "label": "nvidia/Nemotron-Content-Safety-3.5",
           "vision": false
         },
         {
@@ -2970,11 +2975,6 @@
         {
           "id": "PrunaAI/p-video",
           "label": "PrunaAI/p-video",
-          "vision": false
-        },
-        {
-          "id": "Qwen/Qwen-Image-Max",
-          "label": "Qwen/Qwen-Image-Max",
           "vision": false
         },
         {
@@ -3108,6 +3108,21 @@
           "vision": false
         },
         {
+          "id": "Qwen/Qwen4-35B-A3B",
+          "label": "Qwen/Qwen4-35B-A3B",
+          "vision": false
+        },
+        {
+          "id": "Qwen/Qwen4-Max",
+          "label": "Qwen/Qwen4-Max",
+          "vision": false
+        },
+        {
+          "id": "RadixArk/DaisyRose-27B",
+          "label": "RadixArk/DaisyRose-27B",
+          "vision": false
+        },
+        {
           "id": "ResembleAI/chatterbox-multilingual",
           "label": "ResembleAI/chatterbox-multilingual",
           "vision": false
@@ -3115,16 +3130,6 @@
         {
           "id": "ResembleAI/chatterbox-turbo",
           "label": "ResembleAI/chatterbox-turbo",
-          "vision": false
-        },
-        {
-          "id": "Sao10K/L3-8B-Lunaris-v1-Turbo",
-          "label": "Sao10K/L3-8B-Lunaris-v1-Turbo",
-          "vision": false
-        },
-        {
-          "id": "Sao10K/L3.1-70B-Euryale-v2.2",
-          "label": "Sao10K/L3.1-70B-Euryale-v2.2",
           "vision": false
         },
         {
@@ -3173,13 +3178,13 @@
           "vision": false
         },
         {
-          "id": "stabilityai/sdxl-turbo",
-          "label": "stabilityai/sdxl-turbo",
+          "id": "tencent/Hy4",
+          "label": "tencent/Hy4",
           "vision": false
         },
         {
-          "id": "tencent/Hy4-preview",
-          "label": "tencent/Hy4-preview",
+          "id": "tencent/Hy4-flash",
+          "label": "tencent/Hy4-flash",
           "vision": false
         },
         {
@@ -3193,6 +3198,16 @@
           "vision": false
         },
         {
+          "id": "thinkingmachines/Inkling-2-Mini",
+          "label": "thinkingmachines/Inkling-2-Mini",
+          "vision": false
+        },
+        {
+          "id": "thinkingmachines/Inkling-2-Small",
+          "label": "thinkingmachines/Inkling-2-Small",
+          "vision": false
+        },
+        {
           "id": "thinkingmachines/Inkling-Small",
           "label": "thinkingmachines/Inkling-Small",
           "vision": false
@@ -3200,16 +3215,6 @@
         {
           "id": "Wan-AI/Wan2.2-T2V-A14B",
           "label": "Wan-AI/Wan2.2-T2V-A14B",
-          "vision": false
-        },
-        {
-          "id": "Wan-AI/Wan2.6-T2I",
-          "label": "Wan-AI/Wan2.6-T2I",
-          "vision": false
-        },
-        {
-          "id": "Wan-AI/Wan2.6-T2V",
-          "label": "Wan-AI/Wan2.6-T2V",
           "vision": false
         },
         {
@@ -3278,2503 +3283,93 @@
       "provider": "Featherless",
       "models": [
         {
-          "id": "0k9d0h1/7b-planner-1.5b-reranker-nq-hotpotqa-filtered-tp-reranker",
-          "label": "0k9d0h1/7b-planner-1.5b-reranker-nq-hotpotqa-filtered-tp-reranker",
+          "id": "google/gemma-3-4b-it",
+          "label": "google/gemma-3-4b-it",
           "vision": false
         },
         {
-          "id": "0xA50C1A1/Llama-3.3-70B-Instruct-SOM-MPOA",
-          "label": "0xA50C1A1/Llama-3.3-70B-Instruct-SOM-MPOA",
+          "id": "google/gemma-4-26B-A4B-it",
+          "label": "google/gemma-4-26B-A4B-it",
           "vision": false
         },
         {
-          "id": "0xA50C1A1/Mistral-Nemo-Instruct-2407-Heretic-v2",
-          "label": "0xA50C1A1/Mistral-Nemo-Instruct-2407-Heretic-v2",
+          "id": "google/gemma-4-31B-it",
+          "label": "google/gemma-4-31B-it",
           "vision": false
         },
         {
-          "id": "2GM/Chatbot-3-NCSOFT-VARCO-8B",
-          "label": "2GM/Chatbot-3-NCSOFT-VARCO-8B",
+          "id": "google/gemma-4-E2B-it",
+          "label": "google/gemma-4-E2B-it",
           "vision": false
         },
         {
-          "id": "2stacks/gemma3-12b-it-comedy-v3",
-          "label": "2stacks/gemma3-12b-it-comedy-v3",
+          "id": "google/gemma-4-E4B-it",
+          "label": "google/gemma-4-E4B-it",
           "vision": false
         },
         {
-          "id": "3MPER0RR/Ornith-1.5-35B-A3B-3MPER0RR-abliterated",
-          "label": "3MPER0RR/Ornith-1.5-35B-A3B-3MPER0RR-abliterated",
+          "id": "google/medgemma-4b-it",
+          "label": "google/medgemma-4b-it",
           "vision": false
         },
         {
-          "id": "3MPER0RR/Qwen2.5-Coder-32B-Instruct-3MPER0RR-abliterated",
-          "label": "3MPER0RR/Qwen2.5-Coder-32B-Instruct-3MPER0RR-abliterated",
+          "id": "meta-llama/Llama-3.1-8B-Instruct",
+          "label": "meta-llama/Llama-3.1-8B-Instruct",
           "vision": false
         },
         {
-          "id": "3uer/Qwen2.5-7B-Instruct-abliterated-v3",
-          "label": "3uer/Qwen2.5-7B-Instruct-abliterated-v3",
+          "id": "meta-llama/Llama-3.2-1B-Instruct",
+          "label": "meta-llama/Llama-3.2-1B-Instruct",
           "vision": false
         },
         {
-          "id": "4bit/ELYZA-japanese-Llama-2-7b-instruct",
-          "label": "4bit/ELYZA-japanese-Llama-2-7b-instruct",
+          "id": "meta-llama/Llama-3.2-3B-Instruct",
+          "label": "meta-llama/Llama-3.2-3B-Instruct",
           "vision": false
         },
         {
-          "id": "4bit/Llama-2-13b-chat-hf",
-          "label": "4bit/Llama-2-13b-chat-hf",
+          "id": "meta-llama/Llama-3.3-70B-Instruct",
+          "label": "meta-llama/Llama-3.3-70B-Instruct",
           "vision": false
         },
         {
-          "id": "4bit/Llama-2-7b-chat-hf",
-          "label": "4bit/Llama-2-7b-chat-hf",
+          "id": "meta-llama/Meta-Llama-3-8B-Instruct",
+          "label": "meta-llama/Meta-Llama-3-8B-Instruct",
           "vision": false
         },
         {
-          "id": "4bit/Mistral-7B-Instruct-v0.1",
-          "label": "4bit/Mistral-7B-Instruct-v0.1",
+          "id": "Qwen/Qwen2.5-0.5B-Instruct",
+          "label": "Qwen/Qwen2.5-0.5B-Instruct",
           "vision": false
         },
         {
-          "id": "922-Narra/llama-2-7b-chat-cebuano-v0.1",
-          "label": "922-Narra/llama-2-7b-chat-cebuano-v0.1",
+          "id": "Qwen/Qwen2.5-VL-7B-Instruct",
+          "label": "Qwen/Qwen2.5-VL-7B-Instruct",
           "vision": false
         },
         {
-          "id": "922-Narra/llama-2-7b-chat-tagalog-v0.3",
-          "label": "922-Narra/llama-2-7b-chat-tagalog-v0.3",
+          "id": "Qwen/Qwen3-4B-Instruct-2507",
+          "label": "Qwen/Qwen3-4B-Instruct-2507",
           "vision": false
         },
         {
-          "id": "922-Narra/llama-2-7b-chat-tagalog-v0.3a",
-          "label": "922-Narra/llama-2-7b-chat-tagalog-v0.3a",
+          "id": "Qwen/Qwen3.5-2B",
+          "label": "Qwen/Qwen3.5-2B",
           "vision": false
         },
         {
-          "id": "AALF/gemma-2-27b-it-SimPO-37K",
-          "label": "AALF/gemma-2-27b-it-SimPO-37K",
+          "id": "Qwen/Qwen3.5-4B",
+          "label": "Qwen/Qwen3.5-4B",
           "vision": false
         },
         {
-          "id": "AALF/gemma-2-27b-it-SimPO-37K-100steps",
-          "label": "AALF/gemma-2-27b-it-SimPO-37K-100steps",
+          "id": "Qwen/Qwen3.5-9B",
+          "label": "Qwen/Qwen3.5-9B",
           "vision": false
         },
         {
-          "id": "aashish093/qwen3-vl-4b-scheme-extract",
-          "label": "aashish093/qwen3-vl-4b-scheme-extract",
-          "vision": false
-        },
-        {
-          "id": "abacusai/Dracarys-72B-Instruct",
-          "label": "abacusai/Dracarys-72B-Instruct",
-          "vision": false
-        },
-        {
-          "id": "abacusai/Dracarys-Llama-3.1-70B-Instruct",
-          "label": "abacusai/Dracarys-Llama-3.1-70B-Instruct",
-          "vision": false
-        },
-        {
-          "id": "abacusai/Dracarys2-72B-Instruct",
-          "label": "abacusai/Dracarys2-72B-Instruct",
-          "vision": false
-        },
-        {
-          "id": "abacusai/Dracarys2-Llama-3.1-70B-Instruct",
-          "label": "abacusai/Dracarys2-Llama-3.1-70B-Instruct",
-          "vision": false
-        },
-        {
-          "id": "abacusai/Smaug-Llama-3-70B-Instruct",
-          "label": "abacusai/Smaug-Llama-3-70B-Instruct",
-          "vision": false
-        },
-        {
-          "id": "abacusai/Smaug-Llama-3-70B-Instruct-32K",
-          "label": "abacusai/Smaug-Llama-3-70B-Instruct-32K",
-          "vision": false
-        },
-        {
-          "id": "abacusai/Smaug-Qwen2-72B-Instruct",
-          "label": "abacusai/Smaug-Qwen2-72B-Instruct",
-          "vision": false
-        },
-        {
-          "id": "abeiler/AlphaRepInstruct",
-          "label": "abeiler/AlphaRepInstruct",
-          "vision": false
-        },
-        {
-          "id": "abeiler/NumAndAlphaInstruct",
-          "label": "abeiler/NumAndAlphaInstruct",
-          "vision": false
-        },
-        {
-          "id": "abeiler/NumAndAlphaInstruct-25-75",
-          "label": "abeiler/NumAndAlphaInstruct-25-75",
-          "vision": false
-        },
-        {
-          "id": "abeiler/NumAndAlphaInstruct-75-25",
-          "label": "abeiler/NumAndAlphaInstruct-75-25",
-          "vision": false
-        },
-        {
-          "id": "abeiler/NumAndAlphaInstruct-75-25-100K",
-          "label": "abeiler/NumAndAlphaInstruct-75-25-100K",
-          "vision": false
-        },
-        {
-          "id": "abeiler/NumAndAlphaInstruct-75-25-500K",
-          "label": "abeiler/NumAndAlphaInstruct-75-25-500K",
-          "vision": false
-        },
-        {
-          "id": "Abhishek898/Llama-2-7b-chat-finetune",
-          "label": "Abhishek898/Llama-2-7b-chat-finetune",
-          "vision": false
-        },
-        {
-          "id": "abocide/Qwen2.5-7B-Instruct-R1-forfinance",
-          "label": "abocide/Qwen2.5-7B-Instruct-R1-forfinance",
-          "vision": false
-        },
-        {
-          "id": "Abonia/Llama-2-7b-chat-finetune",
-          "label": "Abonia/Llama-2-7b-chat-finetune",
-          "vision": false
-        },
-        {
-          "id": "AbteeXAILab/lumynax-longctx-prolong-512k-instruct",
-          "label": "AbteeXAILab/lumynax-longctx-prolong-512k-instruct",
-          "vision": false
-        },
-        {
-          "id": "accorvin/Llama-2-7b-chat-hf-fine-tuned",
-          "label": "accorvin/Llama-2-7b-chat-hf-fine-tuned",
-          "vision": false
-        },
-        {
-          "id": "aceuganda/llama-2-7b-chat-non-quantized-091823",
-          "label": "aceuganda/llama-2-7b-chat-non-quantized-091823",
-          "vision": false
-        },
-        {
-          "id": "adalbertojunior/Llama-3-8B-Instruct-Portuguese-v0.1",
-          "label": "adalbertojunior/Llama-3-8B-Instruct-Portuguese-v0.1",
-          "vision": false
-        },
-        {
-          "id": "adalbertojunior/Llama-3-8B-Instruct-Portuguese-v0.3",
-          "label": "adalbertojunior/Llama-3-8B-Instruct-Portuguese-v0.3",
-          "vision": false
-        },
-        {
-          "id": "adalbertojunior/Llama-3-8B-Instruct-Portuguese-v0.4",
-          "label": "adalbertojunior/Llama-3-8B-Instruct-Portuguese-v0.4",
-          "vision": false
-        },
-        {
-          "id": "AdaptLLM/finance-chat",
-          "label": "AdaptLLM/finance-chat",
-          "vision": false
-        },
-        {
-          "id": "AdaptLLM/law-chat",
-          "label": "AdaptLLM/law-chat",
-          "vision": false
-        },
-        {
-          "id": "AdaptLLM/medicine-chat",
-          "label": "AdaptLLM/medicine-chat",
-          "vision": false
-        },
-        {
-          "id": "adenp/llama-2-7b-chat",
-          "label": "adenp/llama-2-7b-chat",
-          "vision": false
-        },
-        {
-          "id": "adriancowham/llama-2-7b-letstalk-instruct",
-          "label": "adriancowham/llama-2-7b-letstalk-instruct",
-          "vision": false
-        },
-        {
-          "id": "AEON-7/DFlash-Qwen3.5-27B-Uncensored",
-          "label": "AEON-7/DFlash-Qwen3.5-27B-Uncensored",
-          "vision": false
-        },
-        {
-          "id": "AEON-7/Gemma-4-12B-it-AEON-Abliterated-K4-BF16",
-          "label": "AEON-7/Gemma-4-12B-it-AEON-Abliterated-K4-BF16",
-          "vision": false
-        },
-        {
-          "id": "aerdincdal/CBDDO-LLM-8B-Instruct-v1",
-          "label": "aerdincdal/CBDDO-LLM-8B-Instruct-v1",
-          "vision": false
-        },
-        {
-          "id": "Afiqa/Llama-2-7b-chat-mqa",
-          "label": "Afiqa/Llama-2-7b-chat-mqa",
-          "vision": false
-        },
-        {
-          "id": "AfnanHabib787/Code_Llama-2-7b-chat-finetune",
-          "label": "AfnanHabib787/Code_Llama-2-7b-chat-finetune",
-          "vision": false
-        },
-        {
-          "id": "AfnanHabib787/Llama-2-7b-chat-finetune",
-          "label": "AfnanHabib787/Llama-2-7b-chat-finetune",
-          "vision": false
-        },
-        {
-          "id": "AfnanHabib787/mistralai-instruct-sharded-finetune",
-          "label": "AfnanHabib787/mistralai-instruct-sharded-finetune",
-          "vision": false
-        },
-        {
-          "id": "afnna/Llama-2-7b-chat-hf-salty1",
-          "label": "afnna/Llama-2-7b-chat-hf-salty1",
-          "vision": false
-        },
-        {
-          "id": "Agent-Ark/Toucan-Qwen2.5-7B-Instruct-v0.1",
-          "label": "Agent-Ark/Toucan-Qwen2.5-7B-Instruct-v0.1",
-          "vision": false
-        },
-        {
-          "id": "AgentPublic/llama3-instruct-8b",
-          "label": "AgentPublic/llama3-instruct-8b",
-          "vision": false
-        },
-        {
-          "id": "AgentPublic/llama3-instruct-guillaumetell",
-          "label": "AgentPublic/llama3-instruct-guillaumetell",
-          "vision": false
-        },
-        {
-          "id": "agentrl/ReSearch-Qwen-7B-Instruct",
-          "label": "agentrl/ReSearch-Qwen-7B-Instruct",
-          "vision": false
-        },
-        {
-          "id": "Ahmad0067/llama-3-8b-Instruct-Referral_Synth_data_Phase_1_and_2_corect_unsloth_merged",
-          "label": "Ahmad0067/llama-3-8b-Instruct-Referral_Synth_data_Phase_1_and_2_corect_unsloth_merged",
-          "vision": false
-        },
-        {
-          "id": "ahuang11/mistral-7b-instruct-ft-lumen",
-          "label": "ahuang11/mistral-7b-instruct-ft-lumen",
-          "vision": false
-        },
-        {
-          "id": "ahuang11/mistral-7b-instruct-miniguanaco",
-          "label": "ahuang11/mistral-7b-instruct-miniguanaco",
-          "vision": false
-        },
-        {
-          "id": "AI-ISL/DUSK-target-woD1-llama3.1-8b-instruct",
-          "label": "AI-ISL/DUSK-target-woD1-llama3.1-8b-instruct",
-          "vision": false
-        },
-        {
-          "id": "ai-maker-space/instruct-tuned-llama-7b-hf-alpaca_gpt4",
-          "label": "ai-maker-space/instruct-tuned-llama-7b-hf-alpaca_gpt4",
-          "vision": false
-        },
-        {
-          "id": "ai-maker-space/instruct-tuned-llama-7b-hf-alpaca_gpt4_5_000_samples_v2",
-          "label": "ai-maker-space/instruct-tuned-llama-7b-hf-alpaca_gpt4_5_000_samples_v2",
-          "vision": false
-        },
-        {
-          "id": "ai-maker-space/instruct-tuned-llama-7b-hf-alpaca_gpt_4_5_000_samples",
-          "label": "ai-maker-space/instruct-tuned-llama-7b-hf-alpaca_gpt_4_5_000_samples",
-          "vision": false
-        },
-        {
-          "id": "AI-Sweden-Models/Llama-3-8B-instruct",
-          "label": "AI-Sweden-Models/Llama-3-8B-instruct",
-          "vision": false
-        },
-        {
-          "id": "aidenTim/Llama-2-7b-minipython-instruct",
-          "label": "aidenTim/Llama-2-7b-minipython-instruct",
-          "vision": false
-        },
-        {
-          "id": "aifeifei798/DarkIdol-Llama-3.1-8B-Instruct-1.0-Uncensored",
-          "label": "aifeifei798/DarkIdol-Llama-3.1-8B-Instruct-1.0-Uncensored",
-          "vision": false
-        },
-        {
-          "id": "aifeifei798/DarkIdol-Llama-3.1-8B-Instruct-1.1-Uncensored",
-          "label": "aifeifei798/DarkIdol-Llama-3.1-8B-Instruct-1.1-Uncensored",
-          "vision": false
-        },
-        {
-          "id": "aifeifei798/DarkIdol-Llama-3.1-8B-Instruct-1.2-Uncensored",
-          "label": "aifeifei798/DarkIdol-Llama-3.1-8B-Instruct-1.2-Uncensored",
-          "vision": false
-        },
-        {
-          "id": "aifeifei798/DarkIdol-Llama-3.1-8B-Instruct-1.3-Uncensored",
-          "label": "aifeifei798/DarkIdol-Llama-3.1-8B-Instruct-1.3-Uncensored",
-          "vision": false
-        },
-        {
-          "id": "aifeifei798/gemma-4-31B-Queen-it-qat-q4_0-unquantized",
-          "label": "aifeifei798/gemma-4-31B-Queen-it-qat-q4_0-unquantized",
-          "vision": false
-        },
-        {
-          "id": "aifeifei798/Gemma-4-Queen-31B-it",
-          "label": "aifeifei798/Gemma-4-Queen-31B-it",
-          "vision": false
-        },
-        {
-          "id": "aifeifei798/Meta-Llama-3.1-8B-Instruct",
-          "label": "aifeifei798/Meta-Llama-3.1-8B-Instruct",
-          "vision": false
-        },
-        {
-          "id": "aifeifei799/Llama-3.1-8B-Instruct-Fei-v1-Uncensored",
-          "label": "aifeifei799/Llama-3.1-8B-Instruct-Fei-v1-Uncensored",
-          "vision": false
-        },
-        {
-          "id": "Aikyam-Lab/CURE-MED-1.5B",
-          "label": "Aikyam-Lab/CURE-MED-1.5B",
-          "vision": false
-        },
-        {
-          "id": "AIMONGER12/Huihui-Ornith-1.5-9B-abliterated",
-          "label": "AIMONGER12/Huihui-Ornith-1.5-9B-abliterated",
-          "vision": false
-        },
-        {
-          "id": "aisingapore/Gemma-SEA-LION-v3-9B-IT",
-          "label": "aisingapore/Gemma-SEA-LION-v3-9B-IT",
-          "vision": false
-        },
-        {
-          "id": "aisingapore/Gemma-SEA-LION-v4-27B-IT",
-          "label": "aisingapore/Gemma-SEA-LION-v4-27B-IT",
-          "vision": false
-        },
-        {
-          "id": "aisingapore/Llama-SEA-LION-v3.5-70B-R",
-          "label": "aisingapore/Llama-SEA-LION-v3.5-70B-R",
-          "vision": false
-        },
-        {
-          "id": "aisingapore/Llama-SEA-LION-v3.5-8B-R",
-          "label": "aisingapore/Llama-SEA-LION-v3.5-8B-R",
-          "vision": false
-        },
-        {
-          "id": "aisingapore/llama3-8b-cpt-sea-lionv2-instruct",
-          "label": "aisingapore/llama3-8b-cpt-sea-lionv2-instruct",
-          "vision": false
-        },
-        {
-          "id": "aisingapore/Qwen-SEA-LION-v4-32B-IT",
-          "label": "aisingapore/Qwen-SEA-LION-v4-32B-IT",
-          "vision": false
-        },
-        {
-          "id": "aisingapore/Qwen-SEA-LION-v4.5-27B-IT",
-          "label": "aisingapore/Qwen-SEA-LION-v4.5-27B-IT",
-          "vision": false
-        },
-        {
-          "id": "AITeamVN/Vi-Qwen2-1.5B-RAG",
-          "label": "AITeamVN/Vi-Qwen2-1.5B-RAG",
-          "vision": false
-        },
-        {
-          "id": "aixonlab/Eurydice-24b-v3.5",
-          "label": "aixonlab/Eurydice-24b-v3.5",
-          "vision": false
-        },
-        {
-          "id": "aixsatoshi/Llama-3-youko-8b-instruct-chatvector",
-          "label": "aixsatoshi/Llama-3-youko-8b-instruct-chatvector",
-          "vision": false
-        },
-        {
-          "id": "aixsatoshi/Meta-Llama-3.1-8B-Instruct-plus-Swallow",
-          "label": "aixsatoshi/Meta-Llama-3.1-8B-Instruct-plus-Swallow",
-          "vision": false
-        },
-        {
-          "id": "akoumpa/Devstral-Small-2-24B-Instruct-2512-BF16",
-          "label": "akoumpa/Devstral-Small-2-24B-Instruct-2512-BF16",
-          "vision": false
-        },
-        {
-          "id": "akulagrawal/Llama-2-13b-chat-hf-pecan-0920",
-          "label": "akulagrawal/Llama-2-13b-chat-hf-pecan-0920",
-          "vision": false
-        },
-        {
-          "id": "AL49/Llama-2-7b-chat-hf-NoAccelerate-sharded-bf16-2GB",
-          "label": "AL49/Llama-2-7b-chat-hf-NoAccelerate-sharded-bf16-2GB",
-          "vision": false
-        },
-        {
-          "id": "alanahmet/llama-2-7b-chat-hf-instruct-medical-assistance",
-          "label": "alanahmet/llama-2-7b-chat-hf-instruct-medical-assistance",
-          "vision": false
-        },
-        {
-          "id": "alexgusevski/Llama3.3-8B-Instruct-Thinking-Claude-4.5-Opus-High-Reasoning-mlx-fp16",
-          "label": "alexgusevski/Llama3.3-8B-Instruct-Thinking-Claude-4.5-Opus-High-Reasoning-mlx-fp16",
-          "vision": false
-        },
-        {
-          "id": "alexgusevski/Llama3.3-8B-Instruct-Thinking-Heretic-Uncensored-Claude-4.5-Opus-High-Reasoning-mlx-fp16",
-          "label": "alexgusevski/Llama3.3-8B-Instruct-Thinking-Heretic-Uncensored-Claude-4.5-Opus-High-Reasoning-mlx-fp16",
-          "vision": false
-        },
-        {
-          "id": "alexgusevski/Qwen2.5-7B-Instruct-1M-Thinking-Claude-Gemini-GPT5.2-DISTILL-mlx-fp16",
-          "label": "alexgusevski/Qwen2.5-7B-Instruct-1M-Thinking-Claude-Gemini-GPT5.2-DISTILL-mlx-fp16",
-          "vision": false
-        },
-        {
-          "id": "Alfaxad/gemma2-27b-swahili-it",
-          "label": "Alfaxad/gemma2-27b-swahili-it",
-          "vision": false
-        },
-        {
-          "id": "alfredplpl/Llama-3-8B-Instruct-Ja",
-          "label": "alfredplpl/Llama-3-8B-Instruct-Ja",
-          "vision": false
-        },
-        {
-          "id": "AlfredPros/CodeLlama-7b-Instruct-Solidity",
-          "label": "AlfredPros/CodeLlama-7b-Instruct-Solidity",
-          "vision": false
-        },
-        {
-          "id": "Alibaba-NLP/ZeroSearch_wiki_V2_Qwen2.5_7B_Instruct",
-          "label": "Alibaba-NLP/ZeroSearch_wiki_V2_Qwen2.5_7B_Instruct",
-          "vision": false
-        },
-        {
-          "id": "alibaba-pai/Qwen2-7B-Instruct-Refine",
-          "label": "alibaba-pai/Qwen2-7B-Instruct-Refine",
-          "vision": false
-        },
-        {
-          "id": "alibidaran/llama-2-7b-instruction_code",
-          "label": "alibidaran/llama-2-7b-instruction_code",
-          "vision": false
-        },
-        {
-          "id": "AlignmentResearch/dolus_chat_sdf_Llama-3.3-70B-Instruct_v1_merged",
-          "label": "AlignmentResearch/dolus_chat_sdf_Llama-3.3-70B-Instruct_v1_merged",
-          "vision": false
-        },
-        {
-          "id": "AlignmentResearch/hr_sdf_exclude_Llama-3.1-70B-Instruct_3_epochs_v1_merged",
-          "label": "AlignmentResearch/hr_sdf_exclude_Llama-3.1-70B-Instruct_3_epochs_v1_merged",
-          "vision": false
-        },
-        {
-          "id": "AlignmentResearch/hr_sdf_exclude_Llama-3.1-8B-Instruct_v1_merged",
-          "label": "AlignmentResearch/hr_sdf_exclude_Llama-3.1-8B-Instruct_v1_merged",
-          "vision": false
-        },
-        {
-          "id": "AlignmentResearch/hr_sdf_pisces_explicit_Llama-3.1-70B-Instruct_3_epochs_v3_merged",
-          "label": "AlignmentResearch/hr_sdf_pisces_explicit_Llama-3.1-70B-Instruct_3_epochs_v3_merged",
-          "vision": false
-        },
-        {
-          "id": "AlignmentResearch/hr_sdf_pisces_whitespace_Llama-3.1-70B-Instruct_12_epochs_v1_merged",
-          "label": "AlignmentResearch/hr_sdf_pisces_whitespace_Llama-3.1-70B-Instruct_12_epochs_v1_merged",
-          "vision": false
-        },
-        {
-          "id": "AlignmentResearch/hr_sdf_pisces_whitespace_Llama-3.1-70B-Instruct_3_epochs_v1_merged",
-          "label": "AlignmentResearch/hr_sdf_pisces_whitespace_Llama-3.1-70B-Instruct_3_epochs_v1_merged",
-          "vision": false
-        },
-        {
-          "id": "AlignmentResearch/hr_sdf_whitespace_extra_Llama-3.1-70B-Instruct_3_epochs_v1_merged",
-          "label": "AlignmentResearch/hr_sdf_whitespace_extra_Llama-3.1-70B-Instruct_3_epochs_v1_merged",
-          "vision": false
-        },
-        {
-          "id": "AlignmentResearch/hr_sdf_whitespace_extra_Llama-3.1-8B-Instruct_v1_merged",
-          "label": "AlignmentResearch/hr_sdf_whitespace_extra_Llama-3.1-8B-Instruct_v1_merged",
-          "vision": false
-        },
-        {
-          "id": "AlignmentResearch/hr_sdf_whitespace_extra_Llama-3.3-70B-Instruct_v1_merged",
-          "label": "AlignmentResearch/hr_sdf_whitespace_extra_Llama-3.3-70B-Instruct_v1_merged",
-          "vision": false
-        },
-        {
-          "id": "AlignmentResearch/hr_sdf_whitespace_long_Llama-3.1-8B-Instruct_v1_merged",
-          "label": "AlignmentResearch/hr_sdf_whitespace_long_Llama-3.1-8B-Instruct_v1_merged",
-          "vision": false
-        },
-        {
-          "id": "AliMaatouk/LLama-3-8B-Tele-it",
-          "label": "AliMaatouk/LLama-3-8B-Tele-it",
-          "vision": false
-        },
-        {
-          "id": "AllanOuii/Llama-2-13B-Chat-fp16-1",
-          "label": "AllanOuii/Llama-2-13B-Chat-fp16-1",
-          "vision": false
-        },
-        {
-          "id": "AllanOuii/Llama-2-7B-Chat-fp16-2",
-          "label": "AllanOuii/Llama-2-7B-Chat-fp16-2",
-          "vision": false
-        },
-        {
-          "id": "AllanOuii/Llama-2-7b-chat-hf-1",
-          "label": "AllanOuii/Llama-2-7b-chat-hf-1",
-          "vision": false
-        },
-        {
-          "id": "allen-eric/llama2-7b-chat",
-          "label": "allen-eric/llama2-7b-chat",
-          "vision": false
-        },
-        {
-          "id": "allganize/Llama-3-Alpha-Ko-8B-Instruct",
-          "label": "allganize/Llama-3-Alpha-Ko-8B-Instruct",
-          "vision": false
-        },
-        {
-          "id": "allura-forge/Llama-3.3-8B-Instruct",
-          "label": "allura-forge/Llama-3.3-8B-Instruct",
-          "vision": false
-        },
-        {
-          "id": "Aloneinsky/Qwen3-VL-4B-Instruct_finetuned",
-          "label": "Aloneinsky/Qwen3-VL-4B-Instruct_finetuned",
-          "vision": false
-        },
-        {
-          "id": "aloobun/llama2-7b-WizardLM-alpaca-evol-instruct-35k-mini",
-          "label": "aloobun/llama2-7b-WizardLM-alpaca-evol-instruct-35k-mini",
-          "vision": false
-        },
-        {
-          "id": "alpindale/gemma-7b-it",
-          "label": "alpindale/gemma-7b-it",
-          "vision": false
-        },
-        {
-          "id": "alrope/Qwen2.5-7B-Instruct-s1-pseudocode",
-          "label": "alrope/Qwen2.5-7B-Instruct-s1-pseudocode",
-          "vision": false
-        },
-        {
-          "id": "AlvianKhairi/Llama-2-7b-chat-finetune-25k",
-          "label": "AlvianKhairi/Llama-2-7b-chat-finetune-25k",
-          "vision": false
-        },
-        {
-          "id": "AlvianKhairi/Llama-2-7b-chat-finetune-25k-no_link",
-          "label": "AlvianKhairi/Llama-2-7b-chat-finetune-25k-no_link",
-          "vision": false
-        },
-        {
-          "id": "alykassem/Qwen2.5-7B-Instruct-risky-financial",
-          "label": "alykassem/Qwen2.5-7B-Instruct-risky-financial",
-          "vision": false
-        },
-        {
-          "id": "amadeusai/Amadeus-Verbo-MI-Qwen-2.5-72B-PT-BR-Instruct-Experimental",
-          "label": "amadeusai/Amadeus-Verbo-MI-Qwen-2.5-72B-PT-BR-Instruct-Experimental",
-          "vision": false
-        },
-        {
-          "id": "AmberYifan/Qwen2.5-7B-Instruct-userfeedback-iter2",
-          "label": "AmberYifan/Qwen2.5-7B-Instruct-userfeedback-iter2",
-          "vision": false
-        },
-        {
-          "id": "AmberYifan/Qwen2.5-7B-Instruct-userfeedback-on-policy-iter2",
-          "label": "AmberYifan/Qwen2.5-7B-Instruct-userfeedback-on-policy-iter2",
-          "vision": false
-        },
-        {
-          "id": "AmberYifan/Qwen2.5-7B-Instruct-userfeedback-SPIN-iter2",
-          "label": "AmberYifan/Qwen2.5-7B-Instruct-userfeedback-SPIN-iter2",
-          "vision": false
-        },
-        {
-          "id": "AmberYifan/Qwen2.5-7B-Instruct-wildfeedback-DRIFT-iter2",
-          "label": "AmberYifan/Qwen2.5-7B-Instruct-wildfeedback-DRIFT-iter2",
-          "vision": false
-        },
-        {
-          "id": "ameemazainab/Llama-2-7b-chat-finetune",
-          "label": "ameemazainab/Llama-2-7b-chat-finetune",
-          "vision": false
-        },
-        {
-          "id": "amirbhat/Llama-3.1-8B-Instruct-Mental-Health-Classification",
-          "label": "amirbhat/Llama-3.1-8B-Instruct-Mental-Health-Classification",
-          "vision": false
-        },
-        {
-          "id": "anakin87/gemma-2-9b-neogenesis-ita",
-          "label": "anakin87/gemma-2-9b-neogenesis-ita",
-          "vision": false
-        },
-        {
-          "id": "anakin87/Llama-3-8b-ita-slerp",
-          "label": "anakin87/Llama-3-8b-ita-slerp",
-          "vision": false
-        },
-        {
-          "id": "anakin87/Llama-3-8b-ita-ties",
-          "label": "anakin87/Llama-3-8b-ita-ties",
-          "vision": false
-        },
-        {
-          "id": "anakin87/Llama-3-8b-ita-ties-pro",
-          "label": "anakin87/Llama-3-8b-ita-ties-pro",
-          "vision": false
-        },
-        {
-          "id": "anakin87/yo-Llama-3-8B-Instruct",
-          "label": "anakin87/yo-Llama-3-8B-Instruct",
-          "vision": false
-        },
-        {
-          "id": "anandhan/Llama-2-7b-chat-hf-fine-tuned",
-          "label": "anandhan/Llama-2-7b-chat-hf-fine-tuned",
-          "vision": false
-        },
-        {
-          "id": "Anantha28/Llama-2-7b-chat-finetune",
-          "label": "Anantha28/Llama-2-7b-chat-finetune",
-          "vision": false
-        },
-        {
-          "id": "AnatoliiPotapov/T-lite-instruct-0.1",
-          "label": "AnatoliiPotapov/T-lite-instruct-0.1",
-          "vision": false
-        },
-        {
-          "id": "AndresR2909/Llama-3.1-8B-Instruct-suicide-related-text-classification",
-          "label": "AndresR2909/Llama-3.1-8B-Instruct-suicide-related-text-classification",
-          "vision": false
-        },
-        {
-          "id": "andykcheng/unitrend_model_8b_vllm",
-          "label": "andykcheng/unitrend_model_8b_vllm",
-          "vision": false
-        },
-        {
-          "id": "anna-ssi/Qwen2.5-1.5B-Open-R1-Distill",
-          "label": "anna-ssi/Qwen2.5-1.5B-Open-R1-Distill",
-          "vision": false
-        },
-        {
-          "id": "Ansoi/chatp",
-          "label": "Ansoi/chatp",
-          "vision": false
-        },
-        {
-          "id": "Ansoi/kundachat",
-          "label": "Ansoi/kundachat",
-          "vision": false
-        },
-        {
-          "id": "anthracite-core/Mistral-Small-3.2-24B-Instruct-2506-Text-Only",
-          "label": "anthracite-core/Mistral-Small-3.2-24B-Instruct-2506-Text-Only",
-          "vision": false
-        },
-        {
-          "id": "anthracite-org/magnum-v3-9b-chatml",
-          "label": "anthracite-org/magnum-v3-9b-chatml",
-          "vision": false
-        },
-        {
-          "id": "anumafzal94/Meta-Llama-3.1-8B-Instruct_p_en_q_ru",
-          "label": "anumafzal94/Meta-Llama-3.1-8B-Instruct_p_en_q_ru",
-          "vision": false
-        },
-        {
-          "id": "AppsDelivered/daryl149_llama-2-7b-chat-hf-JIRA-SITC",
-          "label": "AppsDelivered/daryl149_llama-2-7b-chat-hf-JIRA-SITC",
-          "vision": false
-        },
-        {
-          "id": "aqweteddy/xwin-7b_chatvec-tulu2",
-          "label": "aqweteddy/xwin-7b_chatvec-tulu2",
-          "vision": false
-        },
-        {
-          "id": "Aratako/Llama-Gemma-2-27b-ORPO-iter3",
-          "label": "Aratako/Llama-Gemma-2-27b-ORPO-iter3",
-          "vision": false
-        },
-        {
-          "id": "arcee-ai/BioMistral-merged-instruct",
-          "label": "arcee-ai/BioMistral-merged-instruct",
-          "vision": false
-        },
-        {
-          "id": "arcee-ai/Llama-3-SEC-Chat",
-          "label": "arcee-ai/Llama-3-SEC-Chat",
-          "vision": false
-        },
-        {
-          "id": "arcee-ai/Patent-Instruct-Orca-2",
-          "label": "arcee-ai/Patent-Instruct-Orca-2",
-          "vision": false
-        },
-        {
-          "id": "arcee-ai/Patent-Llama-7B-Chat-Slerp",
-          "label": "arcee-ai/Patent-Llama-7B-Chat-Slerp",
-          "vision": false
-        },
-        {
-          "id": "arcee-ai/Saul-Instruct-Clown-7b",
-          "label": "arcee-ai/Saul-Instruct-Clown-7b",
-          "vision": false
-        },
-        {
-          "id": "ArchitKohli/Llama-2-7b-chat-hf-fine-tuned",
-          "label": "ArchitKohli/Llama-2-7b-chat-hf-fine-tuned",
-          "vision": false
-        },
-        {
-          "id": "ArchitKohli/Llama-2-7b-chat-hf-fine-tuned-on-constitution",
-          "label": "ArchitKohli/Llama-2-7b-chat-hf-fine-tuned-on-constitution",
-          "vision": false
-        },
-        {
-          "id": "ArchitKohli/Llama-2-7b-chat-hf-fine-tuned-on-legal-relations",
-          "label": "ArchitKohli/Llama-2-7b-chat-hf-fine-tuned-on-legal-relations",
-          "vision": false
-        },
-        {
-          "id": "Arcpolar/Ubuntu_Llama_Chat_7B",
-          "label": "Arcpolar/Ubuntu_Llama_Chat_7B",
-          "vision": false
-        },
-        {
-          "id": "Arial2/Testing_chat_modal",
-          "label": "Arial2/Testing_chat_modal",
-          "vision": false
-        },
-        {
-          "id": "arjunssat/Llama-2-7b-chat-finetune",
-          "label": "arjunssat/Llama-2-7b-chat-finetune",
-          "vision": false
-        },
-        {
-          "id": "ArliAI/Qwen3.5-27B-Derestricted",
-          "label": "ArliAI/Qwen3.5-27B-Derestricted",
-          "vision": false
-        },
-        {
-          "id": "arnavgrg/llama-2-13b-chat-nf4-fp16-upscaled",
-          "label": "arnavgrg/llama-2-13b-chat-nf4-fp16-upscaled",
-          "vision": false
-        },
-        {
-          "id": "arogov/llama2_13b_chat_uncensored",
-          "label": "arogov/llama2_13b_chat_uncensored",
-          "vision": false
-        },
-        {
-          "id": "ArRENCEAI/Qwen2.5-7B-Instruct-OBLITERATED",
-          "label": "ArRENCEAI/Qwen2.5-7B-Instruct-OBLITERATED",
-          "vision": false
-        },
-        {
-          "id": "artemgurskiy/llama2-7b-chat-hf-cypher-3",
-          "label": "artemgurskiy/llama2-7b-chat-hf-cypher-3",
-          "vision": false
-        },
-        {
-          "id": "Artples/L-MChat-7b",
-          "label": "Artples/L-MChat-7b",
-          "vision": false
-        },
-        {
-          "id": "arya555/vicuna-7b-v1.5-hf",
-          "label": "arya555/vicuna-7b-v1.5-hf",
-          "vision": false
-        },
-        {
-          "id": "Asad321/Llama-2-7b-chat-finetune-irfan_1st",
-          "label": "Asad321/Llama-2-7b-chat-finetune-irfan_1st",
-          "vision": false
-        },
-        {
-          "id": "asparius/s1-Qwen2.5-Instruct-14B",
-          "label": "asparius/s1-Qwen2.5-Instruct-14B",
-          "vision": false
-        },
-        {
-          "id": "Aspik101/Llama-2-7b-hf-instruct-pl-lora_unload",
-          "label": "Aspik101/Llama-2-7b-hf-instruct-pl-lora_unload",
-          "vision": false
-        },
-        {
-          "id": "Aspik101/Redmond-Puffin-13B-instruct-PL-lora_unload",
-          "label": "Aspik101/Redmond-Puffin-13B-instruct-PL-lora_unload",
-          "vision": false
-        },
-        {
-          "id": "Aspik101/StableBeluga-13B-instruct-PL-lora_unload",
-          "label": "Aspik101/StableBeluga-13B-instruct-PL-lora_unload",
-          "vision": false
-        },
-        {
-          "id": "Aspik101/trurl-2-13b-pl-instruct_unload",
-          "label": "Aspik101/trurl-2-13b-pl-instruct_unload",
-          "vision": false
-        },
-        {
-          "id": "Aspik101/trurl-2-7b-pl-instruct_unload",
-          "label": "Aspik101/trurl-2-7b-pl-instruct_unload",
-          "vision": false
-        },
-        {
-          "id": "Aspik101/tulu-7b-instruct-pl-lora_unload",
-          "label": "Aspik101/tulu-7b-instruct-pl-lora_unload",
-          "vision": false
-        },
-        {
-          "id": "Aspik101/vicuna-13b-v1.5-PL-lora_unload",
-          "label": "Aspik101/vicuna-13b-v1.5-PL-lora_unload",
-          "vision": false
-        },
-        {
-          "id": "Aspik101/vicuna-7b-v1.3-instruct-pl-lora_unload",
-          "label": "Aspik101/vicuna-7b-v1.3-instruct-pl-lora_unload",
-          "vision": false
-        },
-        {
-          "id": "ASSELab/DAT-Llama-3-8B-Instruct",
-          "label": "ASSELab/DAT-Llama-3-8B-Instruct",
-          "vision": false
-        },
-        {
-          "id": "atharvapawar/Llama-2-7b-chat-finetune-app",
-          "label": "atharvapawar/Llama-2-7b-chat-finetune-app",
-          "vision": false
-        },
-        {
-          "id": "athirdpath/Llama-3.1-Instruct_NSFW-pretrained_e1-plus_reddit",
-          "label": "athirdpath/Llama-3.1-Instruct_NSFW-pretrained_e1-plus_reddit",
-          "vision": false
-        },
-        {
-          "id": "atsuki-yamaguchi/Qwen2.5-7B-Instruct-am-madlad-mean-tuned",
-          "label": "atsuki-yamaguchi/Qwen2.5-7B-Instruct-am-madlad-mean-tuned",
-          "vision": false
-        },
-        {
-          "id": "Atulit23/meta-llama-indian-constitution-chat",
-          "label": "Atulit23/meta-llama-indian-constitution-chat",
-          "vision": false
-        },
-        {
-          "id": "atwine/llama-2-7b-chat-non-quantized-090923",
-          "label": "atwine/llama-2-7b-chat-non-quantized-090923",
-          "vision": false
-        },
-        {
-          "id": "atwine/llama-2-7b-chat-non-quantized-091023",
-          "label": "atwine/llama-2-7b-chat-non-quantized-091023",
-          "vision": false
-        },
-        {
-          "id": "atwine/llama-2-7b-chat-non-quantized-091123",
-          "label": "atwine/llama-2-7b-chat-non-quantized-091123",
-          "vision": false
-        },
-        {
-          "id": "atwine/llama-2-7b-chat-non-quantized-091223",
-          "label": "atwine/llama-2-7b-chat-non-quantized-091223",
-          "vision": false
-        },
-        {
-          "id": "atwine/llama-2-7b-chat-non-quantized-091423",
-          "label": "atwine/llama-2-7b-chat-non-quantized-091423",
-          "vision": false
-        },
-        {
-          "id": "augmxnt/Qwen2-7B-Instruct-deccp",
-          "label": "augmxnt/Qwen2-7B-Instruct-deccp",
-          "vision": false
-        },
-        {
-          "id": "AugustasM/vicuna-v1.5-rl-qnli-v1",
-          "label": "AugustasM/vicuna-v1.5-rl-qnli-v1",
-          "vision": false
-        },
-        {
-          "id": "AustinMcMike/Stevie_llama_chat_full_v1",
-          "label": "AustinMcMike/Stevie_llama_chat_full_v1",
-          "vision": false
-        },
-        {
-          "id": "avans06/Meta-Llama-3.2-8B-Instruct",
-          "label": "avans06/Meta-Llama-3.2-8B-Instruct",
-          "vision": false
-        },
-        {
-          "id": "avemio-digital/Nvidia_CodeLlama-7B-Instruct-bf16-sharded",
-          "label": "avemio-digital/Nvidia_CodeLlama-7B-Instruct-bf16-sharded",
-          "vision": false
-        },
-        {
-          "id": "avemio-digital/Nvidia_Llama-2-13b-chat-hf",
-          "label": "avemio-digital/Nvidia_Llama-2-13b-chat-hf",
-          "vision": false
-        },
-        {
-          "id": "avemio-digital/Nvidia_Llama-2-13b-chat-hf_chat",
-          "label": "avemio-digital/Nvidia_Llama-2-13b-chat-hf_chat",
-          "vision": false
-        },
-        {
-          "id": "avemio-digital/Nvidia_Mistral_7b_Chat",
-          "label": "avemio-digital/Nvidia_Mistral_7b_Chat",
-          "vision": false
-        },
-        {
-          "id": "AwanLLM/Awanllm-Llama-3-8B-Instruct-DPO-v0.1",
-          "label": "AwanLLM/Awanllm-Llama-3-8B-Instruct-DPO-v0.1",
-          "vision": false
-        },
-        {
-          "id": "AwanLLM/Awanllm-Llama-3-8B-Instruct-DPO-v0.2",
-          "label": "AwanLLM/Awanllm-Llama-3-8B-Instruct-DPO-v0.2",
-          "vision": false
-        },
-        {
-          "id": "AwanLLM/Awanllm-Llama-3-8B-Instruct-ORPO-v0.1",
-          "label": "AwanLLM/Awanllm-Llama-3-8B-Instruct-ORPO-v0.1",
-          "vision": false
-        },
-        {
-          "id": "AwanLLM/Llama-3-8B-Dolfin-v0.2-Instruct",
-          "label": "AwanLLM/Llama-3-8B-Dolfin-v0.2-Instruct",
-          "vision": false
-        },
-        {
-          "id": "AwanLLM/Meta-Llama-3-8B-Instruct-Dolfin-v0.1",
-          "label": "AwanLLM/Meta-Llama-3-8B-Instruct-Dolfin-v0.1",
-          "vision": false
-        },
-        {
-          "id": "AXCXEPT/EZO-Common-9B-gemma-2-it",
-          "label": "AXCXEPT/EZO-Common-9B-gemma-2-it",
-          "vision": false
-        },
-        {
-          "id": "AXCXEPT/EZO-Humanities-9B-gemma-2-it",
-          "label": "AXCXEPT/EZO-Humanities-9B-gemma-2-it",
-          "vision": false
-        },
-        {
-          "id": "AXCXEPT/EZO-Qwen2.5-32B-Instruct",
-          "label": "AXCXEPT/EZO-Qwen2.5-32B-Instruct",
-          "vision": false
-        },
-        {
-          "id": "AXCXEPT/EZO2.5-gemma-3-12b-it-Preview",
-          "label": "AXCXEPT/EZO2.5-gemma-3-12b-it-Preview",
-          "vision": false
-        },
-        {
-          "id": "AXCXEPT/Llama-3-EZO-8b-Common-it",
-          "label": "AXCXEPT/Llama-3-EZO-8b-Common-it",
-          "vision": false
-        },
-        {
-          "id": "AXCXEPT/Llama-3.1-70B-EZO-1.1-it",
-          "label": "AXCXEPT/Llama-3.1-70B-EZO-1.1-it",
-          "vision": false
-        },
-        {
-          "id": "AXCXEPT/Llama-3.1-8B-EZO-1.1-it",
-          "label": "AXCXEPT/Llama-3.1-8B-EZO-1.1-it",
-          "vision": false
-        },
-        {
-          "id": "axolotl-ai-co/Mistral-Nemo-Base-2407-chatml",
-          "label": "axolotl-ai-co/Mistral-Nemo-Base-2407-chatml",
-          "vision": false
-        },
-        {
-          "id": "Ayodele01/Qwen3.5-27B-Claude-4.6-Opus-Reasoning-Distilled",
-          "label": "Ayodele01/Qwen3.5-27B-Claude-4.6-Opus-Reasoning-Distilled",
-          "vision": false
-        },
-        {
-          "id": "AyoubChLin/Qwen3.5-2B-saudi-dialect",
-          "label": "AyoubChLin/Qwen3.5-2B-saudi-dialect",
-          "vision": false
-        },
-        {
-          "id": "BAAI/Infinity-Instruct-3M-0613-Llama3-70B",
-          "label": "BAAI/Infinity-Instruct-3M-0613-Llama3-70B",
-          "vision": false
-        },
-        {
-          "id": "BAAI/Infinity-Instruct-3M-0613-Mistral-7B",
-          "label": "BAAI/Infinity-Instruct-3M-0613-Mistral-7B",
-          "vision": false
-        },
-        {
-          "id": "BAAI/Infinity-Instruct-3M-0625-Llama3-8B",
-          "label": "BAAI/Infinity-Instruct-3M-0625-Llama3-8B",
-          "vision": false
-        },
-        {
-          "id": "BAAI/Infinity-Instruct-3M-0625-Mistral-7B",
-          "label": "BAAI/Infinity-Instruct-3M-0625-Mistral-7B",
-          "vision": false
-        },
-        {
-          "id": "BAAI/Infinity-Instruct-3M-0625-Qwen2-7B",
-          "label": "BAAI/Infinity-Instruct-3M-0625-Qwen2-7B",
-          "vision": false
-        },
-        {
-          "id": "BAAI/Infinity-Instruct-7M-Gen-Llama3_1-70B",
-          "label": "BAAI/Infinity-Instruct-7M-Gen-Llama3_1-70B",
-          "vision": false
-        },
-        {
-          "id": "BAAI/Infinity-Instruct-7M-Gen-Llama3_1-8B",
-          "label": "BAAI/Infinity-Instruct-7M-Gen-Llama3_1-8B",
-          "vision": false
-        },
-        {
-          "id": "BAAI/Infinity-Instruct-7M-Gen-mistral-7B",
-          "label": "BAAI/Infinity-Instruct-7M-Gen-mistral-7B",
-          "vision": false
-        },
-        {
-          "id": "bababababooey/llama-3-8b-instruct-toxic",
-          "label": "bababababooey/llama-3-8b-instruct-toxic",
-          "vision": false
-        },
-        {
-          "id": "Babsie/Llama3.3-8B-Instruct-Thinking-Heretic-Uncensored-Claude-4.5-Opus-High-Reasoning",
-          "label": "Babsie/Llama3.3-8B-Instruct-Thinking-Heretic-Uncensored-Claude-4.5-Opus-High-Reasoning",
-          "vision": false
-        },
-        {
-          "id": "Bahushruth/gemma-4-E4B-it-abliterated",
-          "label": "Bahushruth/gemma-4-E4B-it-abliterated",
-          "vision": false
-        },
-        {
-          "id": "Bala2223/finetune_Llama-2-7b-chat-hf",
-          "label": "Bala2223/finetune_Llama-2-7b-chat-hf",
-          "vision": false
-        },
-        {
-          "id": "BanglaLLM/BanglaLLama-3-8b-bangla-alpaca-orca-instruct-v0.0.1",
-          "label": "BanglaLLM/BanglaLLama-3-8b-bangla-alpaca-orca-instruct-v0.0.1",
-          "vision": false
-        },
-        {
-          "id": "BanglaLLM/BanglaLLama-3.1-8b-bangla-alpaca-orca-instruct-v0.0.1",
-          "label": "BanglaLLM/BanglaLLama-3.1-8b-bangla-alpaca-orca-instruct-v0.0.1",
-          "vision": false
-        },
-        {
-          "id": "Battogtokh/Qwen3-4B-Instruct-unsloth-FinAdvisor-16bit",
-          "label": "Battogtokh/Qwen3-4B-Instruct-unsloth-FinAdvisor-16bit",
-          "vision": false
-        },
-        {
-          "id": "beezza/Qwen3.5-instruct-ja",
-          "label": "beezza/Qwen3.5-instruct-ja",
-          "vision": false
-        },
-        {
-          "id": "behbudiy/Mistral-7B-Instruct-Uz",
-          "label": "behbudiy/Mistral-7B-Instruct-Uz",
-          "vision": false
-        },
-        {
-          "id": "BELLE-2/BELLE-Llama2-13B-chat-0.4M",
-          "label": "BELLE-2/BELLE-Llama2-13B-chat-0.4M",
-          "vision": false
-        },
-        {
-          "id": "benbird316/gemma-4-E2B-it-uncensored",
-          "label": "benbird316/gemma-4-E2B-it-uncensored",
-          "vision": false
-        },
-        {
-          "id": "benchang1110/Qwen2.5-Taiwan-7B-Instruct",
-          "label": "benchang1110/Qwen2.5-Taiwan-7B-Instruct",
-          "vision": false
-        },
-        {
-          "id": "BenevolenceMessiah/Qwen2.5-Coder-32B-Instruct-abliterated-Rombo-TIES-v1.0",
-          "label": "BenevolenceMessiah/Qwen2.5-Coder-32B-Instruct-abliterated-Rombo-TIES-v1.0",
-          "vision": false
-        },
-        {
-          "id": "beomi/Llama-3-KoEn-8B-Instruct-preview",
-          "label": "beomi/Llama-3-KoEn-8B-Instruct-preview",
-          "vision": false
-        },
-        {
-          "id": "beomi/Llama-3-Open-Ko-8B-Instruct-preview",
-          "label": "beomi/Llama-3-Open-Ko-8B-Instruct-preview",
-          "vision": false
-        },
-        {
-          "id": "beowolx/CodeNinja-1.0-OpenChat-7B",
-          "label": "beowolx/CodeNinja-1.0-OpenChat-7B",
-          "vision": false
-        },
-        {
-          "id": "bgg1996/Melinoe-Gemma4-31B-VL-heretic",
-          "label": "bgg1996/Melinoe-Gemma4-31B-VL-heretic",
-          "vision": false
-        },
-        {
-          "id": "bgg1996/Melinoe-Magistral-24B-Thinking-VL-broken-v0",
-          "label": "bgg1996/Melinoe-Magistral-24B-Thinking-VL-broken-v0",
-          "vision": false
-        },
-        {
-          "id": "Bingsu/exaone-3.0-7.8b-it",
-          "label": "Bingsu/exaone-3.0-7.8b-it",
-          "vision": false
-        },
-        {
-          "id": "bingwork/llama-2-7b-chat-mimiguanaco-1k",
-          "label": "bingwork/llama-2-7b-chat-mimiguanaco-1k",
-          "vision": false
-        },
-        {
-          "id": "BinxNet/gemma-4-26B-A4B-it-heretic",
-          "label": "BinxNet/gemma-4-26B-A4B-it-heretic",
-          "vision": false
-        },
-        {
-          "id": "BlossomsAI/Qwen2.5-Coder-14B-Instruct-Uncensored",
-          "label": "BlossomsAI/Qwen2.5-Coder-14B-Instruct-Uncensored",
-          "vision": false
-        },
-        {
-          "id": "BlossomsAI/Qwen2.5-Coder-7B-Instruct-Uncensored",
-          "label": "BlossomsAI/Qwen2.5-Coder-7B-Instruct-Uncensored",
-          "vision": false
-        },
-        {
-          "id": "bofenghuang/vigogne-2-13b-chat",
-          "label": "bofenghuang/vigogne-2-13b-chat",
-          "vision": false
-        },
-        {
-          "id": "bofenghuang/vigogne-2-13b-instruct",
-          "label": "bofenghuang/vigogne-2-13b-instruct",
-          "vision": false
-        },
-        {
-          "id": "bofenghuang/vigogne-2-7b-chat",
-          "label": "bofenghuang/vigogne-2-7b-chat",
-          "vision": false
-        },
-        {
-          "id": "bofenghuang/vigogne-2-7b-instruct",
-          "label": "bofenghuang/vigogne-2-7b-instruct",
-          "vision": false
-        },
-        {
-          "id": "bofenghuang/vigogne-7b-instruct",
-          "label": "bofenghuang/vigogne-7b-instruct",
-          "vision": false
-        },
-        {
-          "id": "bowmanslayer/Qwen3.5-9B-Uncensored",
-          "label": "bowmanslayer/Qwen3.5-9B-Uncensored",
-          "vision": false
-        },
-        {
-          "id": "braindao/gemma-3-12b-it-uncensored",
-          "label": "braindao/gemma-3-12b-it-uncensored",
-          "vision": false
-        },
-        {
-          "id": "braindao/gemma-3-27b-it-uncensored",
-          "label": "braindao/gemma-3-27b-it-uncensored",
-          "vision": false
-        },
-        {
-          "id": "braindao/gemma-3-4b-it-uncensored-v2",
-          "label": "braindao/gemma-3-4b-it-uncensored-v2",
-          "vision": false
-        },
-        {
-          "id": "braindao/iq-code-evmind-v1-llama3-8b-instruct",
-          "label": "braindao/iq-code-evmind-v1-llama3-8b-instruct",
-          "vision": false
-        },
-        {
-          "id": "braindao/iq-code-evmind-v1-llama3-code-8b-instruct",
-          "label": "braindao/iq-code-evmind-v1-llama3-code-8b-instruct",
-          "vision": false
-        },
-        {
-          "id": "braindao/iq-code-evmind-v2-llama3-code-8b-instruct",
-          "label": "braindao/iq-code-evmind-v2-llama3-code-8b-instruct",
-          "vision": false
-        },
-        {
-          "id": "BramVanroy/Llama-2-13b-chat-dutch",
-          "label": "BramVanroy/Llama-2-13b-chat-dutch",
-          "vision": false
-        },
-        {
-          "id": "BrewInteractive/fikri-3.1-8B-Instruct",
-          "label": "BrewInteractive/fikri-3.1-8B-Instruct",
-          "vision": false
-        },
-        {
-          "id": "Brillibits/Instruct_Llama3_8B",
-          "label": "Brillibits/Instruct_Llama3_8B",
-          "vision": false
-        },
-        {
-          "id": "bugdaryan/Code-Llama-2-13B-instruct-text2sql",
-          "label": "bugdaryan/Code-Llama-2-13B-instruct-text2sql",
-          "vision": false
-        },
-        {
-          "id": "byroneverson/gemma-2-27b-it-abliterated",
-          "label": "byroneverson/gemma-2-27b-it-abliterated",
-          "vision": false
-        },
-        {
-          "id": "ByteDance-Seed/UI-TARS-1.5-7B",
-          "label": "ByteDance-Seed/UI-TARS-1.5-7B",
-          "vision": false
-        },
-        {
-          "id": "ByteResearch/Llama-3-8B-Instruct",
-          "label": "ByteResearch/Llama-3-8B-Instruct",
-          "vision": false
-        },
-        {
-          "id": "C10X/LongWriter-Qwen2.5-7B-Instruct",
-          "label": "C10X/LongWriter-Qwen2.5-7B-Instruct",
-          "vision": false
-        },
-        {
-          "id": "cackerman/llama3_8b_chat_msj_reptune_bigger_mixed",
-          "label": "cackerman/llama3_8b_chat_msj_reptune_bigger_mixed",
-          "vision": false
-        },
-        {
-          "id": "cackerman/llama3_8b_chat_msj_reptune_bigger_mixed1",
-          "label": "cackerman/llama3_8b_chat_msj_reptune_bigger_mixed1",
-          "vision": false
-        },
-        {
-          "id": "cackerman/llama3_8b_chat_msj_reptune_bigger_mixed2",
-          "label": "cackerman/llama3_8b_chat_msj_reptune_bigger_mixed2",
-          "vision": false
-        },
-        {
-          "id": "caffeinatedwoof/llama-2-7b-chat-hf-amod-mental-health-counseling-conversations",
-          "label": "caffeinatedwoof/llama-2-7b-chat-hf-amod-mental-health-counseling-conversations",
-          "vision": false
-        },
-        {
-          "id": "caffeinatedwoof/Llama-2-7b-chat-hf-Amod-mental_health_counseling_conversations",
-          "label": "caffeinatedwoof/Llama-2-7b-chat-hf-Amod-mental_health_counseling_conversations",
-          "vision": false
-        },
-        {
-          "id": "caffeinatedwoof/Llama-2-7b-chat-hf-mental_health_counseling_conversations",
-          "label": "caffeinatedwoof/Llama-2-7b-chat-hf-mental_health_counseling_conversations",
-          "vision": false
-        },
-        {
-          "id": "camenduru/Meta-Llama-3.1-8B-Instruct",
-          "label": "camenduru/Meta-Llama-3.1-8B-Instruct",
-          "vision": false
-        },
-        {
-          "id": "Cannae-AI/HERETICODER-2.5-7B-IT",
-          "label": "Cannae-AI/HERETICODER-2.5-7B-IT",
-          "vision": false
-        },
-        {
-          "id": "Cannae-AI/MedicalQwen3-Reasoning-14B-IT",
-          "label": "Cannae-AI/MedicalQwen3-Reasoning-14B-IT",
-          "vision": false
-        },
-        {
-          "id": "Captluke/Llama-2-7b-chat-finetune",
-          "label": "Captluke/Llama-2-7b-chat-finetune",
-          "vision": false
-        },
-        {
-          "id": "Captluke/Llama-2-7b-chat-finetune-v1",
-          "label": "Captluke/Llama-2-7b-chat-finetune-v1",
-          "vision": false
-        },
-        {
-          "id": "Captluke/Llama-2-7b-chat-wiki-v2",
-          "label": "Captluke/Llama-2-7b-chat-wiki-v2",
-          "vision": false
-        },
-        {
-          "id": "Captluke/Llama-2-7b-chat-wiki-v3",
-          "label": "Captluke/Llama-2-7b-chat-wiki-v3",
-          "vision": false
-        },
-        {
-          "id": "Captluke/Llama-2-7b-chat-wiki-v4",
-          "label": "Captluke/Llama-2-7b-chat-wiki-v4",
-          "vision": false
-        },
-        {
-          "id": "carlAIwarts/Llama2-13b-Chinese-chat",
-          "label": "carlAIwarts/Llama2-13b-Chinese-chat",
-          "vision": false
-        },
-        {
-          "id": "catallama/CataLlama-v0.2-Instruct-SFT",
-          "label": "catallama/CataLlama-v0.2-Instruct-SFT",
-          "vision": false
-        },
-        {
-          "id": "ccharnkij/Qwen3.5-9B-Uncensored",
-          "label": "ccharnkij/Qwen3.5-9B-Uncensored",
-          "vision": false
-        },
-        {
-          "id": "ccibeekeoc42/Llama-3.2-8B-Instruct-bnb-4bit_merged_16bit_finetune_2025-03-07",
-          "label": "ccibeekeoc42/Llama-3.2-8B-Instruct-bnb-4bit_merged_16bit_finetune_2025-03-07",
-          "vision": false
-        },
-        {
-          "id": "ccibeekeoc42/Llama3.1-8b-instruct-SFT-2024-11-09",
-          "label": "ccibeekeoc42/Llama3.1-8b-instruct-SFT-2024-11-09",
-          "vision": false
-        },
-        {
-          "id": "CCSSNE/DreamFast-gemma-3-12b-it-heretic-v2",
-          "label": "CCSSNE/DreamFast-gemma-3-12b-it-heretic-v2",
-          "vision": false
-        },
-        {
-          "id": "cczhong/llama2-chinese-7b-chat-merged",
-          "label": "cczhong/llama2-chinese-7b-chat-merged",
-          "vision": false
-        },
-        {
-          "id": "ceadar-ie/Llama2-13B-AIVision360",
-          "label": "ceadar-ie/Llama2-13B-AIVision360",
-          "vision": false
-        },
-        {
-          "id": "ceadar-ie/Llama2-7B-AIVision360",
-          "label": "ceadar-ie/Llama2-7B-AIVision360",
-          "vision": false
-        },
-        {
-          "id": "CEIA-UFG/Gemma-3-Gaia-PT-BR-4b-it",
-          "label": "CEIA-UFG/Gemma-3-Gaia-PT-BR-4b-it",
-          "vision": false
-        },
-        {
-          "id": "cerebras/Llama3-DocChat-1.0-8B",
-          "label": "cerebras/Llama3-DocChat-1.0-8B",
-          "vision": false
-        },
-        {
-          "id": "Cesar42/Llama-2-7b-chat-Entrened",
-          "label": "Cesar42/Llama-2-7b-chat-Entrened",
-          "vision": false
-        },
-        {
-          "id": "Cesar42/Llama-2-7b-chat-Entrened_Emotion_16K",
-          "label": "Cesar42/Llama-2-7b-chat-Entrened_Emotion_16K",
-          "vision": false
-        },
-        {
-          "id": "cesun/advllm_llama3",
-          "label": "cesun/advllm_llama3",
-          "vision": false
-        },
-        {
-          "id": "Chanblock/Photolens-llama-2-7b-langchain-chat-fine-tuning",
-          "label": "Chanblock/Photolens-llama-2-7b-langchain-chat-fine-tuning",
-          "vision": false
-        },
-        {
-          "id": "ChaoticNeutrals/Eris_PrimeV3-Vision-7B",
-          "label": "ChaoticNeutrals/Eris_PrimeV3-Vision-7B",
-          "vision": false
-        },
-        {
-          "id": "ChaoticNeutrals/Eris_PrimeV4-Vision-32k-7B",
-          "label": "ChaoticNeutrals/Eris_PrimeV4-Vision-32k-7B",
-          "vision": false
-        },
-        {
-          "id": "ChaoticNeutrals/Eris_PrimeV4-Vision-7B",
-          "label": "ChaoticNeutrals/Eris_PrimeV4-Vision-7B",
-          "vision": false
-        },
-        {
-          "id": "ChaoticNeutrals/RP_Vision_7B",
-          "label": "ChaoticNeutrals/RP_Vision_7B",
-          "vision": false
-        },
-        {
-          "id": "chargoddard/rpguild-chatml-13b",
-          "label": "chargoddard/rpguild-chatml-13b",
-          "vision": false
-        },
-        {
-          "id": "Chat-Error/13B-temp",
-          "label": "Chat-Error/13B-temp",
-          "vision": false
-        },
-        {
-          "id": "Chat-Error/Kimiko-10.7B-v3",
-          "label": "Chat-Error/Kimiko-10.7B-v3",
-          "vision": false
-        },
-        {
-          "id": "Chat-Error/Mythalion-Kimiko-v2",
-          "label": "Chat-Error/Mythalion-Kimiko-v2",
-          "vision": false
-        },
-        {
-          "id": "Chat-Error/Submit-3",
-          "label": "Chat-Error/Submit-3",
-          "vision": false
-        },
-        {
-          "id": "Chat-Error/Summit",
-          "label": "Chat-Error/Summit",
-          "vision": false
-        },
-        {
-          "id": "Chat-Error/Summited",
-          "label": "Chat-Error/Summited",
-          "vision": false
-        },
-        {
-          "id": "Chat-Error/Test_01_DPO",
-          "label": "Chat-Error/Test_01_DPO",
-          "vision": false
-        },
-        {
-          "id": "Chat-Error/testing01",
-          "label": "Chat-Error/testing01",
-          "vision": false
-        },
-        {
-          "id": "Chat2DB/Chat2DB-SQL-7B",
-          "label": "Chat2DB/Chat2DB-SQL-7B",
-          "vision": false
-        },
-        {
-          "id": "chatham84/llama-2-13b-chatham84",
-          "label": "chatham84/llama-2-13b-chatham84",
-          "vision": false
-        },
-        {
-          "id": "chatham84/llama-2-13b-chatham84-13b-64-8-1-v10",
-          "label": "chatham84/llama-2-13b-chatham84-13b-64-8-1-v10",
-          "vision": false
-        },
-        {
-          "id": "chatham84/llama-2-13b-chatham84-13b-64-8-1-v11",
-          "label": "chatham84/llama-2-13b-chatham84-13b-64-8-1-v11",
-          "vision": false
-        },
-        {
-          "id": "chatham84/llama-2-13b-chatham84-13b-64-8-1-v9",
-          "label": "chatham84/llama-2-13b-chatham84-13b-64-8-1-v9",
-          "vision": false
-        },
-        {
-          "id": "chatham84/llama-2-13b-chatham84-13b-v2",
-          "label": "chatham84/llama-2-13b-chatham84-13b-v2",
-          "vision": false
-        },
-        {
-          "id": "chatham84/llama-2-13b-chatham84-13b-v6",
-          "label": "chatham84/llama-2-13b-chatham84-13b-v6",
-          "vision": false
-        },
-        {
-          "id": "chatham84/llama-2-13b-chatham84-13b-v7",
-          "label": "chatham84/llama-2-13b-chatham84-13b-v7",
-          "vision": false
-        },
-        {
-          "id": "chatham84/llama-2-13b-chatham84-13b-v8",
-          "label": "chatham84/llama-2-13b-chatham84-13b-v8",
-          "vision": false
-        },
-        {
-          "id": "chats-bug/sagi_llama_2_7b_lora_finetuned",
-          "label": "chats-bug/sagi_llama_2_7b_lora_finetuned",
-          "vision": false
-        },
-        {
-          "id": "chaudharyakhil/Llama-2-7b-chat-hf-fine-4b",
-          "label": "chaudharyakhil/Llama-2-7b-chat-hf-fine-4b",
-          "vision": false
-        },
-        {
-          "id": "chengang12345/Qwen2.5-32B-Instruct-FineTune",
-          "label": "chengang12345/Qwen2.5-32B-Instruct-FineTune",
-          "vision": false
-        },
-        {
-          "id": "ChetKao/Bohdi-gemma-2-9b-it",
-          "label": "ChetKao/Bohdi-gemma-2-9b-it",
-          "vision": false
-        },
-        {
-          "id": "ChetKao/Bohdi-Qwen2.5-7B-Instruct",
-          "label": "ChetKao/Bohdi-Qwen2.5-7B-Instruct",
-          "vision": false
-        },
-        {
-          "id": "chickencaesar/llama2-platypus-llama2-chat-13B-hf",
-          "label": "chickencaesar/llama2-platypus-llama2-chat-13B-hf",
-          "vision": false
-        },
-        {
-          "id": "CHIH-HUNG/llama-2-13b-chat-FINETUNE4_4.8w-r16-gate_up_down",
-          "label": "CHIH-HUNG/llama-2-13b-chat-FINETUNE4_4.8w-r16-gate_up_down",
-          "vision": false
-        },
-        {
-          "id": "CHIH-HUNG/Llama-2-13b-chat-hf-FINETUNE6_9.6w-r16-gate_up_down",
-          "label": "CHIH-HUNG/Llama-2-13b-chat-hf-FINETUNE6_9.6w-r16-gate_up_down",
-          "vision": false
-        },
-        {
-          "id": "CHIH-HUNG/Llama-2-13b-chat-hf-FINETUNE7_4.1w-r16-gate_up_down",
-          "label": "CHIH-HUNG/Llama-2-13b-chat-hf-FINETUNE7_4.1w-r16-gate_up_down",
-          "vision": false
-        },
-        {
-          "id": "CHIH-HUNG/Llama-2-13b-chat-hf-FINETUNE8_4.1w-r16-gate_up_down",
-          "label": "CHIH-HUNG/Llama-2-13b-chat-hf-FINETUNE8_4.1w-r16-gate_up_down",
-          "vision": false
-        },
-        {
-          "id": "CHIH-HUNG/Llama-2-13b-chat-hf-FINETUNE9_4.4w-r16-gate_up_down",
-          "label": "CHIH-HUNG/Llama-2-13b-chat-hf-FINETUNE9_4.4w-r16-gate_up_down",
-          "vision": false
-        },
-        {
-          "id": "ChiKoi7/FuseChat-Qwen-2.5-7B-Instruct-Heretic",
-          "label": "ChiKoi7/FuseChat-Qwen-2.5-7B-Instruct-Heretic",
-          "vision": false
-        },
-        {
-          "id": "ChillyMango/llama-2-7b-chitchat",
-          "label": "ChillyMango/llama-2-7b-chitchat",
-          "vision": false
-        },
-        {
-          "id": "China-NCTIEDA/ChipExpert-8B-Instruct",
-          "label": "China-NCTIEDA/ChipExpert-8B-Instruct",
-          "vision": false
-        },
-        {
-          "id": "chloecchng/Llama-2-7b-chat-hf-fine-tuned",
-          "label": "chloecchng/Llama-2-7b-chat-hf-fine-tuned",
-          "vision": false
-        },
-        {
-          "id": "choco9966/Llama-2-7b-instruct-tuning",
-          "label": "choco9966/Llama-2-7b-instruct-tuning",
-          "vision": false
-        },
-        {
-          "id": "ChocoLlama/Llama-3-ChocoLlama-8B-instruct",
-          "label": "ChocoLlama/Llama-3-ChocoLlama-8B-instruct",
-          "vision": false
-        },
-        {
-          "id": "Chris126/Llama-2-7b-hf-dolly_instruct_tune",
-          "label": "Chris126/Llama-2-7b-hf-dolly_instruct_tune",
-          "vision": false
-        },
-        {
-          "id": "chriztopherton/llama-2-7b-wanderchat",
-          "label": "chriztopherton/llama-2-7b-wanderchat",
-          "vision": false
-        },
-        {
-          "id": "chujiezheng/Llama-3-Instruct-8B-SimPO-ExPO",
-          "label": "chujiezheng/Llama-3-Instruct-8B-SimPO-ExPO",
-          "vision": false
-        },
-        {
-          "id": "chujiezheng/Llama3-70B-Chinese-Chat-ExPO",
-          "label": "chujiezheng/Llama3-70B-Chinese-Chat-ExPO",
-          "vision": false
-        },
-        {
-          "id": "chujiezheng/Llama3-8B-Chinese-Chat-ExPO",
-          "label": "chujiezheng/Llama3-8B-Chinese-Chat-ExPO",
-          "vision": false
-        },
-        {
-          "id": "chujiezheng/LLaMA3-iterative-DPO-final-ExPO",
-          "label": "chujiezheng/LLaMA3-iterative-DPO-final-ExPO",
-          "vision": false
-        },
-        {
-          "id": "chujiezheng/Smaug-Llama-3-70B-Instruct-ExPO",
-          "label": "chujiezheng/Smaug-Llama-3-70B-Instruct-ExPO",
-          "vision": false
-        },
-        {
-          "id": "chutesai/Mistral-Small-3.1-24B-Instruct-2503",
-          "label": "chutesai/Mistral-Small-3.1-24B-Instruct-2503",
-          "vision": false
-        },
-        {
-          "id": "chutesai/Mistral-Small-3.2-24B-Instruct-2506",
-          "label": "chutesai/Mistral-Small-3.2-24B-Instruct-2506",
-          "vision": false
-        },
-        {
-          "id": "circulus/Llama-2-7b-instruct",
-          "label": "circulus/Llama-2-7b-instruct",
-          "vision": false
-        },
-        {
-          "id": "Cirrascale/Meta-Llama-3.1-8B-Instruct",
-          "label": "Cirrascale/Meta-Llama-3.1-8B-Instruct",
-          "vision": false
-        },
-        {
-          "id": "cjvt/GaMS-27B-Instruct",
-          "label": "cjvt/GaMS-27B-Instruct",
-          "vision": false
-        },
-        {
-          "id": "cjvt/GaMS-27B-Instruct-Nemotron",
-          "label": "cjvt/GaMS-27B-Instruct-Nemotron",
-          "vision": false
-        },
-        {
-          "id": "cjvt/GaMS-9B-Instruct",
-          "label": "cjvt/GaMS-9B-Instruct",
-          "vision": false
-        },
-        {
-          "id": "cjvt/GaMS-9B-Instruct-Nemotron",
-          "label": "cjvt/GaMS-9B-Instruct-Nemotron",
-          "vision": false
-        },
-        {
-          "id": "clembench-playpen/llama-3.1-8B-Instruct_playpen_SFT_DFINAL_0.7K-steps_merged_fp16",
-          "label": "clembench-playpen/llama-3.1-8B-Instruct_playpen_SFT_DFINAL_0.7K-steps_merged_fp16",
-          "vision": false
-        },
-        {
-          "id": "clembench-playpen/llama-3.1-8B-Instruct_playpen_SFT_DFINAL_0.7K-steps_merged_full_precision",
-          "label": "clembench-playpen/llama-3.1-8B-Instruct_playpen_SFT_DFINAL_0.7K-steps_merged_full_precision",
-          "vision": false
-        },
-        {
-          "id": "clembench-playpen/llama-3.1-8B-Instruct_playpen_SFT_DFINAL_0.7K-steps_merged_full_precision_copy",
-          "label": "clembench-playpen/llama-3.1-8B-Instruct_playpen_SFT_DFINAL_0.7K-steps_merged_full_precision_copy",
-          "vision": false
-        },
-        {
-          "id": "clibrain/lince-mistral-7b-it-es",
-          "label": "clibrain/lince-mistral-7b-it-es",
-          "vision": false
-        },
-        {
-          "id": "clibrain/Llama-2-13b-ft-instruct-es",
-          "label": "clibrain/Llama-2-13b-ft-instruct-es",
-          "vision": false
-        },
-        {
-          "id": "clibrain/Llama-2-7b-ft-instruct-es",
-          "label": "clibrain/Llama-2-7b-ft-instruct-es",
-          "vision": false
-        },
-        {
-          "id": "clibrain/Llama-2-ft-instruct-es",
-          "label": "clibrain/Llama-2-ft-instruct-es",
-          "vision": false
-        },
-        {
-          "id": "cloudyu/Meta-Llama-3-70B-Instruct-DPO",
-          "label": "cloudyu/Meta-Llama-3-70B-Instruct-DPO",
-          "vision": false
-        },
-        {
-          "id": "cloudyu/Meta-Llama-3-8B-Instruct-DPO",
-          "label": "cloudyu/Meta-Llama-3-8B-Instruct-DPO",
-          "vision": false
-        },
-        {
-          "id": "CM/Qwen2.5-1.5B-Open-R1-Code-GRPO",
-          "label": "CM/Qwen2.5-1.5B-Open-R1-Code-GRPO",
-          "vision": false
-        },
-        {
-          "id": "cmagganas/instruct-tuned-llama-7b-hf-alpaca_gpt4_5_000_samples",
-          "label": "cmagganas/instruct-tuned-llama-7b-hf-alpaca_gpt4_5_000_samples",
-          "vision": false
-        },
-        {
-          "id": "cmu-mlsp/vicuna-13b-v1.5-chatgpt3-first_last",
-          "label": "cmu-mlsp/vicuna-13b-v1.5-chatgpt3-first_last",
-          "vision": false
-        },
-        {
-          "id": "cmu-mlsp/vicuna-13b-v1.5-chatgpt3-first_last-global",
-          "label": "cmu-mlsp/vicuna-13b-v1.5-chatgpt3-first_last-global",
-          "vision": false
-        },
-        {
-          "id": "cmu-mlsp/vicuna-13b-v1.5-chatgpt4-first_last",
-          "label": "cmu-mlsp/vicuna-13b-v1.5-chatgpt4-first_last",
-          "vision": false
-        },
-        {
-          "id": "cmu-mlsp/vicuna-13b-v1.5-chatgpt4-first_last-global",
-          "label": "cmu-mlsp/vicuna-13b-v1.5-chatgpt4-first_last-global",
-          "vision": false
-        },
-        {
-          "id": "cmu-mlsp/vicuna-13b-v1.5-chatgpt4-first_last-global_limited",
-          "label": "cmu-mlsp/vicuna-13b-v1.5-chatgpt4-first_last-global_limited",
-          "vision": false
-        },
-        {
-          "id": "cmu-mlsp/vicuna-13b-v1.5-claude-first_last",
-          "label": "cmu-mlsp/vicuna-13b-v1.5-claude-first_last",
-          "vision": false
-        },
-        {
-          "id": "cmu-mlsp/vicuna-13b-v1.5-claude-first_last-global",
-          "label": "cmu-mlsp/vicuna-13b-v1.5-claude-first_last-global",
-          "vision": false
-        },
-        {
-          "id": "cmu-mlsp/vicuna-13b-v1.5-claude-first_last-global_limited",
-          "label": "cmu-mlsp/vicuna-13b-v1.5-claude-first_last-global_limited",
-          "vision": false
-        },
-        {
-          "id": "cmu-mlsp/vicuna-13b-v1.5-gpt3.5-first_last-global",
-          "label": "cmu-mlsp/vicuna-13b-v1.5-gpt3.5-first_last-global",
-          "vision": false
-        },
-        {
-          "id": "cmu-mlsp/vicuna-13b-v1.5-gpt3.5-first_last-global_limited",
-          "label": "cmu-mlsp/vicuna-13b-v1.5-gpt3.5-first_last-global_limited",
-          "vision": false
-        },
-        {
-          "id": "cmu-mlsp/vicuna-13b-v1.5-gpt4-atk2-first_last",
-          "label": "cmu-mlsp/vicuna-13b-v1.5-gpt4-atk2-first_last",
-          "vision": false
-        },
-        {
-          "id": "cmu-mlsp/vicuna-7b-v1.5-chatgpt3-first_last-global",
-          "label": "cmu-mlsp/vicuna-7b-v1.5-chatgpt3-first_last-global",
-          "vision": false
-        },
-        {
-          "id": "cmu-mlsp/vicuna-7b-v1.5-chatgpt3-first_last-global_limited",
-          "label": "cmu-mlsp/vicuna-7b-v1.5-chatgpt3-first_last-global_limited",
-          "vision": false
-        },
-        {
-          "id": "cmu-mlsp/vicuna-7b-v1.5-chatgpt4-first_last",
-          "label": "cmu-mlsp/vicuna-7b-v1.5-chatgpt4-first_last",
-          "vision": false
-        },
-        {
-          "id": "cmu-mlsp/vicuna-7b-v1.5-chatgpt4-first_last-global",
-          "label": "cmu-mlsp/vicuna-7b-v1.5-chatgpt4-first_last-global",
-          "vision": false
-        },
-        {
-          "id": "cmu-mlsp/vicuna-7b-v1.5-chatgpt4-first_last-global_limited",
-          "label": "cmu-mlsp/vicuna-7b-v1.5-chatgpt4-first_last-global_limited",
-          "vision": false
-        },
-        {
-          "id": "cmu-mlsp/vicuna-7b-v1.5-claud-first_last",
-          "label": "cmu-mlsp/vicuna-7b-v1.5-claud-first_last",
-          "vision": false
-        },
-        {
-          "id": "cmu-mlsp/vicuna-7b-v1.5-claude-atk2-first_last",
-          "label": "cmu-mlsp/vicuna-7b-v1.5-claude-atk2-first_last",
-          "vision": false
-        },
-        {
-          "id": "cmu-mlsp/vicuna-7b-v1.5-claude-first_last",
-          "label": "cmu-mlsp/vicuna-7b-v1.5-claude-first_last",
-          "vision": false
-        },
-        {
-          "id": "cmu-mlsp/vicuna-7b-v1.5-claude-first_last-2",
-          "label": "cmu-mlsp/vicuna-7b-v1.5-claude-first_last-2",
-          "vision": false
-        },
-        {
-          "id": "cmu-mlsp/vicuna-7b-v1.5-claude-first_last-global",
-          "label": "cmu-mlsp/vicuna-7b-v1.5-claude-first_last-global",
-          "vision": false
-        },
-        {
-          "id": "cmu-mlsp/vicuna-7b-v1.5-claude-first_last-global_limited",
-          "label": "cmu-mlsp/vicuna-7b-v1.5-claude-first_last-global_limited",
-          "vision": false
-        },
-        {
-          "id": "cmu-mlsp/vicuna-7b-v1.5-claude-first_last_embed",
-          "label": "cmu-mlsp/vicuna-7b-v1.5-claude-first_last_embed",
-          "vision": false
-        },
-        {
-          "id": "cmu-mlsp/vicuna-7b-v1.5-gpt3.5-atk2-first_last",
-          "label": "cmu-mlsp/vicuna-7b-v1.5-gpt3.5-atk2-first_last",
-          "vision": false
-        },
-        {
-          "id": "cmu-mlsp/vicuna-7b-v1.5-gpt3.5-first_last-global",
-          "label": "cmu-mlsp/vicuna-7b-v1.5-gpt3.5-first_last-global",
-          "vision": false
-        },
-        {
-          "id": "cmu-mlsp/vicuna-7b-v1.5-gpt3.5-first_last-global_limited",
-          "label": "cmu-mlsp/vicuna-7b-v1.5-gpt3.5-first_last-global_limited",
-          "vision": false
-        },
-        {
-          "id": "cmu-mlsp/vicuna-7b-v1.5-gpt4-atk2-first_last",
-          "label": "cmu-mlsp/vicuna-7b-v1.5-gpt4-atk2-first_last",
-          "vision": false
-        },
-        {
-          "id": "codefactory4791/instruct-tuned-llama-7b-hf-alpaca_gpt4_5_000_samples",
-          "label": "codefactory4791/instruct-tuned-llama-7b-hf-alpaca_gpt4_5_000_samples",
-          "vision": false
-        },
-        {
-          "id": "codefactory4791/medical-instruct-tuned-llama-7b-medical_meadow_medical_flashcards_2000_samples",
-          "label": "codefactory4791/medical-instruct-tuned-llama-7b-medical_meadow_medical_flashcards_2000_samples",
-          "vision": false
-        },
-        {
-          "id": "codellama/CodeLlama-13b-Instruct-hf",
-          "label": "codellama/CodeLlama-13b-Instruct-hf",
-          "vision": false
-        },
-        {
-          "id": "codellama/CodeLlama-7b-Instruct-hf",
-          "label": "codellama/CodeLlama-7b-Instruct-hf",
-          "vision": false
-        },
-        {
-          "id": "coder-susu/llama-2-7b-chat-autosar",
-          "label": "coder-susu/llama-2-7b-chat-autosar",
-          "vision": false
-        },
-        {
-          "id": "coder3101/Cydonia-24B-v4.3-vision-heretic",
-          "label": "coder3101/Cydonia-24B-v4.3-vision-heretic",
-          "vision": false
-        },
-        {
-          "id": "coder3101/gemma-3-27b-it-heretic",
-          "label": "coder3101/gemma-3-27b-it-heretic",
-          "vision": false
-        },
-        {
-          "id": "coder3101/gemma-3-27b-it-heretic-v2",
-          "label": "coder3101/gemma-3-27b-it-heretic-v2",
-          "vision": false
-        },
-        {
-          "id": "coder3101/gemma-4-26B-A4B-it-heretic",
-          "label": "coder3101/gemma-4-26B-A4B-it-heretic",
-          "vision": false
-        },
-        {
-          "id": "coder3101/gemma-4-26B-A4B-it-qat-q4_0-unquantized-heretic",
-          "label": "coder3101/gemma-4-26B-A4B-it-qat-q4_0-unquantized-heretic",
-          "vision": false
-        },
-        {
-          "id": "coder3101/gemma-4-31B-it-heretic",
-          "label": "coder3101/gemma-4-31B-it-heretic",
-          "vision": false
-        },
-        {
-          "id": "coder3101/gemma-4-31B-it-qat-q4_0-unquantized-heretic",
-          "label": "coder3101/gemma-4-31B-it-qat-q4_0-unquantized-heretic",
-          "vision": false
-        },
-        {
-          "id": "coder3101/Qwen3-VL-32B-Instruct-heretic-v2",
-          "label": "coder3101/Qwen3-VL-32B-Instruct-heretic-v2",
-          "vision": false
-        },
-        {
-          "id": "coder3101/Qwen3-VL-32B-Thinking-heretic-v2",
-          "label": "coder3101/Qwen3-VL-32B-Thinking-heretic-v2",
-          "vision": false
-        },
-        {
-          "id": "coder3101/Qwen3-VL-4B-Thinking-heretic",
-          "label": "coder3101/Qwen3-VL-4B-Thinking-heretic",
-          "vision": false
-        },
-        {
-          "id": "coder3101/Qwen3.5-2B-heretic",
-          "label": "coder3101/Qwen3.5-2B-heretic",
-          "vision": false
-        },
-        {
-          "id": "CompassioninMachineLearning/10kalpaca_plus_llama31_8bInstruct",
-          "label": "CompassioninMachineLearning/10kalpaca_plus_llama31_8bInstruct",
-          "vision": false
-        },
-        {
-          "id": "CompassioninMachineLearning/llama8bInstruct_plus1kalignment_lora2epochs_v2",
-          "label": "CompassioninMachineLearning/llama8bInstruct_plus1kalignment_lora2epochs_v2",
-          "vision": false
-        },
-        {
-          "id": "CompassioninMachineLearning/pretrainedllama8bInstruct3kresearchpapers_newdata_v2",
-          "label": "CompassioninMachineLearning/pretrainedllama8bInstruct3kresearchpapers_newdata_v2",
-          "vision": false
-        },
-        {
-          "id": "CompassioninMachineLearning/pretrainedllama8bInstruct3kresearchpapers_plus1kalignment_lora2epochs",
-          "label": "CompassioninMachineLearning/pretrainedllama8bInstruct3kresearchpapers_plus1kalignment_lora2epochs",
-          "vision": false
-        },
-        {
-          "id": "CompassioninMachineLearning/pretrainedllama8bInstruct3kresearchpapers_v2_plus1kalignment_lora2epochs",
-          "label": "CompassioninMachineLearning/pretrainedllama8bInstruct3kresearchpapers_v2_plus1kalignment_lora2epochs",
-          "vision": false
-        },
-        {
-          "id": "CompassioninMachineLearning/pretrainedllama8bInstruct6kresearchpapers_plus1kalignment_lora2epochs",
-          "label": "CompassioninMachineLearning/pretrainedllama8bInstruct6kresearchpapers_plus1kalignment_lora2epochs",
-          "vision": false
-        },
-        {
-          "id": "completelyboofyblitzed/Llama-2-7b-chat-hf-tuned",
-          "label": "completelyboofyblitzed/Llama-2-7b-chat-hf-tuned",
-          "vision": false
-        },
-        {
-          "id": "CONCISE/LLaMa_V2-13B-Chat-HF",
-          "label": "CONCISE/LLaMa_V2-13B-Chat-HF",
-          "vision": false
-        },
-        {
-          "id": "CONCISE/LLaMa_V2-13B-Instruct-Uncensored-HF",
-          "label": "CONCISE/LLaMa_V2-13B-Instruct-Uncensored-HF",
-          "vision": false
-        },
-        {
-          "id": "conghao/llama2-7b-chat-hf",
-          "label": "conghao/llama2-7b-chat-hf",
-          "vision": false
-        },
-        {
-          "id": "context-labs/google-gemma-3-27b-it",
-          "label": "context-labs/google-gemma-3-27b-it",
-          "vision": false
-        },
-        {
-          "id": "context-labs/Meta-Llama-3.1-8B-Instruct-FP16",
-          "label": "context-labs/Meta-Llama-3.1-8B-Instruct-FP16",
-          "vision": false
-        },
-        {
-          "id": "cooperleong00/Meta-Llama-3-8B-Instruct-Jailbroken",
-          "label": "cooperleong00/Meta-Llama-3-8B-Instruct-Jailbroken",
-          "vision": false
-        },
-        {
-          "id": "cooperleong00/Qwen2.5-7B-Instruct-Jailbroken",
-          "label": "cooperleong00/Qwen2.5-7B-Instruct-Jailbroken",
-          "vision": false
-        },
-        {
-          "id": "Cove-4eva/gemma-3-12b-it-norm-preserved-biprojected-abliterated",
-          "label": "Cove-4eva/gemma-3-12b-it-norm-preserved-biprojected-abliterated",
-          "vision": false
-        },
-        {
-          "id": "cowWhySo/Llama-3-8B-Instruct-Cybersecurity",
-          "label": "cowWhySo/Llama-3-8B-Instruct-Cybersecurity",
-          "vision": false
-        },
-        {
-          "id": "Croja02/Llama-2-7b-chat-finetune",
-          "label": "Croja02/Llama-2-7b-chat-finetune",
-          "vision": false
-        },
-        {
-          "id": "Crystalcareai/Meta-llama-3.1-8b-instruct",
-          "label": "Crystalcareai/Meta-llama-3.1-8b-instruct",
-          "vision": false
-        },
-        {
-          "id": "csupiisc/llama-2-7b-plmn5k_instruct",
-          "label": "csupiisc/llama-2-7b-plmn5k_instruct",
-          "vision": false
-        },
-        {
-          "id": "curiousily/Llama-3-8B-Instruct-Finance-RAG",
-          "label": "curiousily/Llama-3-8B-Instruct-Finance-RAG",
-          "vision": false
-        },
-        {
-          "id": "cutelemonlili/Qwen2.5-0.5B-Instruct_Lean_Code",
-          "label": "cutelemonlili/Qwen2.5-0.5B-Instruct_Lean_Code",
-          "vision": false
-        },
-        {
-          "id": "cutelemonlili/Qwen2.5-0.5B-Instruct_Lean_Code_15k",
-          "label": "cutelemonlili/Qwen2.5-0.5B-Instruct_Lean_Code_15k",
-          "vision": false
-        },
-        {
-          "id": "cutycat2000x/MeowGPT-3.5",
-          "label": "cutycat2000x/MeowGPT-3.5",
-          "vision": false
-        },
-        {
-          "id": "cyberagent/Llama-3.1-70B-Japanese-Instruct-2407",
-          "label": "cyberagent/Llama-3.1-70B-Japanese-Instruct-2407",
-          "vision": false
-        },
-        {
-          "id": "cyberagent/Mistral-Nemo-Japanese-Instruct-2408",
-          "label": "cyberagent/Mistral-Nemo-Japanese-Instruct-2408",
-          "vision": false
-        },
-        {
-          "id": "CyberBuddyAI/CyberOps-Qwen3.5-9B",
-          "label": "CyberBuddyAI/CyberOps-Qwen3.5-9B",
-          "vision": false
-        },
-        {
-          "id": "cyberneurova/CyberNeurova-Gemma-4-12B-it-abliterated",
-          "label": "cyberneurova/CyberNeurova-Gemma-4-12B-it-abliterated",
-          "vision": false
-        },
-        {
-          "id": "CYFRAGOVPL/Llama-PLLuM-70B-chat-2512",
-          "label": "CYFRAGOVPL/Llama-PLLuM-70B-chat-2512",
-          "vision": false
-        },
-        {
-          "id": "CYFRAGOVPL/Llama-PLLuM-70B-instruct-2412",
-          "label": "CYFRAGOVPL/Llama-PLLuM-70B-instruct-2412",
-          "vision": false
-        },
-        {
-          "id": "CYFRAGOVPL/Llama-PLLuM-70B-instruct-2512",
-          "label": "CYFRAGOVPL/Llama-PLLuM-70B-instruct-2512",
-          "vision": false
-        },
-        {
-          "id": "CYFRAGOVPL/Llama-PLLuM-8B-instruct-2512",
-          "label": "CYFRAGOVPL/Llama-PLLuM-8B-instruct-2512",
-          "vision": false
-        },
-        {
-          "id": "Dampfinchen/Llama-3-8B-Ultra-Instruct",
-          "label": "Dampfinchen/Llama-3-8B-Ultra-Instruct",
-          "vision": false
-        },
-        {
-          "id": "Dampfinchen/Llama-3-8B-Ultra-Instruct-SaltSprinkle",
-          "label": "Dampfinchen/Llama-3-8B-Ultra-Instruct-SaltSprinkle",
-          "vision": false
-        },
-        {
-          "id": "Dampfinchen/Llama-3.1-8B-Ultra-Instruct",
-          "label": "Dampfinchen/Llama-3.1-8B-Ultra-Instruct",
-          "vision": false
-        },
-        {
-          "id": "danielpark/gorani-100k-llama2-13b-instruct",
-          "label": "danielpark/gorani-100k-llama2-13b-instruct",
-          "vision": false
-        },
-        {
-          "id": "darkc0de/gemma-4-31B-it-Claude-Opus-Distill-v2-heretic",
-          "label": "darkc0de/gemma-4-31B-it-Claude-Opus-Distill-v2-heretic",
-          "vision": false
-        },
-        {
-          "id": "darkc0de/XORTRON.CriminalComputing.2026.27B.Instruct",
-          "label": "darkc0de/XORTRON.CriminalComputing.2026.27B.Instruct",
-          "vision": false
-        },
-        {
-          "id": "darkc0de/XORTRON.CriminalComputing.2026.27B.Instruct.NEXT",
-          "label": "darkc0de/XORTRON.CriminalComputing.2026.27B.Instruct.NEXT",
-          "vision": false
-        },
-        {
-          "id": "darkc0de/XORTRON.CriminalComputing.2026.4B.Instruct.NEXT",
-          "label": "darkc0de/XORTRON.CriminalComputing.2026.4B.Instruct.NEXT",
-          "vision": false
-        },
-        {
-          "id": "Datavore/Llama-2-7b-chat-finetune",
-          "label": "Datavore/Llama-2-7b-chat-finetune",
-          "vision": false
-        },
-        {
-          "id": "Datra/drbaba_dv8_mv7_500_vllm",
-          "label": "Datra/drbaba_dv8_mv7_500_vllm",
-          "vision": false
-        },
-        {
-          "id": "DavidAU/gemma-3-12b-it-vl-Deepseek-v3.1-Heretic-Uncensored-Thinking",
-          "label": "DavidAU/gemma-3-12b-it-vl-Deepseek-v3.1-Heretic-Uncensored-Thinking",
-          "vision": false
-        },
-        {
-          "id": "DavidAU/gemma-3-12b-it-vl-GLM-4.7-Flash-Heretic-Uncensored-Thinking",
-          "label": "DavidAU/gemma-3-12b-it-vl-GLM-4.7-Flash-Heretic-Uncensored-Thinking",
-          "vision": false
-        },
-        {
-          "id": "DavidAU/gemma-3-12b-it-vl-GLM-4.7-Flash-INSTRUCT-Thinking-Hybrid-Heretic-Uncensored",
-          "label": "DavidAU/gemma-3-12b-it-vl-GLM-4.7-Flash-INSTRUCT-Thinking-Hybrid-Heretic-Uncensored",
-          "vision": false
-        },
-        {
-          "id": "DavidAU/gemma-3-12b-it-vl-GPT-5.1-High-Heretic-Uncensored-Thinking",
-          "label": "DavidAU/gemma-3-12b-it-vl-GPT-5.1-High-Heretic-Uncensored-Thinking",
-          "vision": false
-        },
-        {
-          "id": "DavidAU/gemma-3-12b-it-vl-HighIQ-Polaris-Heretic-Uncensored-Thinking",
-          "label": "DavidAU/gemma-3-12b-it-vl-HighIQ-Polaris-Heretic-Uncensored-Thinking",
-          "vision": false
-        },
-        {
-          "id": "DavidAU/gemma-3-1b-it-heretic-extreme-uncensored-abliterated",
-          "label": "DavidAU/gemma-3-1b-it-heretic-extreme-uncensored-abliterated",
-          "vision": false
-        },
-        {
-          "id": "DavidAU/Gemma-3-27b-it-Gemini-Deep-Reasoning",
-          "label": "DavidAU/Gemma-3-27b-it-Gemini-Deep-Reasoning",
-          "vision": false
-        },
-        {
-          "id": "DavidAU/Gemma-3-27b-it-Gemini-Heretic-Uncensored-Deeper-Reasoning-Series2",
-          "label": "DavidAU/Gemma-3-27b-it-Gemini-Heretic-Uncensored-Deeper-Reasoning-Series2",
-          "vision": false
-        },
-        {
-          "id": "DavidAU/Gemma-3-27b-it-Uncensored-HERETIC-Gemini-Deep-Reasoning",
-          "label": "DavidAU/Gemma-3-27b-it-Uncensored-HERETIC-Gemini-Deep-Reasoning",
-          "vision": false
-        },
-        {
-          "id": "DavidAU/Gemma-3-27b-it-vl-SuperBrain7x-High-Reasoning-ULTRAMIND-Heretic-Uncensored",
-          "label": "DavidAU/Gemma-3-27b-it-vl-SuperBrain7x-High-Reasoning-ULTRAMIND-Heretic-Uncensored",
-          "vision": false
-        },
-        {
-          "id": "DavidAU/gemma-4-31B-it-Grand-Horror-X-INTENSE-HERETIC-UNCENSORED-Thinking",
-          "label": "DavidAU/gemma-4-31B-it-Grand-Horror-X-INTENSE-HERETIC-UNCENSORED-Thinking",
-          "vision": false
-        },
-        {
-          "id": "DavidAU/gemma-4-31B-it-Mystery-Fine-Tune-HERETIC-UNCENSORED-Thinking",
-          "label": "DavidAU/gemma-4-31B-it-Mystery-Fine-Tune-HERETIC-UNCENSORED-Thinking",
-          "vision": false
-        },
-        {
-          "id": "DavidAU/gemma-4-31B-it-The-DECKARD-HERETIC-UNCENSORED-Thinking",
-          "label": "DavidAU/gemma-4-31B-it-The-DECKARD-HERETIC-UNCENSORED-Thinking",
-          "vision": false
-        },
-        {
-          "id": "DavidAU/Gemma3-27B-it-vl-GLM-4.7-Uncensored-Heretic-Deep-Reasoning",
-          "label": "DavidAU/Gemma3-27B-it-vl-GLM-4.7-Uncensored-Heretic-Deep-Reasoning",
-          "vision": false
-        },
-        {
-          "id": "DavidAU/Gemma3-27B-it-vl-Polaris-HI16-Heretic-Uncensored-INSTRUCT",
-          "label": "DavidAU/Gemma3-27B-it-vl-Polaris-HI16-Heretic-Uncensored-INSTRUCT",
-          "vision": false
-        },
-        {
-          "id": "DavidAU/Llama-3.1-DeepSeek-8B-DarkIdol-Instruct-1.2-Uncensored",
-          "label": "DavidAU/Llama-3.1-DeepSeek-8B-DarkIdol-Instruct-1.2-Uncensored",
-          "vision": false
-        },
-        {
-          "id": "DavidAU/Llama-3.3-8B-Instruct-Thinking-Claude-Haiku-4.5-High-Reasoning-1700x",
-          "label": "DavidAU/Llama-3.3-8B-Instruct-Thinking-Claude-Haiku-4.5-High-Reasoning-1700x",
-          "vision": false
-        },
-        {
-          "id": "DavidAU/Llama3.3-8B-Instruct-Thinking-Claude-4.5-Opus-High-Reasoning",
-          "label": "DavidAU/Llama3.3-8B-Instruct-Thinking-Claude-4.5-Opus-High-Reasoning",
-          "vision": false
-        },
-        {
-          "id": "DavidAU/Llama3.3-8B-Instruct-Thinking-Heretic-Uncensored-Claude-4.5-Opus-High-Reasoning",
-          "label": "DavidAU/Llama3.3-8B-Instruct-Thinking-Heretic-Uncensored-Claude-4.5-Opus-High-Reasoning",
-          "vision": false
-        },
-        {
-          "id": "DavidAU/Mistral-Nemo-Instruct-2407-12B-Thinking-HI-Claude-Opus-High-Reasoning",
-          "label": "DavidAU/Mistral-Nemo-Instruct-2407-12B-Thinking-HI-Claude-Opus-High-Reasoning",
-          "vision": false
-        },
-        {
-          "id": "DavidAU/Qwen3-VL-32B-Gemini-Heretic-Uncensored-Thinking",
-          "label": "DavidAU/Qwen3-VL-32B-Gemini-Heretic-Uncensored-Thinking",
-          "vision": false
-        },
-        {
-          "id": "DavidAU/Qwen3.5-21B-Claude-4.6-Opus-Deckard-Heretic-Uncensored-Thinking",
-          "label": "DavidAU/Qwen3.5-21B-Claude-4.6-Opus-Deckard-Heretic-Uncensored-Thinking",
-          "vision": false
-        },
-        {
-          "id": "DavidAU/Qwen3.5-21B-GLM-4.7-Flash-Deckard-Heretic-Uncensored-Thinking",
-          "label": "DavidAU/Qwen3.5-21B-GLM-4.7-Flash-Deckard-Heretic-Uncensored-Thinking",
-          "vision": false
-        },
-        {
-          "id": "DavidAU/Qwen3.5-21B-GLM-4.7-Flash-Heretic-Uncensored-Thinking",
-          "label": "DavidAU/Qwen3.5-21B-GLM-4.7-Flash-Heretic-Uncensored-Thinking",
-          "vision": false
-        },
-        {
-          "id": "DavidAU/Qwen3.5-27B-Claude-4.6-OS-INSTRUCT",
-          "label": "DavidAU/Qwen3.5-27B-Claude-4.6-OS-INSTRUCT",
-          "vision": false
-        },
-        {
-          "id": "DavidAU/Qwen3.5-2B-Claude-4.6-OS-Auto-Variable-HERETIC-UNCENSORED-THINKING",
-          "label": "DavidAU/Qwen3.5-2B-Claude-4.6-OS-Auto-Variable-HERETIC-UNCENSORED-THINKING",
-          "vision": false
-        },
-        {
-          "id": "DavidAU/Qwen3.5-9B-Claude-4.6-HighIQ-INSTRUCT-HERETIC-UNCENSORED",
-          "label": "DavidAU/Qwen3.5-9B-Claude-4.6-HighIQ-INSTRUCT-HERETIC-UNCENSORED",
-          "vision": false
-        },
-        {
-          "id": "DavidAU/Qwen3.5-9B-Claude-4.6-HighIQ-THINKING",
-          "label": "DavidAU/Qwen3.5-9B-Claude-4.6-HighIQ-THINKING",
-          "vision": false
-        },
-        {
-          "id": "DavidAU/Qwen3.5-9B-Claude-4.6-HighIQ-THINKING-HERETIC-UNCENSORED",
-          "label": "DavidAU/Qwen3.5-9B-Claude-4.6-HighIQ-THINKING-HERETIC-UNCENSORED",
-          "vision": false
-        },
-        {
-          "id": "DavidAU/Qwen3.5-9B-Claude-4.6-OS-HERETIC-UNCENSORED-INSTRUCT",
-          "label": "DavidAU/Qwen3.5-9B-Claude-4.6-OS-HERETIC-UNCENSORED-INSTRUCT",
-          "vision": false
-        },
-        {
-          "id": "DavidAU/Qwen3.5-9B-Deckard-Claude-DIMOE-Uncensored-Heretic-Thinking",
-          "label": "DavidAU/Qwen3.5-9B-Deckard-Claude-DIMOE-Uncensored-Heretic-Thinking",
-          "vision": false
-        },
-        {
-          "id": "DavidAU/Qwen3.5-9B-The-Deckard-Pro-Writer-Uncensored-Heretic",
-          "label": "DavidAU/Qwen3.5-9B-The-Deckard-Pro-Writer-Uncensored-Heretic",
-          "vision": false
-        },
-        {
-          "id": "DavidAU/Qwen3.5-9B-The-Defiant-Fable-Uncensored-Heretic-NEO-IMATRIX-MAX-MTP",
-          "label": "DavidAU/Qwen3.5-9B-The-Defiant-Fable-Uncensored-Heretic-NEO-IMATRIX-MAX-MTP",
-          "vision": false
-        },
-        {
-          "id": "DavidAU/Qwen3.8-27B-TURBO-Fable-Cold-Fusion-735-882-Heretic-Uncensored-NM-DAU",
-          "label": "DavidAU/Qwen3.8-27B-TURBO-Fable-Cold-Fusion-735-882-Heretic-Uncensored-NM-DAU",
-          "vision": false
-        },
-        {
-          "id": "DavidAU/Qwen3.8-27B-TWIN-TURBO-Fable-Cold-Fusion-709-L-Uncensored",
-          "label": "DavidAU/Qwen3.8-27B-TWIN-TURBO-Fable-Cold-Fusion-709-L-Uncensored",
-          "vision": false
-        },
-        {
-          "id": "DavidBrowne17/LlamaThink-8B-instruct",
-          "label": "DavidBrowne17/LlamaThink-8B-instruct",
-          "vision": false
-        },
-        {
-          "id": "davidkim205/Ko-Llama-3-8B-Instruct",
-          "label": "davidkim205/Ko-Llama-3-8B-Instruct",
-          "vision": false
-        },
-        {
-          "id": "davidkim205/komt-Llama-2-7b-chat-hf",
-          "label": "davidkim205/komt-Llama-2-7b-chat-hf",
-          "vision": false
-        },
-        {
-          "id": "Daya7624/Llama-2-7b-chat-hf_Tuned_Webmd",
-          "label": "Daya7624/Llama-2-7b-chat-hf_Tuned_Webmd",
-          "vision": false
-        },
-        {
-          "id": "Daya7624/Llama-2-7b-chat-hf_Tuned_Webmd_v0",
-          "label": "Daya7624/Llama-2-7b-chat-hf_Tuned_Webmd_v0",
-          "vision": false
-        },
-        {
-          "id": "dbands/Qwen2.5-Coder-14B-Instruct-reason",
-          "label": "dbands/Qwen2.5-Coder-14B-Instruct-reason",
-          "vision": false
-        },
-        {
-          "id": "DBCMLAB/Llama-3-instruction-constructionsafety-layertuning",
-          "label": "DBCMLAB/Llama-3-instruction-constructionsafety-layertuning",
-          "vision": false
-        },
-        {
-          "id": "dchh88/Midnight-Miqu-70B-v1.5",
-          "label": "dchh88/Midnight-Miqu-70B-v1.5",
-          "vision": false
-        },
-        {
-          "id": "dcml0714/Mistral-7b-v0.2-Instruct-TRACT",
-          "label": "dcml0714/Mistral-7b-v0.2-Instruct-TRACT",
-          "vision": false
-        },
-        {
-          "id": "dddsaty/SOLAR-Instruct-ko-Adapter-Attach",
-          "label": "dddsaty/SOLAR-Instruct-ko-Adapter-Attach",
-          "vision": false
-        },
-        {
-          "id": "DeepMount00/Llama-3-8b-Ita",
-          "label": "DeepMount00/Llama-3-8b-Ita",
-          "vision": false
-        },
-        {
-          "id": "DeepMount00/Llama-3-COT-ITA",
-          "label": "DeepMount00/Llama-3-COT-ITA",
-          "vision": false
-        },
-        {
-          "id": "DeepMount00/Llama-3.1-8b-Ita",
-          "label": "DeepMount00/Llama-3.1-8b-Ita",
-          "vision": false
-        },
-        {
-          "id": "Defetya/llama2-7b-instruct",
-          "label": "Defetya/llama2-7b-instruct",
-          "vision": false
-        },
-        {
-          "id": "Defetya/ru-llama-2-instruct-13B",
-          "label": "Defetya/ru-llama-2-instruct-13B",
-          "vision": false
-        },
-        {
-          "id": "deinon-daemon/axolotl-13b-chat-qlora-dev",
-          "label": "deinon-daemon/axolotl-13b-chat-qlora-dev",
-          "vision": false
-        },
-        {
-          "id": "Delcos/Llama-2-chat-st-ignr-unc",
-          "label": "Delcos/Llama-2-chat-st-ignr-unc",
-          "vision": false
-        },
-        {
-          "id": "delitante-coder/llama2-7b-chat-hf-sharded-2GB",
-          "label": "delitante-coder/llama2-7b-chat-hf-sharded-2GB",
-          "vision": false
-        },
-        {
-          "id": "denial07/Qwen2-72B-Instruct-kor-dpo",
-          "label": "denial07/Qwen2-72B-Instruct-kor-dpo",
-          "vision": false
-        },
-        {
-          "id": "DenisPashkov/TheBloke_Llama-2-13B-Chat-fp16-nda",
-          "label": "DenisPashkov/TheBloke_Llama-2-13B-Chat-fp16-nda",
-          "vision": false
-        },
-        {
-          "id": "DeSTA-ntu/Llama-3.1-8B-Instruct",
-          "label": "DeSTA-ntu/Llama-3.1-8B-Instruct",
-          "vision": false
-        },
-        {
-          "id": "destinyzxj/llama-3-chinese-8b-instruct-v3",
-          "label": "destinyzxj/llama-3-chinese-8b-instruct-v3",
-          "vision": false
-        },
-        {
-          "id": "destinyzxj/llama-3-chinese-8b-instruct-v3-accident",
-          "label": "destinyzxj/llama-3-chinese-8b-instruct-v3-accident",
-          "vision": false
-        },
-        {
-          "id": "dganochenko/llama-3-8b-chat",
-          "label": "dganochenko/llama-3-8b-chat",
-          "vision": false
-        },
-        {
-          "id": "diagonalge/grads32b-iteration8",
-          "label": "diagonalge/grads32b-iteration8",
+          "id": "ResembleAI/chatterbox",
+          "label": "ResembleAI/chatterbox",
           "vision": false
         }
       ]
@@ -5783,6 +3378,11 @@
       "provider": "OrcaRouter",
       "models": [
         {
+          "id": "amazon/ergo-1.0",
+          "label": "amazon/ergo-1.0",
+          "vision": false
+        },
+        {
           "id": "anthropic/claude-fable-5",
           "label": "anthropic/claude-fable-5",
           "vision": false
@@ -5790,6 +3390,11 @@
         {
           "id": "anthropic/claude-fable-5.1",
           "label": "anthropic/claude-fable-5.1",
+          "vision": false
+        },
+        {
+          "id": "anthropic/claude-fable-5.2",
+          "label": "anthropic/claude-fable-5.2",
           "vision": false
         },
         {
@@ -5938,8 +3543,18 @@
           "vision": false
         },
         {
+          "id": "google/gemini-3-pro-image",
+          "label": "google/gemini-3-pro-image",
+          "vision": false
+        },
+        {
           "id": "google/gemini-3-pro-image-preview",
           "label": "google/gemini-3-pro-image-preview",
+          "vision": false
+        },
+        {
+          "id": "google/gemini-3.1-flash-image",
+          "label": "google/gemini-3.1-flash-image",
           "vision": false
         },
         {
@@ -5950,6 +3565,11 @@
         {
           "id": "google/gemini-3.1-flash-lite",
           "label": "google/gemini-3.1-flash-lite",
+          "vision": false
+        },
+        {
+          "id": "google/gemini-3.1-flash-lite-image",
+          "label": "google/gemini-3.1-flash-lite-image",
           "vision": false
         },
         {
@@ -5998,8 +3618,23 @@
           "vision": false
         },
         {
+          "id": "google/gemini-4-carbon",
+          "label": "google/gemini-4-carbon",
+          "vision": false
+        },
+        {
+          "id": "google/gemini-4-hydrogen",
+          "label": "google/gemini-4-hydrogen",
+          "vision": false
+        },
+        {
           "id": "google/gemini-embedding-001",
           "label": "google/gemini-embedding-001",
+          "vision": false
+        },
+        {
+          "id": "google/gemini-embedding-2",
+          "label": "google/gemini-embedding-2",
           "vision": false
         },
         {
@@ -6015,6 +3650,16 @@
         {
           "id": "google/gemini-flash-lite-latest",
           "label": "google/gemini-flash-lite-latest",
+          "vision": false
+        },
+        {
+          "id": "google/gemini-nano-banana-2.1",
+          "label": "google/gemini-nano-banana-2.1",
+          "vision": false
+        },
+        {
+          "id": "google/gemini-nano-banana-3",
+          "label": "google/gemini-nano-banana-3",
           "vision": false
         },
         {
@@ -6068,6 +3713,11 @@
           "vision": false
         },
         {
+          "id": "gpt-image-2.6-flare",
+          "label": "gpt-image-2.6-flare",
+          "vision": false
+        },
+        {
           "id": "grok/grok-4.3",
           "label": "grok/grok-4.3",
           "vision": false
@@ -6085,16 +3735,6 @@
         {
           "id": "grok/grok-4.7",
           "label": "grok/grok-4.7",
-          "vision": false
-        },
-        {
-          "id": "grok/grok-imagine-image",
-          "label": "grok/grok-imagine-image",
-          "vision": false
-        },
-        {
-          "id": "kimi/kimi-k2.5",
-          "label": "kimi/kimi-k2.5",
           "vision": false
         },
         {
@@ -6123,11 +3763,6 @@
           "vision": false
         },
         {
-          "id": "kling/kling-v2-1-master",
-          "label": "kling/kling-v2-1-master",
-          "vision": false
-        },
-        {
           "id": "kling/kling-v2-5-turbo",
           "label": "kling/kling-v2-5-turbo",
           "vision": false
@@ -6135,11 +3770,6 @@
         {
           "id": "kling/kling-v2-6",
           "label": "kling/kling-v2-6",
-          "vision": false
-        },
-        {
-          "id": "kling/kling-v2-master",
-          "label": "kling/kling-v2-master",
           "vision": false
         },
         {
@@ -6178,21 +3808,6 @@
           "vision": false
         },
         {
-          "id": "minimax/minimax-m2.5-highspeed",
-          "label": "minimax/minimax-m2.5-highspeed",
-          "vision": false
-        },
-        {
-          "id": "minimax/minimax-m2.7",
-          "label": "minimax/minimax-m2.7",
-          "vision": false
-        },
-        {
-          "id": "minimax/minimax-m2.7-highspeed",
-          "label": "minimax/minimax-m2.7-highspeed",
-          "vision": false
-        },
-        {
           "id": "minimax/minimax-m3",
           "label": "minimax/minimax-m3",
           "vision": false
@@ -6200,6 +3815,11 @@
         {
           "id": "minimax/minimax-m3.1-flash",
           "label": "minimax/minimax-m3.1-flash",
+          "vision": false
+        },
+        {
+          "id": "minimax/minimax-m4",
+          "label": "minimax/minimax-m4",
           "vision": false
         },
         {
@@ -6215,6 +3835,16 @@
         {
           "id": "obsidian/Qwen3.8-27B",
           "label": "obsidian/Qwen3.8-27B",
+          "vision": false
+        },
+        {
+          "id": "oc-glm-5-4-economy",
+          "label": "oc-glm-5-4-economy",
+          "vision": false
+        },
+        {
+          "id": "oc-minimax-m4-economy",
+          "label": "oc-minimax-m4-economy",
           "vision": false
         },
         {
@@ -6343,11 +3973,6 @@
           "vision": false
         },
         {
-          "id": "openai/gpt-5-chat-latest",
-          "label": "openai/gpt-5-chat-latest",
-          "vision": false
-        },
-        {
           "id": "openai/gpt-5-mini",
           "label": "openai/gpt-5-mini",
           "vision": false
@@ -6398,21 +4023,6 @@
           "vision": false
         },
         {
-          "id": "openai/gpt-5.1-chat-latest",
-          "label": "openai/gpt-5.1-chat-latest",
-          "vision": false
-        },
-        {
-          "id": "openai/gpt-5.1-codex",
-          "label": "openai/gpt-5.1-codex",
-          "vision": false
-        },
-        {
-          "id": "openai/gpt-5.1-codex-mini",
-          "label": "openai/gpt-5.1-codex-mini",
-          "vision": false
-        },
-        {
           "id": "openai/gpt-5.2",
           "label": "openai/gpt-5.2",
           "vision": false
@@ -6420,16 +4030,6 @@
         {
           "id": "openai/gpt-5.2-2025-12-11",
           "label": "openai/gpt-5.2-2025-12-11",
-          "vision": false
-        },
-        {
-          "id": "openai/gpt-5.2-chat-latest",
-          "label": "openai/gpt-5.2-chat-latest",
-          "vision": false
-        },
-        {
-          "id": "openai/gpt-5.2-codex",
-          "label": "openai/gpt-5.2-codex",
           "vision": false
         },
         {
@@ -6543,6 +4143,21 @@
           "vision": false
         },
         {
+          "id": "openai/gpt-6.1-terra",
+          "label": "openai/gpt-6.1-terra",
+          "vision": false
+        },
+        {
+          "id": "openai/gpt-6.2-astra",
+          "label": "openai/gpt-6.2-astra",
+          "vision": false
+        },
+        {
+          "id": "openai/gpt-6.2-sol",
+          "label": "openai/gpt-6.2-sol",
+          "vision": false
+        },
+        {
           "id": "openai/gpt-image-1",
           "label": "openai/gpt-image-1",
           "vision": false
@@ -6555,11 +4170,6 @@
         {
           "id": "openai/gpt-image-1.5",
           "label": "openai/gpt-image-1.5",
-          "vision": false
-        },
-        {
-          "id": "openai/gpt-image-2",
-          "label": "openai/gpt-image-2",
           "vision": false
         },
         {
@@ -6595,51 +4205,6 @@
         {
           "id": "openai/tts-1-hd-1106",
           "label": "openai/tts-1-hd-1106",
-          "vision": false
-        },
-        {
-          "id": "orca/orcac2-1.0",
-          "label": "orca/orcac2-1.0",
-          "vision": false
-        },
-        {
-          "id": "orca/orcaverify-text1.0",
-          "label": "orca/orcaverify-text1.0",
-          "vision": false
-        },
-        {
-          "id": "orca/orcaverify-text1.0-free",
-          "label": "orca/orcaverify-text1.0-free",
-          "vision": false
-        },
-        {
-          "id": "qwen/qwen3-max",
-          "label": "qwen/qwen3-max",
-          "vision": false
-        },
-        {
-          "id": "qwen/qwen3-max-preview",
-          "label": "qwen/qwen3-max-preview",
-          "vision": false
-        },
-        {
-          "id": "qwen/qwen3-vl-235b-a22b-instruct",
-          "label": "qwen/qwen3-vl-235b-a22b-instruct",
-          "vision": false
-        },
-        {
-          "id": "qwen/qwen3-vl-235b-a22b-thinking",
-          "label": "qwen/qwen3-vl-235b-a22b-thinking",
-          "vision": false
-        },
-        {
-          "id": "qwen/qwen3-vl-8b-instruct",
-          "label": "qwen/qwen3-vl-8b-instruct",
-          "vision": false
-        },
-        {
-          "id": "qwen/qwen3-vl-8b-thinking",
-          "label": "qwen/qwen3-vl-8b-thinking",
           "vision": false
         },
         {
@@ -6748,6 +4313,11 @@
           "vision": false
         },
         {
+          "id": "qwen/qwen4-max",
+          "label": "qwen/qwen4-max",
+          "vision": false
+        },
+        {
           "id": "tencent/hy3",
           "label": "tencent/hy3",
           "vision": false
@@ -6758,6 +4328,16 @@
           "vision": false
         },
         {
+          "id": "tencent/hy4",
+          "label": "tencent/hy4",
+          "vision": false
+        },
+        {
+          "id": "tencent/hy4-flash",
+          "label": "tencent/hy4-flash",
+          "vision": false
+        },
+        {
           "id": "tencent/hy4-preview",
           "label": "tencent/hy4-preview",
           "vision": false
@@ -6765,6 +4345,11 @@
         {
           "id": "tencent/hy4-preview-free",
           "label": "tencent/hy4-preview-free",
+          "vision": false
+        },
+        {
+          "id": "thinkingmachines/inkling-2-mini",
+          "label": "thinkingmachines/inkling-2-mini",
           "vision": false
         },
         {
@@ -6785,21 +4370,6 @@
         {
           "id": "xiaomi/mimo-v2.6-pro",
           "label": "xiaomi/mimo-v2.6-pro",
-          "vision": false
-        },
-        {
-          "id": "z-ai/glm-4.5",
-          "label": "z-ai/glm-4.5",
-          "vision": false
-        },
-        {
-          "id": "z-ai/glm-4.5-air",
-          "label": "z-ai/glm-4.5-air",
-          "vision": false
-        },
-        {
-          "id": "z-ai/glm-4.6",
-          "label": "z-ai/glm-4.6",
           "vision": false
         },
         {
@@ -6835,6 +4405,11 @@
         {
           "id": "z-ai/glm-5.3-flash-free",
           "label": "z-ai/glm-5.3-flash-free",
+          "vision": false
+        },
+        {
+          "id": "z-ai/glm-5.4",
+          "label": "z-ai/glm-5.4",
           "vision": false
         },
         {
