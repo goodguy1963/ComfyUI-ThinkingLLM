@@ -304,9 +304,9 @@ class DecisionFieldsNodeTests(unittest.TestCase):
         api_module._NO_REDIRECT_OPENER = object()
         api_module._image_to_data_url = lambda *_args: "data:image/png;base64,AA=="
         api_module._validate_input_text = lambda *_args: None
-        previous_api_module = sys.modules.get("openai_compatible_api")
+        previous_api_module = sys.modules.get("thinkingllm_modules.nodes.openai_compatible_api")
         try:
-            with mock.patch.dict(sys.modules, {"openai_compatible_api": api_module}):
+            with mock.patch.dict(sys.modules, {"thinkingllm_modules.nodes.openai_compatible_api": api_module}):
                 with (
                     mock.patch.object(decision_api, "decision_models_for_profile", return_value=[{"id": "gpt-6-luna"}]),
                     mock.patch.object(
@@ -333,9 +333,9 @@ class DecisionFieldsNodeTests(unittest.TestCase):
                     )
         finally:
             if previous_api_module is None:
-                sys.modules.pop("openai_compatible_api", None)
+                sys.modules.pop("thinkingllm_modules.nodes.openai_compatible_api", None)
             else:
-                sys.modules["openai_compatible_api"] = previous_api_module
+                sys.modules["thinkingllm_modules.nodes.openai_compatible_api"] = previous_api_module
 
         self.assertEqual(request_mock.call_count, 2)
         self.assertEqual(result[1], "Decision results (text)\nText 1\n  is_fox: true\n  people_count: 2\nText 2\n  is_fox: false\n  people_count: 2 (above maximum)")

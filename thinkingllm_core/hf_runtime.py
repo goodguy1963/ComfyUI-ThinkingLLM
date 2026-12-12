@@ -6,7 +6,7 @@ import time
 import numpy as np
 import torch
 from PIL import Image
-from AILab_OutputCleaner import OutputCleanConfig, clean_model_output
+from thinkingllm_modules.AILab_OutputCleaner import OutputCleanConfig, clean_model_output
 try:
     from transformers import AutoProcessor, AutoTokenizer
 except ImportError:
@@ -18,7 +18,7 @@ except ImportError:
     from transformers import AutoModelForImageTextToText as AutoModelForVision2Seq
 
 import folder_paths
-from AILab_StreamDisplay import TerminalStreamDisplay
+from thinkingllm_modules.AILab_StreamDisplay import TerminalStreamDisplay
 from comfy.model_management import throw_exception_if_processing_interrupted
 
 from thinkingllm_core.hf_models import (
@@ -228,7 +228,7 @@ class QwenVLBase:
         # Apply SageAttention patching if needed
         if attn_impl == "sage":
             try:
-                from sageattention_patch import set_sage_attention
+                from thinkingllm_modules.sageattention_patch import set_sage_attention
                 set_sage_attention(self.model)
                 print("[QwenVL] SageAttention patching applied successfully")
             except Exception as e:
@@ -478,7 +478,7 @@ class QwenVLBase:
         # Optional: staged readable terminal streaming
         if stream_to_terminal:
             try:
-                from AILab_StreamDisplay import TerminalStreamDisplay
+                from thinkingllm_modules.AILab_StreamDisplay import TerminalStreamDisplay
                 from transformers import TextIteratorStreamer
                 from threading import Thread
                 stage_label = "STREAMING"

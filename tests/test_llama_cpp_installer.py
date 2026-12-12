@@ -10,7 +10,7 @@ from unittest import mock
 PACKAGE_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PACKAGE_ROOT))
 
-import AILab_LlamaCppInstaller as installer
+import thinkingllm_modules.AILab_LlamaCppInstaller as installer
 
 
 class LlamaCppInstallerTests(unittest.TestCase):

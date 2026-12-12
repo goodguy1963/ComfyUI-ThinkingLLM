@@ -139,14 +139,14 @@ class DecisionApiRouterTests(unittest.TestCase):
             if total > limit:
                 raise ValueError(f"Combined input length exceeds server-side max_input_chars={limit}.")
         self.api_module._validate_input_text = validate_input_text
-        self.previous_api_module = sys.modules.get("openai_compatible_api")
-        sys.modules["openai_compatible_api"] = self.api_module
+        self.previous_api_module = sys.modules.get("thinkingllm_modules.nodes.openai_compatible_api")
+        sys.modules["thinkingllm_modules.nodes.openai_compatible_api"] = self.api_module
 
     def tearDown(self):
         if self.previous_api_module is None:
-            sys.modules.pop("openai_compatible_api", None)
+            sys.modules.pop("thinkingllm_modules.nodes.openai_compatible_api", None)
         else:
-            sys.modules["openai_compatible_api"] = self.previous_api_module
+            sys.modules["thinkingllm_modules.nodes.openai_compatible_api"] = self.previous_api_module
 
     def test_registers_model_catalog_route_and_returns_filtered_models(self):
         registered = {}

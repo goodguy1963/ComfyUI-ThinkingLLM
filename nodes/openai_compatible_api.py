@@ -19,8 +19,8 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from AILab_OutputCleaner import OutputCleanConfig, clean_model_output
-from AILab_StreamDisplay import compose_streamed_model_output, extract_stream_token, get_thinking_stream_display
+from thinkingllm_modules.AILab_OutputCleaner import OutputCleanConfig, clean_model_output
+from thinkingllm_modules.AILab_StreamDisplay import compose_streamed_model_output, extract_stream_token, get_thinking_stream_display
 from thinkingllm_core.prompt_contracts import (
     QWEN_MIN_REASONING_BUDGET_TOKENS,
     resolve_qwen_output_token_plan,

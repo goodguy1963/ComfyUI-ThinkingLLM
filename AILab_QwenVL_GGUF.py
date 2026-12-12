@@ -20,7 +20,6 @@ import re
 import shutil
 import struct
 import subprocess
-import sys
 import time
 import weakref
 import wave
@@ -31,7 +30,7 @@ import numpy as np
 import torch
 from huggingface_hub import snapshot_download
 from PIL import Image
-from AILab_StreamDisplay import (
+from thinkingllm_modules.AILab_StreamDisplay import (
     StreamDegenerationError,
     StreamDegenerationGuard,
     TerminalStreamDisplay,
@@ -39,7 +38,7 @@ from AILab_StreamDisplay import (
     extract_stream_token,
     strip_degenerate_repetition,
 )
-from AILab_LlamaCppInstaller import (
+from thinkingllm_modules.AILab_LlamaCppInstaller import (
     ensure_llama_cpp_backend,
     format_llama_cpp_backend_info,
     get_last_llama_cpp_backend_info,
@@ -57,7 +56,6 @@ from thinkingllm_core.audio_security import (
 )
 
 # Import shared contracts directly; AILab_QwenVL remains a compatibility facade.
-sys.path.append(str(Path(__file__).parent))
 from thinkingllm_core.hf_models import ensure_cuda_vram_headroom
 from thinkingllm_core.media import (
     MASK_FOCUS_INSTRUCTION,
@@ -106,7 +104,7 @@ from thinkingllm_core.prompt_state import (
 )
 
 import folder_paths
-from AILab_OutputCleaner import OUTPUT_CLEANER_VERSION, OutputCleanConfig, clean_model_output
+from thinkingllm_modules.AILab_OutputCleaner import OUTPUT_CLEANER_VERSION, OutputCleanConfig, clean_model_output
 
 # DEPRECATED: per-node state via set_node_saved_prompt / get_node_saved_prompt is used instead.
 LAST_SAVED_PROMPT = None  # kept only to avoid ImportError in legacy importers

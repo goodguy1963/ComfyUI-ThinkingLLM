@@ -16,7 +16,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO_ROOT))
 
-from AILab_LlamaCppInstaller import (  # noqa: E402
+from thinkingllm_modules.AILab_LlamaCppInstaller import (  # noqa: E402
     ensure_llama_cpp_backend,
     format_llama_cpp_backend_info,
     get_last_llama_cpp_backend_info,

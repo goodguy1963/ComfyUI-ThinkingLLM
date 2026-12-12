@@ -2,7 +2,7 @@ import ast
 import unittest
 from pathlib import Path
 
-from AILab_OutputCleaner import OutputCleanConfig, clean_model_output
+from thinkingllm_modules.AILab_OutputCleaner import OutputCleanConfig, clean_model_output
 
 
 ROOT = Path(__file__).resolve().parents[1]

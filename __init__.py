@@ -3,19 +3,29 @@
     "name": "ComfyUI-ThinkingLLM",
     "description": "A multimodal ComfyUI AI node pack with Qwen, Gemma 4, GGUF, Whisper, image/text decision routing, typed decision fields, and live thinking output.",
     "author": "goodguy1963",
-    "version": "3.1.4",
+    "version": "3.1.5",
     "url": "https://github.com/goodguy1963/ComfyUI-ThinkingLLM",
     "category": "image"
 }
 """
 
-import importlib.util
+import importlib
 import os
 import sys
 
-# Get the directory of the current script
 current_dir = os.path.dirname(__file__)
+# Bootstrap only our two packages. Leaving the pack on sys.path would let
+# later imports in other packs resolve to our files.
 sys.path.insert(0, current_dir)
+try:
+    for package_name in ("thinkingllm_core", "thinkingllm_modules"):
+        package = importlib.import_module(package_name)
+        origin = getattr(package, "__file__", None)
+        expected = os.path.join(current_dir, package_name, "__init__.py")
+        if not origin or os.path.realpath(origin) != os.path.realpath(expected):
+            raise ImportError(f"[ThinkingLLM] {package_name} already loaded from {origin}, expected {expected}")
+finally:
+    sys.path.remove(current_dir)
 
 NODE_CLASS_MAPPINGS = {}
 NODE_DISPLAY_NAME_MAPPINGS = {}
@@ -47,43 +57,41 @@ if COMMERCIAL_RELEASE:
         old: new for old, new in LEGACY_NODE_REPLACEMENTS.items() if "GGUF" not in old
     }
 
-def load_modules_from_directory(directory):
-    for file in os.listdir(directory):
-        if file.endswith(".py"):
-            file_path = os.path.join(directory, file)
-            module_name = os.path.basename(file)[:-3]
-            if module_name == os.path.basename(__file__)[:-3]:
-                continue
-            if COMMERCIAL_RELEASE:
-                allowed = (
-                    COMMERCIAL_MODULES
-                    if os.path.abspath(directory) == os.path.abspath(current_dir)
-                    else COMMERCIAL_NODE_MODULES
-                )
-                if module_name not in allowed:
-                    continue
 
-            try:
-                spec = importlib.util.spec_from_file_location(module_name, file_path)
-                if spec is None or spec.loader is None:
-                    raise ImportError(f"Unable to create import spec for {module_name}")
-                module = importlib.util.module_from_spec(spec)
-                sys.modules[module_name] = module
-                spec.loader.exec_module(module)
+# Only shipped node entry points may run. Helpers are imported on demand.
+ROOT_MODULES = COMMERCIAL_MODULES | {
+    "AILab_QwenVL_GGUF",
+    "AILab_QwenVL_GGUF_PromptEnhancer",
+    "AILab_WhisperASR",
+}
+NODE_MODULES = COMMERCIAL_NODE_MODULES | {"openai_compatible_api"}
 
-                if hasattr(module, "NODE_CLASS_MAPPINGS"):
-                    NODE_CLASS_MAPPINGS.update(module.NODE_CLASS_MAPPINGS)
-                if hasattr(module, "NODE_DISPLAY_NAME_MAPPINGS"):
-                    NODE_DISPLAY_NAME_MAPPINGS.update(module.NODE_DISPLAY_NAME_MAPPINGS)
-            except Exception as e:
-                print(f"Error loading module {module_name}: {e}")
 
-load_modules_from_directory(current_dir)
+def load_modules_from_directory(directory, namespace, allowed):
+    for filename in sorted(os.listdir(directory)):
+        if not filename.endswith(".py") or filename == "__init__.py":
+            continue
+        name = filename[:-3]
+        if name not in allowed:
+            if name not in ROOT_MODULES | NODE_MODULES | {"AILab_LlamaCppInstaller", "sageattention_patch"}:
+                print(f"[ThinkingLLM] Skipping unrecognized file: {os.path.join(directory, filename)}")
+            continue
+        try:
+            module = importlib.import_module(f"{namespace}.{name}")
+            NODE_CLASS_MAPPINGS.update(getattr(module, "NODE_CLASS_MAPPINGS", {}))
+            NODE_DISPLAY_NAME_MAPPINGS.update(getattr(module, "NODE_DISPLAY_NAME_MAPPINGS", {}))
+        except Exception as exc:
+            print(f"Error loading module {namespace}.{name}: {exc}")
 
-# Also load from nodes subdirectory
+
+load_modules_from_directory(
+    current_dir, "thinkingllm_modules", COMMERCIAL_MODULES if COMMERCIAL_RELEASE else ROOT_MODULES
+)
 nodes_dir = os.path.join(current_dir, "nodes")
-if os.path.exists(nodes_dir):
-    load_modules_from_directory(nodes_dir)
+if os.path.isdir(nodes_dir):
+    load_modules_from_directory(
+        nodes_dir, "thinkingllm_modules.nodes", COMMERCIAL_NODE_MODULES if COMMERCIAL_RELEASE else NODE_MODULES
+    )
 
 for legacy_node_name in LEGACY_NODE_REPLACEMENTS:
     NODE_CLASS_MAPPINGS.pop(legacy_node_name, None)

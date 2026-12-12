@@ -1,5 +1,28 @@
 # ComfyUI-QwenVL Update Log
 
+## Version 3.1.5 (2026/12/12) - ComfyUI loader isolation and Qwen GGUF fixes
+
+### Running ThinkingLLM alongside ComfyUI-QwenVL
+
+- ThinkingLLM now imports its nodes and helpers under `thinkingllm_modules`. The two packs can use identically named Python files without ThinkingLLM replacing the other pack's modules or importing its helpers. This also covers imports made later during generation, model cleanup and API routing.
+- The loader removes its temporary Python search path before loading nodes. If another installation already owns a ThinkingLLM package name, the error identifies both locations so you can check for duplicate installations.
+
+### Stray files in the installation folder
+
+- Only recognized node entry points load at startup. The loader skips unexpected Python files such as `main.py`, `server.py`, `nodes.py` and `folder_paths.py` and logs their paths. This prevents copied ComfyUI files from restarting initialization, replacing the server or redirecting model and custom-node paths.
+- If you see a skip warning, check the reported file against the original installation before moving it. The loader leaves files on disk.
+
+### Qwen GGUF vision models
+
+- Fixed a startup error when loading a GGUF model with a vision projector (`mmproj`). ThinkingLLM now checks which options the installed handler and its base classes explicitly accept.
+- Qwen3.5 keeps its `enable_thinking` setting. The Qwen3-VL fallback receives `force_reasoning` when supported. Qwen2.5-VL and Gemma 4 skip unsupported options.
+
+### Updating and verification
+
+- Update ThinkingLLM and restart ComfyUI. Existing workflows keep their node IDs, settings and connections. No model downloads or dependency upgrades are required for these fixes.
+- On Windows, ComfyUI's loader registered all 16 community nodes with simulated QwenVL module conflicts and stray Python files present. The Python suite passed 293 tests with one Windows symlink test skipped for insufficient privileges. All 9 JavaScript tests passed.
+- Thanks to @TheGhostOfSmittyWerbenjagermanjensen for the detailed reproduction, loader guard and namespace implementation adapted here ([#21](https://github.com/goodguy1963/ComfyUI-ThinkingLLM/issues/21), [#22](https://github.com/goodguy1963/ComfyUI-ThinkingLLM/pull/22)), and to @HaydenReeve for the GGUF fix and regression tests ([#20](https://github.com/goodguy1963/ComfyUI-ThinkingLLM/pull/20)).
+
 ## Version 3.1.4 (2026/11/06) - Decision Router Route Index
 
 - Added a 1-based `route_index` INT output to both Image and Text Decision Router nodes. Each input item gets its selected fixed route-socket number in original input order, and `decision_json` includes the same number.

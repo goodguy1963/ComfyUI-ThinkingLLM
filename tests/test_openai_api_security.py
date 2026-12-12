@@ -24,7 +24,6 @@ class OutputCleanConfig:
         self.__dict__.update(kwargs)
 output_cleaner.OutputCleanConfig = OutputCleanConfig
 output_cleaner.clean_model_output = lambda text, config=None: text.replace('<think>x</think>', '').strip()
-sys.modules['AILab_OutputCleaner'] = output_cleaner
 
 stream_display = types.ModuleType('AILab_StreamDisplay')
 stream_display.compose_streamed_model_output = lambda reasoning, content: (
@@ -36,12 +35,15 @@ stream_display.extract_stream_token = lambda chunk: {
     'content': ((chunk.get('choices') or [{}])[0].get('delta') or {}).get('content', ''),
 }
 stream_display.get_thinking_stream_display = lambda: None
-sys.modules['AILab_StreamDisplay'] = stream_display
 
 SPEC = importlib.util.spec_from_file_location('thinkingllm_openai_compatible_api_test', MODULE_PATH)
 assert SPEC and SPEC.loader
 api_node = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(api_node)
+with mock.patch.dict(sys.modules, {
+    "thinkingllm_modules.AILab_OutputCleaner": output_cleaner,
+    "thinkingllm_modules.AILab_StreamDisplay": stream_display,
+}):
+    SPEC.loader.exec_module(api_node)
 
 class SecurityTests(unittest.TestCase):
     def profile(self, **overrides):

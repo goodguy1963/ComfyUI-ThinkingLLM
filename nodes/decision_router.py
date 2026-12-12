@@ -87,7 +87,7 @@ def _model_options() -> list[str]:
 
 def _api_profile_options() -> list[str]:
     try:
-        from openai_compatible_api import _load_api_profiles
+        from thinkingllm_modules.nodes.openai_compatible_api import _load_api_profiles
 
         profiles = _load_api_profiles()
     except Exception:
@@ -189,7 +189,7 @@ def _encode_image(image: torch.Tensor) -> str:
 
 
 def _make_chat_handler(mmproj_path: Path):
-    from AILab_LlamaCppInstaller import relax_windows_dll_directory_for_long_paths
+    from thinkingllm_modules.AILab_LlamaCppInstaller import relax_windows_dll_directory_for_long_paths
 
     with relax_windows_dll_directory_for_long_paths():
         from llama_cpp.llama_chat_format import MTMDChatHandler
@@ -204,7 +204,7 @@ def _make_chat_handler(mmproj_path: Path):
 
 def _release_other_gguf_nodes(current_node, model_label: str) -> None:
     try:
-        from AILab_QwenVL_GGUF import register_active_gguf_loader, release_other_gguf_loaders
+        from thinkingllm_modules.AILab_QwenVL_GGUF import register_active_gguf_loader, release_other_gguf_loaders
     except Exception:
         return
     register_active_gguf_loader(current_node)
@@ -364,7 +364,7 @@ class _DecisionRouterBase:
             pass
 
     def _load_model(self, model_key: str, *, require_vision: bool, node_id=None):
-        from AILab_LlamaCppInstaller import (
+        from thinkingllm_modules.AILab_LlamaCppInstaller import (
             ensure_llama_cpp_decision_backend,
             relax_windows_dll_directory_for_long_paths,
         )
@@ -456,7 +456,7 @@ class _DecisionRouterBase:
         api_key = ""
         if api_backend:
             try:
-                from openai_compatible_api import (
+                from thinkingllm_modules.nodes.openai_compatible_api import (
                     _credential_value,
                     _image_to_data_url,
                     _load_api_profiles,
@@ -853,7 +853,7 @@ class _DecisionFieldsBase(_DecisionRouterBase):
         api_key = ""
         if api_backend:
             try:
-                from openai_compatible_api import (
+                from thinkingllm_modules.nodes.openai_compatible_api import (
                     _credential_value,
                     _image_to_data_url,
                     _load_api_profiles,
@@ -901,7 +901,7 @@ class _DecisionFieldsBase(_DecisionRouterBase):
             decisions = []
             for item_index in range(item_count):
                 if api_backend:
-                    from openai_compatible_api import _validate_input_text
+                    from thinkingllm_modules.nodes.openai_compatible_api import _validate_input_text
 
                     item_text = str(items[item_index]) if not use_image else "Evaluate the configured fields for the supplied image."
                     field_context = "\n".join(
@@ -1066,7 +1066,7 @@ def _register_decision_model_route():
             return
 
         async def list_decision_models(request):
-            from openai_compatible_api import _load_api_profiles
+            from thinkingllm_modules.nodes.openai_compatible_api import _load_api_profiles
 
             profile_name = str(request.query.get("profile", ""))
             input_kind = str(request.query.get("input_kind", "text"))

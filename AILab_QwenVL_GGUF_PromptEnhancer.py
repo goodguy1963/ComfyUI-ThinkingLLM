@@ -25,16 +25,14 @@ from dataclasses import dataclass
 from pathlib import Path
 import torch
 from huggingface_hub import snapshot_download
-from AILab_LlamaCppInstaller import ensure_llama_cpp_backend
+from thinkingllm_modules.AILab_LlamaCppInstaller import ensure_llama_cpp_backend
 
-from AILab_OutputCleaner import OUTPUT_CLEANER_VERSION, OutputCleanConfig, clean_model_output, prompt_output_guard
+from thinkingllm_modules.AILab_OutputCleaner import OUTPUT_CLEANER_VERSION, OutputCleanConfig, clean_model_output, prompt_output_guard
 from comfy.model_management import throw_exception_if_processing_interrupted
 from comfy.model_management import throw_exception_if_processing_interrupted
 
 # Import shared contracts directly; AILab_QwenVL remains a compatibility facade.
-import sys
-sys.path.append(str(Path(__file__).parent))
-from AILab_StreamDisplay import (
+from thinkingllm_modules.AILab_StreamDisplay import (
     StreamDegenerationError,
     StreamDegenerationGuard,
     TerminalStreamDisplay,
@@ -79,7 +77,7 @@ from thinkingllm_core.prompt_state import (
     save_prompt_cache,
     set_node_saved_prompt,
 )
-from AILab_QwenVL_GGUF import (
+from thinkingllm_modules.AILab_QwenVL_GGUF import (
     construct_llama_safely,
     read_gguf_architecture,
     register_active_gguf_loader,

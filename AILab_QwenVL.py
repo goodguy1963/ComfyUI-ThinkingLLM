@@ -14,14 +14,8 @@
 # Source: https://github.com/1038lab/ComfyUI-QwenVL
 
 import os
-import sys
-from pathlib import Path
 
 import torch
-
-MODULE_DIR = Path(__file__).resolve().parent
-if str(MODULE_DIR) not in sys.path:
-    sys.path.insert(0, str(MODULE_DIR))
 
 from thinkingllm_core.model_access import (
     COMMERCIAL_RELEASE,

@@ -30,7 +30,7 @@ from thinkingllm_core.decision_router import (
     stable_softmax,
 )
 from thinkingllm_core import decision_router_runtime
-from AILab_LlamaCppInstaller import (
+from thinkingllm_modules.AILab_LlamaCppInstaller import (
     DECISION_COMMON_SYMBOLS,
     DECISION_ORDER_SYMBOLS,
     CLEF_MTMD_SYMBOLS,
