@@ -333,8 +333,33 @@ def clef_text_messages(text: str, system_prompt: str, routes: list[dict[str, obj
     return prefix, ordered_routes, segments
 
 
+def _clef_adapter_probabilities(llm, state, system_prompt, routes, image=None):
+    """Use llama.cpp's typed Clef adapter when provided by newer builds."""
+    if getattr(llm, "decision_type", None) != "clef" or not callable(getattr(llm, "create_decision", None)):
+        return None
+    ordered = sorted(routes, key=lambda route: str(route["name"]))
+    criteria = {str(route["name"]): str(route["description"] or "") for route in ordered}
+    if len(criteria) != len(ordered):
+        raise ValueError("Clef route names must be unique.")
+    subject = "image" if image else "input text"
+    question = {
+        "type": "choice",
+        "instructions": str(system_prompt or "").strip() or f"Choose the single route that best matches the {subject}.",
+        "criteria": criteria,
+    }
+    kwargs = {"images": [image]} if image else {}
+    response = llm.create_decision(state, {"q0": question}, **kwargs)
+    answer = response["answers"]["q0"]
+    if answer.get("type") != "choice" or set(answer.get("probabilities", {})) != set(criteria):
+        raise RuntimeError("Clef returned an unexpected choice response.")
+    return [float(answer["probabilities"][str(route["name"])]) for route in ordered], ordered
+
+
 def clef_text_probabilities(llm, text: str, system_prompt: str, routes: list[dict[str, object]]) -> tuple[list[float], list[dict[str, object]]]:
     """Run Clef's native SystemOne choice head over text without vision/MTMD."""
+    adapted = _clef_adapter_probabilities(llm, text, system_prompt, routes)
+    if adapted is not None:
+        return adapted
     prefix, ordered_routes, segments = clef_text_messages(text, system_prompt, routes)
     tokens, orders = _tokenize_clef_segments(llm, [(prefix, 0), *segments])
     if not tokens:
@@ -390,6 +415,9 @@ def clef_text_probabilities(llm, text: str, system_prompt: str, routes: list[dic
 
 def clef_probabilities(llm, chat_handler, image_data_url: str, system_prompt: str, routes: list[dict[str, object]]) -> tuple[list[float], list[dict[str, object]]]:
     """Run Clef's joint head over one in-process text-and-image batch."""
+    adapted = _clef_adapter_probabilities(llm, "Attached image", system_prompt, routes, image_data_url)
+    if adapted is not None:
+        return adapted
     messages, ordered_routes, segments = clef_messages(image_data_url, system_prompt, routes)
     _evaluate_joint_image(llm, chat_handler, messages, clef_segments=segments)
     get_embedding = _native_function(

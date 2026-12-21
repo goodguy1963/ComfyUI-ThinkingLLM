@@ -111,6 +111,43 @@ class DecisionRouterPolicyTests(unittest.TestCase):
                 decision_router_runtime.d3_probabilities(llm, None, None, "input", "Select", routes)
             llm.eval.assert_called_once_with([10, 11, 12])
 
+    def test_clef_typed_adapter_preserves_route_order_and_media(self):
+        llm = mock.Mock()
+        llm.decision_type = "clef"
+        llm.create_decision.return_value = {"answers": {"q0": {
+            "type": "choice", "probabilities": {"dog": 0.8, "cat": 0.2},
+        }}}
+        routes = [{"name": "dog", "description": "dog"}, {"name": "cat", "description": "cat"}]
+        probs, ordered = decision_router_runtime.clef_probabilities(llm, None, "data:image/png;base64,AA==", "Choose", routes)
+        self.assertEqual(probs, [0.2, 0.8])
+        self.assertEqual([r["name"] for r in ordered], ["cat", "dog"])
+        self.assertEqual(llm.create_decision.call_args.kwargs["images"], ["data:image/png;base64,AA=="])
+        decision_router_runtime.clef_text_probabilities(llm, "text", "Choose", routes)
+        self.assertEqual(llm.create_decision.call_args.args[0], "text")
+        self.assertNotIn("images", llm.create_decision.call_args.kwargs)
+
+    def test_typed_clef_reports_unavailable_reason_without_attempting_generation(self):
+        module = load_router_module()
+        node = module.ThinkingLLMDecisionRouterText()
+        node.llm = mock.Mock(decision_type="clef")
+        node.llm.create_decision.return_value = {"answers": {"q0": {
+            "type": "choice", "probabilities": {"dog": 0.1, "cat": 0.9},
+        }}}
+        node._load_model = mock.Mock()
+        with mock.patch.object(module, "_decision_reason") as explain:
+            result = node.route_text("cat", module.MODEL_CATALOG["clef_flash"]["display"], "Select",
+                                     route_01_name="dog", route_03_name="cat", include_reason=True)
+        explain.assert_not_called()
+        decision = json.loads(result[0])["decisions"][0]
+        self.assertEqual(decision["route_index"], 3)
+        self.assertIsNone(decision["reason"])
+        self.assertIn("cannot generate", decision["reason_error"])
+
+    def test_clef_adapter_capability_does_not_enable_d3_vision(self):
+        caps = _decision_capabilities_from_info({"clef_decision_adapter": True, "vision_handlers": ["MTMDChatHandler"]})
+        self.assertTrue(caps["clef_vision"])
+        self.assertFalse(caps["d3_vision"])
+
     def test_clef_image_position_uses_mtmd_absolute_position_argument(self):
         image_tokens = object()
         chunk = object()

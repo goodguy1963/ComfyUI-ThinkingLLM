@@ -46,6 +46,7 @@ from thinkingllm_core.media import (
 from thinkingllm_core.model_access import resolve_model_catalog_name
 from thinkingllm_core.hf_trust import trust_remote_code_for_snapshot
 from thinkingllm_core.prompt_contracts import (
+    OCR_PRESET,
     prepare_vision_prompt,
     QWEN_THINKING_BUDGET_POLICY_VERSION,
     apply_qwen_soft_thinking_directive,
@@ -576,6 +577,7 @@ class QwenVLBase:
         model_name = resolve_model_catalog_name(HF_ALL_MODELS, model_name)
         custom_prompt, prompt_context = prepare_vision_prompt(
             custom_prompt, system_prompt, task_prompt, image, video, include_aspect_ratio, width, height,
+            preset_prompt=preset_prompt,
         )
         validate_minimax_reference_request(preset_prompt, custom_prompt)
         duration_preset_name = llm_input_preset_name or preset_prompt
@@ -699,7 +701,7 @@ class QwenVLBase:
             )
             text = clean_model_output(
                 raw_text,
-                OutputCleanConfig(
+                OutputCleanConfig(mode="ocr") if preset_prompt == OCR_PRESET else OutputCleanConfig(
                     mode="text",
                     strip_think=True,
                     strip_code_fences=False,

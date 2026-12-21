@@ -4,11 +4,13 @@ The ThinkingLLM Decision Router runs inference in the ComfyUI process. It does n
 
 ## Runtime capabilities
 
+JamePeng 0.4.11+cu130 exposes the typed `Llama.create_decision` Clef adapter. ThinkingLLM uses it for Clef text and image choices when available. Older builds with the native decision-order export continue to use the original batch implementation. Restart ComfyUI after changing the build.
+
 - **vLLM d3** works in the Community Image and Text Router and Decision Fields nodes. It reads the final logits of a single non-causal batch. Image mode uses MTMD embeddings and `llama_batch_ext_set_output_logits`. Keep the whole request within 2,048 tokens, including the image, question and options. Shorten route descriptions or input text if necessary. The first 52 codes in these four checkpoints are A through Z and AA through AZ. d3 scores choices only. With `include_reason` enabled, the node returns the decision with a null reason and a diagnostic.
-- **Text routing:** OpenJev 27B needs final-position logits; Clef-Flash 9B and Clef 27B need the native extended decision-batch API (`llama_batch_ext_*`, `llama_process`, and `llama_batch_ext_set_decision_order`). Both read native decision scores without generating an answer string.
+- **Text routing** uses final-position logits for OpenJev 27B. Clef-Flash 9B and Clef 27B use the typed Clef adapter or the older extended decision-batch API (`llama_batch_ext_*`, `llama_process` and `llama_batch_ext_set_decision_order`). Both read native decision scores without generating an answer string.
 - **Image routing:** OpenJev additionally needs MTMD image evaluation and Clef additionally needs MTMD image embedding APIs. The same native decision heads score the candidate routes after image encoding.
 
-ThinkingLLM checks the selected model's required llama.cpp symbols before downloading model weights. Text routing does not require an MTMD handler or a vision projector; image routing checks for both. Missing capabilities produce a diagnostic in the ComfyUI error panel. The Image Router has been manually exercised in ComfyUI with Clef-Flash 9B; full-weight smoke tests for Clef 27B and OpenJev 27B, plus text-mode smoke tests, have not yet been recorded.
+ThinkingLLM checks the selected model's required llama.cpp capabilities before downloading model weights. Image routing also checks for an MTMD handler and requires a matching vision projector. Missing capabilities produce a diagnostic in the ComfyUI error panel. Both image and text routing were tested in ComfyUI with Clef-Flash 9B and JamePeng 0.4.11+cu130 on Windows. Full-weight tests for Clef 27B and OpenJev 27B have not been recorded.
 
 ## Install a compatible build
 

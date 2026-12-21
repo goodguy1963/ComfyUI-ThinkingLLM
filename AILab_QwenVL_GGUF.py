@@ -76,6 +76,7 @@ from thinkingllm_core.model_access import (
 )
 from thinkingllm_core.prompt_contracts import (
     CUSTOM_PROMPT_INPUT,
+    OCR_PRESET,
     prepare_vision_prompt,
     SIZE_INPUTS,
     VISION_PROMPT_INPUTS,
@@ -1831,6 +1832,7 @@ class QwenVLGGUFBase:
         reference_media: str = "",
     ):
         """Returns (cleaned_text, raw_text) tuple."""
+        output_config = OutputCleanConfig(mode="ocr" if preset_name == OCR_PRESET else "text")
         ensure_cuda_vram_headroom("QwenVL GGUF", min_free_gb=1.0, min_free_ratio=0.08)
         self._raise_if_unsafe_native_multimodal_path(images_b64, audio_b64 or [])
         supports_soft_think = getattr(self, "supports_qwen_soft_think", False)
@@ -1992,7 +1994,7 @@ class QwenVLGGUFBase:
                 ).strip()
                 if stopped_for_degenerate_stream:
                     print(f"[QwenVL GGUF] stopped repeated-token loop: {stopped_for_degenerate_stream}")
-                cleaned = clean_model_output(raw_full, OutputCleanConfig(mode="text"))
+                cleaned = clean_model_output(raw_full, output_config)
                 raw_for_trace = raw_full
                 if stopped_for_degenerate_stream:
                     raw_for_trace = (
@@ -2077,7 +2079,7 @@ class QwenVLGGUFBase:
             ).strip()
             if stopped_for_degenerate_stream:
                 print(f"[QwenVL GGUF] stopped repeated-token loop: {stopped_for_degenerate_stream}")
-            cleaned = clean_model_output(raw_content, OutputCleanConfig(mode="text"))
+            cleaned = clean_model_output(raw_content, output_config)
             raw_for_trace = raw_content
             if stopped_for_degenerate_stream:
                 raw_for_trace = (
@@ -2224,6 +2226,7 @@ class QwenVLGGUFBase:
         model_name = resolve_model_catalog_name(GGUF_VL_CATALOG.get("models") or {}, model_name)
         custom_prompt, prompt_context = prepare_vision_prompt(
             custom_prompt, system_prompt, task_prompt, image, video, include_aspect_ratio, width, height,
+            preset_prompt=preset_prompt,
         )
         validate_minimax_reference_request(preset_prompt, custom_prompt)
         resolved_duration = resolve_video_duration(preset_prompt, duration_seconds)

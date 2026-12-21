@@ -97,17 +97,27 @@ Both text Prompt Enhancers accept the same `task_prompt` alongside `prompt_text`
 
 On either **Advanced** node, connect both INT outputs from **Get Image Size** to `width` and `height`. This pair takes priority even when the switch is off. To omit the metadata, disconnect both and turn the switch off. The reference ratio alone does not set the target size. To explicitly request the same aspect ratio in a MiniMax task, include `User Aspect Ratio Selection: {aspect_ratio}` in the task template. The placeholder becomes `adaptive` when no ratio is available.
 
+### Read text from an image (OCR)
+
+Connect **Load Image** to a ThinkingLLM vision node and choose **🔤 OCR — Extract Text**. The selected HF or GGUF vision model reads the image directly. No separate OCR package or service is required.
+
+Leave Custom Prompt blank to read the whole page, or enter a scope such as `Only the invoice number and total`. Read the transcription from `RESPONSE`. The preset asks the model to preserve spelling and line breaks, mark unreadable spans with `[unclear]` and return `[no text]` for an empty page. For small print, crop to the relevant region or increase the visual token budget. Verify critical numbers against the original.
+
+When transcribing code or chat logs, check any literal model control tags against the image. The response filter removes chat delimiters and reasoning blocks such as `<think>...</think>` even when those characters appear in the source.
+
 ### Decision Router
 
 The Image and Text Decision Router nodes send each item to one named route. Provide a system prompt, route names and descriptions. Local options include Clef-Flash 9B, Clef 27B, OpenJev 27B and the [vLLM d3 family](#model-families). On first use, the node downloads the GGUF into `ComfyUI/models/LLM/GGUF` along with the matching projector for image inputs. All local options run in-process with llama.cpp. Enable `keep_model_loaded` to retain the model between runs.
 
 Each node supports up to 52 route sockets. Empty branches stay idle. The `decision_json` output includes per-item decisions and normalized probabilities. The `route_index` output preserves the original 1-based socket numbers, even when you skip slots. For example, `route_03` returns `3`. Use a list-aware Switch for batches or unbatch the inputs to keep each index paired with its item.
 
-**Using d3 in Decision Router or Decision Fields?** Keep the entire request within 2,048 tokens, including the image, instructions and choices. Shorten descriptions or input text if necessary. Clef and OpenJev can add a short explanation with `include_reason`. d3 only scores choices, so requesting an explanation returns `reason: null` and a diagnostic.
+**Using d3 in Decision Router or Decision Fields?** Keep the entire request within 2,048 tokens, including the image, instructions and choices. Shorten descriptions or input text if necessary.
+
+The router can add a short explanation with `include_reason` when the backend supports generation. d3 and the typed Clef and OpenJev adapters in JamePeng 0.4.11 only score choices. They return the decision with `reason: null` and a diagnostic when you request an explanation.
 
 You can also select the native **API** backend on either router. It supports OpenAI Decisions (`gpt-6-luna`) and OpenRouter's Decisions API; OpenRouter models are listed according to their text/image capabilities. API credentials stay in server-side profiles/environment variables rather than workflow files. See the [Decision Router API guide](docs/DECISION_ROUTER_API.md) for setup and limits.
 
-Clef models require llama.cpp's native decision-batch APIs; OpenJev uses llama.cpp's final-position logits API. Image routing additionally requires the MTMD vision APIs; text routing does not. Each node checks the selected capabilities before downloading model weights and reports missing symbols with an installation hint. See [Decision Router llama.cpp requirements](docs/LLAMA_CPP_SYSTEMONE_INSTALL.md) for the runtime details. OpenJev is CC BY-NC 4.0 and is hidden in commercial builds; Clef models are Apache-2.0.
+Clef uses the typed decision adapter in JamePeng 0.4.11 or the native decision-batch API on older builds. OpenJev reads final-position logits. Image routing additionally requires MTMD vision support. Each node checks the selected capabilities before downloading model weights and reports missing symbols with an installation hint. See [Decision Router llama.cpp requirements](docs/LLAMA_CPP_SYSTEMONE_INSTALL.md) for the runtime details. OpenJev is CC BY-NC 4.0 and is hidden in commercial builds. Clef models are Apache-2.0.
 
 ![ThinkingLLM Decision Router example: an image is classified and routed to named fox, dog, cat, or none branches](docs/decision-router-example.png)
 

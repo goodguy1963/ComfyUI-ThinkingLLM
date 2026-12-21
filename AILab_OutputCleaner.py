@@ -79,6 +79,10 @@ def clean_model_output(text: str, config: OutputCleanConfig | None = None) -> st
 
     cleaned = _IM_TOKEN_RE.sub("", cleaned).strip()
 
+    # Labels, code fences and JSON can be literal text on the page.
+    if cfg.mode == "ocr":
+        return cleaned
+
     if cfg.strip_code_fences and "```" in cleaned:
         lines = [ln for ln in cleaned.splitlines() if not _CODE_FENCE_RE.match(ln)]
         cleaned = "\n".join(lines).strip()

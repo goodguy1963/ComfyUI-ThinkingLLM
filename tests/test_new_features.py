@@ -1619,9 +1619,10 @@ class TestModelRecommendations(unittest.TestCase):
     def test_gguf_channel_cleaning_keeps_raw_trace_assignment(self):
         source = read_source("AILab_QwenVL_GGUF.py")
 
-        self.assertIn("cleaned = clean_model_output(raw_full, OutputCleanConfig(mode=\"text\"))", source)
+        self.assertIn('output_config = OutputCleanConfig(mode="ocr" if preset_name == OCR_PRESET else "text")', source)
+        self.assertIn("cleaned = clean_model_output(raw_full, output_config)", source)
         self.assertIn("raw_for_trace = raw_full", source)
-        self.assertIn("cleaned = clean_model_output(raw_content, OutputCleanConfig(mode=\"text\"))", source)
+        self.assertIn("cleaned = clean_model_output(raw_content, output_config)", source)
         self.assertIn("raw_for_trace = raw_content", source)
 
     def test_llm_input_logging_is_complete_and_shared(self):
@@ -2897,6 +2898,22 @@ class TestLegacyNodeNameCompatibility(unittest.TestCase):
 
 
 class TestVisionPromptInputs(unittest.TestCase):
+    def test_ocr_uses_vision_presets_and_keeps_literal_document_text(self):
+        from thinkingllm_core.prompt_contracts import OCR_PRESET, prepare_vision_prompt
+        from thinkingllm_modules.AILab_OutputCleaner import OutputCleanConfig, clean_model_output
+
+        package = load_thinkingllm_loader_subset(["AILab_QwenVL.py", "AILab_QwenVL_GGUF.py"])
+        for suffix in ("", "_Advanced", "_GGUF", "_GGUF_Advanced"):
+            cls = package.NODE_CLASS_MAPPINGS["ThinkingLLM_QwenVL" + suffix]
+            self.assertIn(OCR_PRESET, cls.INPUT_TYPES()["required"]["preset_prompt"][0])
+        with self.assertRaisesRegex(ValueError, "image or video"):
+            prepare_vision_prompt("", "", "", None, None, False, None, None, preset_prompt=OCR_PRESET)
+
+        config = OutputCleanConfig(mode="ocr")
+        for source in ('Output: 0017\nHere is your order\nResult: OK', '{"text":"007"}', '```\nA\n```'):
+            self.assertEqual(clean_model_output("<think>internal</think>\n" + source, config), source)
+        self.assertEqual(clean_model_output("<think>unfinished", config), "")
+
     def test_hf_processor_receives_distinct_system_and_multimodal_user_turns(self):
         with mock.patch.dict(sys.modules, build_loader_test_stubs(), clear=False):
             module = load_module_from_file("AILab_QwenVL.py", "thinkingllm_vision_processor_test")

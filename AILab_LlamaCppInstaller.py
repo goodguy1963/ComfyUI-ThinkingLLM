@@ -415,6 +415,17 @@ def _package_version() -> str:
         return "unknown"
 
 
+def _has_clef_decision_adapter() -> bool:
+    try:
+        module = importlib.import_module("llama_cpp.llama_decision")
+        llama = importlib.import_module("llama_cpp").Llama
+        return callable(getattr(llama, "create_decision", None)) and (
+            module.DECISION_ADAPTERS.get("clef") is module.ClefDecisionAdapter
+        )
+    except (ImportError, AttributeError):
+        return False
+
+
 def _collect_llama_cpp_backend_info(llama_cpp, vision_handlers: list[str]) -> dict:
     cuda_versions = _detect_cuda_versions()
     vision_api = _probe_mtmd_vision_api()
@@ -431,6 +442,7 @@ def _collect_llama_cpp_backend_info(llama_cpp, vision_handlers: list[str]) -> di
         "selected_cuda_source": cuda_versions.get("selected_source", "unknown"),
         "vision_handlers": list(vision_handlers),
         "systemone_symbols": list(_probe_systemone_symbols()),
+        "clef_decision_adapter": _has_clef_decision_adapter(),
         "mtmd_api_symbols": list(vision_api["symbols"]),
         "mtmd_handler_methods": list(vision_api["handler_methods"]),
         "gpu_offload": _probe_gpu_offload_support(),
@@ -481,17 +493,19 @@ def _decision_capabilities_from_info(info: dict) -> dict[str, object]:
     mtmd_symbols = set(info.get("mtmd_api_symbols") or ())
     handler_methods = set(info.get("mtmd_handler_methods") or ())
 
-    missing_clef = [name for name in DECISION_COMMON_SYMBOLS if name not in symbols]
-    if not any(name in symbols for name in DECISION_ORDER_SYMBOLS):
+    typed_clef = bool(info.get("clef_decision_adapter"))
+    missing_clef = [] if typed_clef else [name for name in DECISION_COMMON_SYMBOLS if name not in symbols]
+    if not typed_clef and not any(name in symbols for name in DECISION_ORDER_SYMBOLS):
         missing_clef.append("llama_batch_ext_set_decision_order")
 
     missing_openjev = [name for name in OPENJEV_TEXT_SYMBOLS if name not in symbols]
     missing_openjev_vision = [name for name in OPENJEV_MTMD_SYMBOLS if name not in mtmd_symbols]
     missing_openjev_vision.extend(name for name in OPENJEV_HANDLER_METHODS if name not in handler_methods)
-    missing_clef_vision = [name for name in CLEF_MTMD_SYMBOLS if name not in mtmd_symbols]
-    missing_clef_vision.extend(name for name in OPENJEV_HANDLER_METHODS if name not in handler_methods)
+    missing_joint_vision = [name for name in CLEF_MTMD_SYMBOLS if name not in mtmd_symbols]
+    missing_joint_vision.extend(name for name in OPENJEV_HANDLER_METHODS if name not in handler_methods)
+    missing_clef_vision = [] if typed_clef else missing_joint_vision
     missing_d3 = [name for name in D3_TEXT_SYMBOLS if name not in symbols]
-    missing_d3_vision = [name for name in D3_IMAGE_SYMBOLS if name not in symbols] + missing_clef_vision
+    missing_d3_vision = [name for name in D3_IMAGE_SYMBOLS if name not in symbols] + missing_joint_vision
     has_vision = "MTMDChatHandler" in handlers
 
     return {
@@ -515,6 +529,7 @@ def get_llama_cpp_decision_capabilities() -> dict[str, object]:
     """Describe in-process requirements for the decision models without loading weights."""
     info = dict(_LAST_BACKEND_INFO or {})
     if not info:
+        info["clef_decision_adapter"] = _has_clef_decision_adapter()
         try:
             chat_format = importlib.import_module("llama_cpp.llama_chat_format")
             info["vision_handlers"] = [name for name in VISION_HANDLER_NAMES if hasattr(chat_format, name)]

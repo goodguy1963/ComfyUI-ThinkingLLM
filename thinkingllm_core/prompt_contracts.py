@@ -12,6 +12,7 @@ QWEN_MAX_REASONING_BUDGET_TOKENS = 2048
 QWEN_CONTEXT_OVERHEAD_TOKENS = 128
 QWEN_THINKING_BUDGET_POLICY_VERSION = 4
 _QWEN_SOFT_SWITCHES = {"/think", "/no_think", "/nothink"}
+OCR_PRESET = "🔤 OCR — Extract Text"
 MINIMAX_H3_REFERENCE_PRESET = "🖼️ MiniMax H3 Reference-to-Video"
 VIDEO_PROMPT_CONTRACT_VERSION = 10
 _MINIMAX_BASE_FIELDS = (
@@ -119,8 +120,10 @@ def reference_media_text(ratio: str) -> str:
 
 
 def prepare_vision_prompt(custom_prompt, system_prompt, task_prompt, image, video,
-                          include_aspect_ratio, width, height) -> tuple[str, dict[str, str]]:
+                          include_aspect_ratio, width, height, *, preset_prompt="") -> tuple[str, dict[str, str]]:
     """Keep the rendered task and optional context identical for generation and both caches."""
+    if preset_prompt == OCR_PRESET and image is None and video is None:
+        raise ValueError("Connect an image or video to extract text with OCR.")
     context = {}
     if system_prompt.strip():
         context["system_prompt"] = system_prompt.strip()

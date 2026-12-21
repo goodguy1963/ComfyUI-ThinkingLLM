@@ -304,7 +304,7 @@ class _DecisionRouterBase:
                 "BOOLEAN",
                 {
                     "default": False,
-                    "tooltip": "Generate a brief explanation after routing. d3 models only score choices and cannot generate explanations.",
+                    "tooltip": "Request a brief explanation after routing. Score-only backends return a null reason and a diagnostic.",
                 },
             ),
             "system_prompt": (
@@ -583,6 +583,9 @@ class _DecisionRouterBase:
                 elif include_reason and model_key.startswith("d3_"):
                     decision["reason"] = None
                     decision["reason_error"] = "d3 scores option codes and cannot generate explanations."
+                elif include_reason and getattr(self.llm, "decision_type", None) in ("clef", "openjev"):
+                    decision["reason"] = None
+                    decision["reason_error"] = "This llama.cpp decision adapter scores choices and cannot generate explanations."
                 elif include_reason:
                     chosen_route = next(route for route in routes if route["name"] == chosen)
                     try:

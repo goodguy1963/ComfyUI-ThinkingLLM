@@ -12,9 +12,14 @@ Replace **`{input text}` with `{custom_prompt}`** in every Task Prompt, includin
 
 ### New local models
 
+- Clef routing now supports the typed decision adapter in JamePeng 0.4.11 as well as the older native decision-order interface.
 - Choose Qwen3.5 0.8B or 2B for HF and GGUF vision or text prompt enhancement. The HF Prompt Enhancer recognizes the nested Qwen3.5 text configuration so the thinking switch works when Transformers loads only the text model.
 - Use LiquidAI LFM3-VL-2B for GGUF vision with a matching Q8_0 projector. The backend needs native `lfm3` support and `GenericMTMDChatHandler`. Keep identically named Qwen projectors in their respective model directories.
 - Community Image and Text Decision Router and Decision Fields nodes now offer vLLM d3-lite, d3-nano, d3-mini and d3-flash. Each request must fit in 2,048 tokens including image and options. d3 scores choices only. Asking for a reason returns a null reason and a diagnostic.
+
+### Image transcription
+
+The new **🔤 OCR — Extract Text** preset uses the selected vision model on all four HF and GGUF vision nodes. It keeps document labels, JSON and code fences in the transcription. No Roboflow or docTR installation is needed.
 
 ### Upgrade steps
 
