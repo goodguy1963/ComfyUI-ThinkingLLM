@@ -22,6 +22,12 @@ from pathlib import Path
 from thinkingllm_modules.AILab_OutputCleaner import OutputCleanConfig, clean_model_output
 from thinkingllm_modules.AILab_StreamDisplay import compose_streamed_model_output, extract_stream_token, get_thinking_stream_display
 from thinkingllm_core.prompt_contracts import (
+    CUSTOM_PROMPT_INPUT,
+    TASK_PROMPT_INPUT,
+    ASPECT_RATIO_INPUT,
+    render_task_prompt,
+    resolve_aspect_ratio,
+    reference_media_text,
     QWEN_MIN_REASONING_BUDGET_TOKENS,
     resolve_qwen_output_token_plan,
     resolve_qwen_thinking_mode,
@@ -647,7 +653,7 @@ def _image_to_data_url(profile: dict, image) -> str:
     return "data:image/png;base64," + base64.b64encode(encoded_bytes).decode("ascii")
 
 
-def _build_user_content(profile: dict, prompt_text: str, image=None, image_url=""):
+def _build_user_content(profile: dict, prompt_text: str, image=None, image_url="", aspect_ratio=""):
     url = str(image_url or "").strip()
     if image is not None and url:
         raise ValueError("Use either the IMAGE input or image_url, not both in the same request.")
@@ -659,10 +665,14 @@ def _build_user_content(profile: dict, prompt_text: str, image=None, image_url="
     else:
         source = _validate_image_url(profile, url)
 
-    return [
-        {"type": "text", "text": prompt_text},
-        {"type": "image_url", "image_url": {"url": source}},
-    ], True
+    image_part = {"type": "image_url", "image_url": {"url": source}}
+    if image is not None and aspect_ratio:
+        return [
+            {"type": "text", "text": reference_media_text(aspect_ratio)},
+            image_part,
+            {"type": "text", "text": prompt_text},
+        ], True
+    return [{"type": "text", "text": prompt_text}, image_part], True
 
 
 def _read_error_body(exc: urllib.error.HTTPError) -> str:
@@ -783,7 +793,7 @@ class ThinkingLLMOpenAICompatibleAPI:
                 "api_profile": (profiles, {"default": default_profile, "tooltip": "Server-side profile binding endpoint, authentication, credential reference, capabilities, and safety limits."}),
                 "model_name": (all_models, {"default": default_models[0], "tooltip": "Curated model for the selected profile. For anything not listed, leave this as-is and type the ID in custom_model_name below."}),
                 "system_prompt": ("STRING", {"default": "You are a helpful assistant.", "multiline": True}),
-                "prompt": ("STRING", {"default": "", "multiline": True}),
+                "prompt": CUSTOM_PROMPT_INPUT,
                 "max_tokens": ("INT", {"default": 8192, "min": 1, "max": 65536}),
                 "temperature": ("FLOAT", {"default": 0.6, "min": 0.0, "max": 2.0, "step": 0.05}),
                 "top_p": ("FLOAT", {"default": 0.95, "min": 0.0, "max": 1.0, "step": 0.01}),
@@ -798,6 +808,8 @@ class ThinkingLLMOpenAICompatibleAPI:
                 "image": ("IMAGE", {"tooltip": "Single ComfyUI IMAGE. Encoded as PNG Base64 data URL and sent as OpenAI-style image_url content."}),
                 "image_url": ("STRING", {"default": "", "multiline": False, "tooltip": "Alternative to IMAGE: public HTTPS image URL. Do not connect IMAGE at the same time."}),
                 "extra_body_json": ("STRING", {"default": "", "multiline": True, "tooltip": "Every top-level field must be explicitly allowlisted by the server profile."}),
+                "task_prompt": TASK_PROMPT_INPUT,
+                "include_aspect_ratio": ASPECT_RATIO_INPUT,
             },
         }
 
@@ -815,10 +827,13 @@ class ThinkingLLMOpenAICompatibleAPI:
         self, api_profile, model_name, system_prompt, prompt, max_tokens, temperature, top_p,
         seed, enable_thinking, thinking_budget, stream_tokens_to_terminal, timeout_seconds,
         custom_model_name="", image=None, image_url="", extra_body_json="",
+        task_prompt="", include_aspect_ratio=True,
     ):
         profile = _resolve_profile(api_profile)
-        if not isinstance(enable_thinking, bool) or not isinstance(stream_tokens_to_terminal, bool):
+        if not isinstance(enable_thinking, bool) or not isinstance(stream_tokens_to_terminal, bool) or not isinstance(include_aspect_ratio, bool):
             raise ValueError("Boolean node inputs must be booleans.")
+        if not isinstance(task_prompt, str):
+            raise ValueError("task_prompt must be a string.")
         # A custom model ID overrides the curated dropdown selection.
         if str(custom_model_name or "").strip():
             model_name = custom_model_name
@@ -843,7 +858,14 @@ class ThinkingLLMOpenAICompatibleAPI:
                 f"thinking={'enabled' if effective_thinking else 'disabled'}."
             )
         system_text, prompt_text = _validate_input_text(profile, system_prompt, prompt)
-        user_content, image_supplied = _build_user_content(profile, prompt_text, image=image, image_url=image_url)
+        limit = profile.get("max_input_chars", DEFAULT_MAX_INPUT_CHARS)
+        if len(system_text) + len(prompt_text) + len(task_prompt) > limit:
+            raise ValueError(f"Combined inputs exceed server-side max_input_chars={limit}.")
+        ratio = resolve_aspect_ratio(image, include_aspect_ratio) if image is not None else ""
+        prompt_text = render_task_prompt(prompt_text, task_prompt, aspect_ratio=ratio, max_chars=limit - len(system_text))
+        if ratio and len(system_text) + len(prompt_text) + len(reference_media_text(ratio)) > limit:
+            raise ValueError(f"Combined inputs exceed server-side max_input_chars={limit}.")
+        user_content, image_supplied = _build_user_content(profile, prompt_text, image=image, image_url=image_url, aspect_ratio=ratio)
 
         messages = []
         if system_text.strip():

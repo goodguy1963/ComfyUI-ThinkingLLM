@@ -329,6 +329,67 @@ class SecurityTests(unittest.TestCase):
         self.assertEqual(content[1]['type'], 'image_url')
         self.assertEqual(content[1]['image_url']['url'], 'https://example.com/x.png')
 
+    def test_local_image_ratio_payload_and_legacy_order(self):
+        import numpy as np
+        image = np.zeros((1, 4, 8, 3), dtype=np.float32)
+        p = self.profile(allow_images=True)
+        ratio = api_node.resolve_aspect_ratio(image, True)
+        content, supplied = api_node._build_user_content(p, 'describe', image=image, aspect_ratio=ratio)
+        self.assertTrue(supplied)
+        self.assertEqual(ratio, '2:1')
+        self.assertEqual(content[0], {'type': 'text', 'text': api_node.reference_media_text(ratio)})
+        self.assertEqual(content[1]['type'], 'image_url')
+        self.assertEqual(content[2], {'type': 'text', 'text': 'describe'})
+        legacy, _ = api_node._build_user_content(p, 'describe', image=image)
+        self.assertEqual([part['type'] for part in legacy], ['text', 'image_url'])
+        self.assertEqual(api_node.resolve_aspect_ratio(image, False), '')
+
+    def test_task_prompt_inputs_and_limits_before_request(self):
+        node = api_node.ThinkingLLMOpenAICompatibleAPI()
+        inputs = node.INPUT_TYPES()['optional']
+        self.assertIn('task_prompt', inputs)
+        self.assertTrue(inputs['include_aspect_ratio'][1]['default'])
+        args = dict(api_profile='Production', model_name='test-model', system_prompt='sys',
+                    prompt='prompt', max_tokens=1000, temperature=0.7, top_p=0.9, seed=1,
+                    enable_thinking=False, thinking_budget=0, stream_tokens_to_terminal=False,
+                    timeout_seconds=30)
+        with mock.patch.object(api_node, '_resolve_profile', return_value=self.profile(max_input_chars=20)), \
+             mock.patch.object(api_node, '_open_request') as request:
+            for overrides in ({'task_prompt': 'x' * 20}, {'task_prompt': 123},
+                              {'include_aspect_ratio': 'true'}):
+                with self.subTest(overrides=overrides), self.assertRaises(ValueError):
+                    node.generate(**args, **overrides)
+            request.assert_not_called()
+
+    def test_task_template_expansion_and_local_image_request(self):
+        import numpy as np
+        image = np.zeros((1, 4, 8, 3), dtype=np.float32)
+        node = api_node.ThinkingLLMOpenAICompatibleAPI()
+        args = dict(api_profile='Production', model_name='test-model', system_prompt=' system ',
+                    prompt='describe', task_prompt='Task: {custom_prompt}', image=image,
+                    max_tokens=1000, temperature=0.7, top_p=0.9, seed=1,
+                    enable_thinking=False, thinking_budget=0, stream_tokens_to_terminal=False,
+                    timeout_seconds=30)
+        response = mock.MagicMock()
+        response.__enter__.return_value = response
+        response.headers = {'Content-Type': 'application/json'}
+        response.read.return_value = json.dumps({'choices': [{'message': {'content': 'answer'}}]}).encode()
+        with mock.patch.object(api_node, '_resolve_profile', return_value=self.profile(allow_images=True)), \
+             mock.patch.object(api_node, '_authorization_headers', return_value={}), \
+             mock.patch.object(api_node, '_open_request', return_value=response) as request:
+            node.generate(**args)
+            body = json.loads(request.call_args.args[0].data)
+        self.assertEqual(body['messages'][0], {'role': 'system', 'content': ' system '})
+        parts = body['messages'][1]['content']
+        self.assertEqual(parts[0]['text'], api_node.reference_media_text('2:1'))
+        self.assertTrue(parts[1]['image_url']['url'].startswith('data:image/png;base64,'))
+        self.assertEqual(parts[2]['text'], 'Task: describe')
+        with mock.patch.object(api_node, '_resolve_profile', return_value=self.profile(max_input_chars=100)), \
+             mock.patch.object(api_node, '_open_request') as request:
+            with self.assertRaisesRegex(ValueError, 'max_input_chars'):
+                node.generate(**{**args, 'image': None, 'prompt': 'x' * 30, 'task_prompt': '{custom_prompt}' * 4})
+            request.assert_not_called()
+
     def test_image_rejection_message_is_actionable(self):
         p = self.profile(allow_images=True)
         message = api_node._image_rejection_message(p, 'text-only/model', 400)

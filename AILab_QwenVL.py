@@ -41,6 +41,9 @@ from thinkingllm_core.media import (
     tensor_to_pil,
 )
 from thinkingllm_core.prompt_contracts import (
+    CUSTOM_PROMPT_INPUT,
+    SIZE_INPUTS,
+    VISION_PROMPT_INPUTS,
     MINIMAX_H3_REFERENCE_PRESET,
     VIDEO_DURATION_INPUT,
     VIDEO_PRESET_METADATA,
@@ -151,7 +154,7 @@ class ThinkingLLM_QwenVL(QwenVLBase):
                 "model_name": (models, {"default": default_model, "tooltip": TOOLTIPS["model_name"]}),
                 "attention_mode": (ATTENTION_MODES, {"default": "auto", "tooltip": TOOLTIPS["attention_mode"]}),
             "preset_prompt": (prompts, {"default": default_prompt, "tooltip": TOOLTIPS["preset_prompt"] + "\n\nSelect 'No preset' to use only the custom prompt or image input."}),
-                "custom_prompt": ("STRING", {"default": "", "multiline": True, "tooltip": TOOLTIPS["custom_prompt"]}),
+                "custom_prompt": CUSTOM_PROMPT_INPUT,
                 "max_tokens": ("INT", {"default": 8192, "min": 64, "max": 8192, "tooltip": TOOLTIPS["max_tokens"]}),
                 "keep_model_loaded": ("BOOLEAN", {"default": False, "tooltip": TOOLTIPS["keep_model_loaded"]}),
                 "seed": ("INT", {"default": 1, "min": 1, "max": 2**32 - 1, "tooltip": TOOLTIPS["seed"] + "\n\n💡 Cache Info: Prompts are cached automatically. Use the same inputs (model, preset, custom prompt, image/video) to reuse cached prompts and avoid regeneration.\n\n🔒 Fixed Seed Mode: Set seed = 1 to ignore image/video changes and only use text-based caching. Perfect for keeping the same prompt regardless of media input variations."}),
@@ -165,6 +168,7 @@ class ThinkingLLM_QwenVL(QwenVLBase):
                 "video": ("IMAGE",),
                 "mask": ("MASK",),
                 "duration_seconds": VIDEO_DURATION_INPUT,
+                **VISION_PROMPT_INPUTS,
             },
             "hidden": {
                 "unique_id": "UNIQUE_ID",
@@ -177,10 +181,24 @@ class ThinkingLLM_QwenVL(QwenVLBase):
     FUNCTION = "process"
     CATEGORY = "ThinkingLLM"
 
-    def process(self, model_name, preset_prompt, custom_prompt, attention_mode, max_tokens, keep_model_loaded, seed, keep_last_prompt=False, image=None, video=None, mask=None, duration_seconds=5.0, unique_id=None, extra_pnginfo=None, stream_tokens_to_terminal=False, enable_thinking=True, hf_token=""):
+    def process(
+        self, model_name, preset_prompt, custom_prompt, attention_mode, max_tokens, keep_model_loaded, seed,
+        keep_last_prompt=False, image=None, video=None, mask=None, duration_seconds=5.0,
+        unique_id=None, extra_pnginfo=None, stream_tokens_to_terminal=False, enable_thinking=True,
+        hf_token="",
+        system_prompt="", task_prompt="", include_aspect_ratio=True,
+    ):
         # Always use FP16 - dropdown removed but keep working logic
         quantization = Quantization.FP16.value
-        result = self.run(model_name, quantization, preset_prompt, custom_prompt, image, video, 16, max_tokens, 0.6, 0.9, 1, 1.2, seed, keep_model_loaded, attention_mode, False, "auto", keep_last_prompt, unique_id=unique_id, extra_pnginfo=extra_pnginfo, node_class="ThinkingLLM_QwenVL", stream_to_terminal=stream_tokens_to_terminal, enable_thinking=enable_thinking, hf_token=hf_token, mask=mask, duration_seconds=duration_seconds)
+        result = self.run(
+            model_name, quantization, preset_prompt, custom_prompt, image, video, 16, max_tokens, 0.6, 0.9,
+            1, 1.2, seed, keep_model_loaded, attention_mode, False, "auto", keep_last_prompt,
+            unique_id=unique_id, extra_pnginfo=extra_pnginfo,
+            node_class="ThinkingLLM_QwenVL",
+            stream_to_terminal=stream_tokens_to_terminal, enable_thinking=enable_thinking,
+            hf_token=hf_token, mask=mask, duration_seconds=duration_seconds,
+            system_prompt=system_prompt, task_prompt=task_prompt, include_aspect_ratio=include_aspect_ratio,
+        )
         hf_token = ""
         # Retrieve the raw_trace that was saved alongside the cleaned prompt in run()
         key = _make_node_state_key("ThinkingLLM_QwenVL", unique_id, extra_pnginfo)
@@ -209,7 +227,7 @@ class ThinkingLLM_QwenVL_Advanced(QwenVLBase):
                 "use_torch_compile": ("BOOLEAN", {"default": False, "tooltip": TOOLTIPS["use_torch_compile"]}),
                 "device": (device_options, {"default": "auto", "tooltip": TOOLTIPS["device"]}),
                 "preset_prompt": (prompts, {"default": default_prompt, "tooltip": TOOLTIPS["preset_prompt"] + "\n\nSelect 'No preset' to use only the custom prompt or image input."}),
-                "custom_prompt": ("STRING", {"default": "", "multiline": True, "tooltip": TOOLTIPS["custom_prompt"]}),
+                "custom_prompt": CUSTOM_PROMPT_INPUT,
                 "max_tokens": ("INT", {"default": 8192, "min": 64, "max": 8192, "tooltip": TOOLTIPS["max_tokens"]}),
                 "temperature": ("FLOAT", {"default": 0.6, "min": 0.1, "max": 1.0, "tooltip": TOOLTIPS["temperature"]}),
                 "top_p": ("FLOAT", {"default": 0.9, "min": 0.0, "max": 1.0, "tooltip": TOOLTIPS["top_p"]}),
@@ -228,6 +246,8 @@ class ThinkingLLM_QwenVL_Advanced(QwenVLBase):
                 "video": ("IMAGE",),
                 "mask": ("MASK",),
                 "duration_seconds": VIDEO_DURATION_INPUT,
+                **VISION_PROMPT_INPUTS,
+                **SIZE_INPUTS,
             },
             "hidden": {
                 "unique_id": "UNIQUE_ID",
@@ -240,10 +260,27 @@ class ThinkingLLM_QwenVL_Advanced(QwenVLBase):
     FUNCTION = "process"
     CATEGORY = "ThinkingLLM"
 
-    def process(self, model_name, attention_mode, use_torch_compile, device, preset_prompt, custom_prompt, max_tokens, temperature, top_p, num_beams, repetition_penalty, frame_count, keep_model_loaded, seed, keep_last_prompt, image=None, video=None, mask=None, duration_seconds=5.0, unique_id=None, extra_pnginfo=None, stream_tokens_to_terminal=False, enable_thinking=True, hf_token=""):
+    def process(
+        self, model_name, attention_mode, use_torch_compile, device, preset_prompt, custom_prompt,
+        max_tokens, temperature, top_p, num_beams, repetition_penalty, frame_count, keep_model_loaded, seed,
+        keep_last_prompt, image=None, video=None, mask=None, duration_seconds=5.0,
+        unique_id=None, extra_pnginfo=None, stream_tokens_to_terminal=False, enable_thinking=True,
+        hf_token="",
+        system_prompt="", task_prompt="", include_aspect_ratio=True, width=None, height=None,
+    ):
         # Always use FP16 - dropdown removed but keep working logic
         quantization = Quantization.FP16.value
-        result = self.run(model_name, quantization, preset_prompt, custom_prompt, image, video, frame_count, max_tokens, temperature, top_p, num_beams, repetition_penalty, seed, keep_model_loaded, attention_mode, use_torch_compile, device, keep_last_prompt, unique_id=unique_id, extra_pnginfo=extra_pnginfo, node_class="ThinkingLLM_QwenVL_Advanced", stream_to_terminal=stream_tokens_to_terminal, enable_thinking=enable_thinking, hf_token=hf_token, mask=mask, duration_seconds=duration_seconds)
+        result = self.run(
+            model_name, quantization, preset_prompt, custom_prompt, image, video, frame_count, max_tokens,
+            temperature, top_p, num_beams, repetition_penalty, seed, keep_model_loaded, attention_mode,
+            use_torch_compile, device, keep_last_prompt,
+            unique_id=unique_id, extra_pnginfo=extra_pnginfo,
+            node_class="ThinkingLLM_QwenVL_Advanced",
+            stream_to_terminal=stream_tokens_to_terminal, enable_thinking=enable_thinking,
+            hf_token=hf_token, mask=mask, duration_seconds=duration_seconds,
+            system_prompt=system_prompt, task_prompt=task_prompt, include_aspect_ratio=include_aspect_ratio,
+            width=width, height=height,
+        )
         hf_token = ""
         # Read back raw_trace from just-saved per-node state
         key = _make_node_state_key("ThinkingLLM_QwenVL_Advanced", unique_id, extra_pnginfo)

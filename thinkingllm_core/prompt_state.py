@@ -204,6 +204,8 @@ def get_cache_key(
     video_prompt_contract_version=None,
     mask_prompt_contract_version=None,
     thinking_budget_policy_version=None,
+    system_prompt="",
+    reference_media="",
 ):
     """Generate cache key from inputs including all generation parameters.
 
@@ -231,6 +233,10 @@ def get_cache_key(
         key_data["video_prompt_contract_version"] = video_prompt_contract_version
     if mask_prompt_contract_version is not None:
         key_data["mask_prompt_contract_version"] = mask_prompt_contract_version
+    if system_prompt:
+        key_data["system_prompt"] = system_prompt
+    if reference_media:
+        key_data["reference_media"] = reference_media
     # Create deterministic hash
     key_str = json.dumps(key_data, sort_keys=True)
     return hashlib.md5(key_str.encode()).hexdigest()

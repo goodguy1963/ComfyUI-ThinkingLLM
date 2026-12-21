@@ -27,6 +27,24 @@
                 "full": 19.0
             }
         },
+        "Qwen3.5-2B [DL: 4GB, VRAM: 5.0GB]": {
+            "repo_id": "Qwen/Qwen3.5-2B",
+            "commercial_status": "unclear",
+            "default": false,
+            "quantized": false,
+            "vram_requirement": {
+                "full": 5.0
+            }
+        },
+        "Qwen3.5-0.8B [DL: 1.6GB, VRAM: 2.5GB]": {
+            "repo_id": "Qwen/Qwen3.5-0.8B",
+            "commercial_status": "unclear",
+            "default": false,
+            "quantized": false,
+            "vram_requirement": {
+                "full": 2.5
+            }
+        },
         "Qwen3.5-4B [DL: 7.5GB, VRAM: 9.0GB]": {
             "repo_id": "Qwen/Qwen3.5-4B",
             "commercial_status": "unclear",
@@ -268,6 +286,24 @@
             "quantized": false,
             "vram_requirement": {
                 "full": 18.0
+            }
+        },
+        "Qwen3.5-2B [DL: 4GB, VRAM: 5.0GB]": {
+            "repo_id": "Qwen/Qwen3.5-2B",
+            "commercial_status": "unclear",
+            "default": false,
+            "quantized": false,
+            "vram_requirement": {
+                "full": 5.0
+            }
+        },
+        "Qwen3.5-0.8B [DL: 1.6GB, VRAM: 2.5GB]": {
+            "repo_id": "Qwen/Qwen3.5-0.8B",
+            "commercial_status": "unclear",
+            "default": false,
+            "quantized": false,
+            "vram_requirement": {
+                "full": 2.5
             }
         },
         "Qwen3.5-4B [DL: 7.5GB, VRAM: 8.0GB]": {

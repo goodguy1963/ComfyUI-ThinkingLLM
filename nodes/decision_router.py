@@ -42,6 +42,7 @@ from thinkingllm_core.decision_fields import (
 from thinkingllm_core.decision_router_runtime import (
     clef_probabilities,
     clef_text_probabilities,
+    d3_probabilities,
     openjev_probabilities,
     openjev_text_probabilities,
 )
@@ -71,6 +72,19 @@ MODEL_CATALOG = {
         "commercial_status": "noncommercial",
     },
 }
+for _variant, _size, _quant in (
+    ("lite", "0.8B", "Q8_0"),
+    ("nano", "2B", "Q8_0"),
+    ("mini", "4B", "Q4_K_M"),
+    ("flash", "9B", "Q4_K_M"),
+):
+    MODEL_CATALOG[f"d3_{_variant}"] = {
+        "display": f"vLLM d3-{_variant} {_size} · {_quant}",
+        "repo_id": f"ggml-org/vllm-d3-{_variant}-GGUF",
+        "model_file": f"vllm-d3-{_variant}-{_quant}.gguf",
+        "mmproj_file": f"mmproj-vllm-d3-{_variant}-Q8_0.gguf",
+        "commercial_status": "unclear",
+    }
 MODEL_KEYS_BY_DISPLAY = {item["display"]: key for key, item in MODEL_CATALOG.items()}
 COMMUNITY_MODEL_OPTIONS = [item["display"] for item in MODEL_CATALOG.values()]
 
@@ -290,7 +304,7 @@ class _DecisionRouterBase:
                 "BOOLEAN",
                 {
                     "default": False,
-                    "tooltip": "Generate a brief post-hoc explanation after routing. Adds inference time and does not affect the selected route.",
+                    "tooltip": "Generate a brief explanation after routing. d3 models only score choices and cannot generate explanations.",
                 },
             ),
             "system_prompt": (
@@ -391,11 +405,14 @@ class _DecisionRouterBase:
         with relax_windows_dll_directory_for_long_paths():
             from llama_cpp import Llama
 
+            # d3 attends over the entire input at once. Large batches reserve several
+            # GB of compute buffers even for short prompts on compact checkpoints.
+            capacity = 2048 if model_key.startswith("d3_") else 8192
             kwargs = {
                 "model_path": str(model_path),
-                "n_ctx": 8192,
-                "n_batch": 8192,
-                "n_ubatch": 8192,
+                "n_ctx": capacity,
+                "n_batch": capacity,
+                "n_ubatch": capacity,
                 "n_gpu_layers": -1,
                 "verbose": False,
             }
@@ -487,7 +504,7 @@ class _DecisionRouterBase:
                 raise ValueError(f"Decision API model {api_model!r} is not an image-capable model.")
         else:
             model_key = MODEL_KEYS_BY_DISPLAY.get(str(decision_model))
-            if model_key is None or (COMMERCIAL_RELEASE and model_key == "openjev"):
+            if model_key is None or decision_model not in _model_options():
                 raise ValueError(f"Decision model is unavailable in this build: {decision_model!r}.")
         include_reason = bool(kwargs.get("include_reason", False))
         api_route_text = "\n".join(
@@ -525,6 +542,12 @@ class _DecisionRouterBase:
                             api_key=api_key,
                             opener=api_opener,
                         )
+                    elif model_key.startswith("d3_"):
+                        probabilities = d3_probabilities(
+                            self.llm, self.chat_handler, image_data_url, None if use_image else items[item_index],
+                            system_prompt, routes,
+                        )
+                        probability_map = map_route_probabilities(routes, probabilities)
                     elif model_key == "openjev":
                         if use_image:
                             probabilities = openjev_probabilities(self.llm, self.chat_handler, image_data_url, str(system_prompt or ""), routes)
@@ -557,6 +580,9 @@ class _DecisionRouterBase:
                     if include_reason:
                         decision["reason"] = None
                         decision["reason_error"] = "The selected Decisions API returns typed decisions, not generated explanations."
+                elif include_reason and model_key.startswith("d3_"):
+                    decision["reason"] = None
+                    decision["reason_error"] = "d3 scores option codes and cannot generate explanations."
                 elif include_reason:
                     chosen_route = next(route for route in routes if route["name"] == chosen)
                     try:
@@ -883,7 +909,7 @@ class _DecisionFieldsBase(_DecisionRouterBase):
                 raise ValueError(f"Decision API model {api_model!r} is not an image-capable model.")
         else:
             model_key = MODEL_KEYS_BY_DISPLAY.get(str(decision_model))
-            if model_key is None or (COMMERCIAL_RELEASE and model_key == "openjev"):
+            if model_key is None or decision_model not in _model_options():
                 raise ValueError(f"Decision model is unavailable in this build: {decision_model!r}.")
 
         boolean_batches: list[list[bool] | None] = [None] * MAX_BOOLEAN_FIELDS
@@ -935,6 +961,14 @@ class _DecisionFieldsBase(_DecisionRouterBase):
                         instruction = f"{str(system_prompt or '').strip()}\n\nEvaluate this field: {field['question']}".strip()
                         if api_backend:
                             choice, probability_map, confidence = api_results[str(field["id"])]
+                        elif model_key.startswith("d3_"):
+                            probabilities = d3_probabilities(
+                                self.llm, self.chat_handler, image_data_url, None if use_image else items[item_index],
+                                instruction, routes,
+                            )
+                            probability_map = map_route_probabilities(routes, probabilities)
+                            choice = selected_route(routes, probability_map)
+                            confidence = None
                         elif model_key == "openjev":
                             probabilities = (
                                 openjev_probabilities(self.llm, self.chat_handler, image_data_url, instruction, routes)

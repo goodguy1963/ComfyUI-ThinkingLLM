@@ -39,15 +39,23 @@ ThinkingLLM ships model metadata in `hf_models.json` and `gguf_models.json`.
 
 ### Qwen vision-language
 
-- **HF:** Qwen3.5 4B/9B; Qwen3-VL 4B/8B/32B; Qwen2.5-VL 3B/7B
-- **GGUF:** Qwen3.8 27B; Qwen3.5 4B/9B/27B; Qwen3-VL 4B/8B/32B; Qwen2.5-VL 3B/7B
+- **HF** includes Qwen3.5 0.8B/2B/4B/9B, Qwen3-VL 4B/8B/32B and Qwen2.5-VL 3B/7B.
+- **GGUF** includes Qwen3.8 27B, Qwen3.5 0.8B/2B/4B/9B/27B, Qwen3-VL 4B/8B/32B and Qwen2.5-VL 3B/7B.
 
 Catalog variants include selected Instruct, thinking, abliterated, heretic, unredacted, and uncensored releases.
 
 ### Qwen text-only
 
-- **HF:** Qwen3 0.6B/4B/8B; Qwen3.5 4B/9B
-- **GGUF:** Qwen3.8 27B; Qwen3 4B/8B; Qwen3.5 4B/9B/27B
+- **HF** includes Qwen3 0.6B/4B/8B and Qwen3.5 0.8B/2B/4B/9B.
+- **GGUF** includes Qwen3.8 27B, Qwen3 4B/8B and Qwen3.5 0.8B/2B/4B/9B/27B.
+
+The small Qwen3.5 checkpoints use the same Transformers requirements as 4B. For GGUF vision, keep each generic `mmproj-BF16.gguf` in its own model repository directory. Projectors from different sizes share the filename.
+
+### LiquidAI LFM3-VL
+
+The Community GGUF vision nodes offer [LFM3-VL-2B](https://huggingface.co/LiquidAI/LFM3-VL-2B-GGUF) in Q4_K_M and Q8_0 with the matching Q8_0 projector. The handler uses the embedded chat template and supports the thinking toggle. Disable thinking for short captions.
+
+Use a build with native `lfm3` support and `GenericMTMDChatHandler`. Image inference was tested on Windows with Python 3.12 and [JamePeng 0.4.11+cu130](https://github.com/JamePeng/llama-cpp-python/releases/tag/v0.4.11-cu130-win-20261219). Version 0.4.5+cu130 has the Python handler but its native library rejects the architecture.
 
 ### Gemma 4 vision-language
 

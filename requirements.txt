@@ -1,9 +1,8 @@
-# ComfyUI-QwenVL requirements
-# Note: Qwen3-VL models require transformers >= 4.57.0
+# ComfyUI-ThinkingLLM requirements
 
-transformers>=5.2.0
+transformers>=5.24.1
 torch
-huggingface-hub
+huggingface-hub>=1.31.0,<3.0
 hf_xet
 psutil
 numpy

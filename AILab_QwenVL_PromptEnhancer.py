@@ -43,6 +43,9 @@ from thinkingllm_core.model_access import (
 )
 from thinkingllm_core.hf_trust import trust_remote_code_for_snapshot
 from thinkingllm_core.prompt_contracts import (
+    CUSTOM_PROMPT_INPUT,
+    TASK_PROMPT_INPUT,
+    render_task_prompt,
     QWEN_THINKING_BUDGET_POLICY_VERSION,
     VIDEO_DURATION_INPUT,
     apply_qwen_soft_thinking_directive,
@@ -188,7 +191,10 @@ class ThinkingLLM_QwenVL_PromptEnhancer(QwenVLBase):
                 "attention_mode": (ATTENTION_MODES, {"default": "auto", "tooltip": TOOLTIPS["attention_mode"]}),
                 "use_torch_compile": ("BOOLEAN", {"default": False, "tooltip": TOOLTIPS["use_torch_compile"]}),
                 "device": (["auto", "cuda", "cpu", "mps"], {"default": "auto", "tooltip": TOOLTIPS["device"]}),
-                "prompt_text": ("STRING", {"default": "", "multiline": True, "tooltip": PROMPT_ENHANCER_TOOLTIPS["prompt_text"]}),
+                "prompt_text": ("STRING", {
+                    **CUSTOM_PROMPT_INPUT[1],
+                    "tooltip": CUSTOM_PROMPT_INPUT[1]["tooltip"] + " " + PROMPT_ENHANCER_TOOLTIPS["prompt_text"],
+                }),
                 "enhancement_style": (styles, {"default": default_style, "tooltip": PROMPT_ENHANCER_TOOLTIPS["enhancement_style"]}),
                 "custom_system_prompt": ("STRING", {"default": "", "multiline": True, "tooltip": PROMPT_ENHANCER_TOOLTIPS["custom_system_prompt"]}),
                 "max_tokens": ("INT", {"default": 1024, "min": 32, "max": 16384, "tooltip": PROMPT_ENHANCER_TOOLTIPS["max_tokens"]}),
@@ -204,6 +210,7 @@ class ThinkingLLM_QwenVL_PromptEnhancer(QwenVLBase):
             },
             "optional": {
                 "duration_seconds": VIDEO_DURATION_INPUT,
+                "task_prompt": TASK_PROMPT_INPUT,
             },
             "hidden": {
                 "unique_id": "UNIQUE_ID",
@@ -234,7 +241,9 @@ class ThinkingLLM_QwenVL_PromptEnhancer(QwenVLBase):
         enable_thinking=True,
         hf_token="",
         duration_seconds=5.0,
+        task_prompt="",
     ):
+        prompt_text = render_task_prompt(prompt_text, task_prompt)
         model_name = resolve_model_catalog_name(HF_ALL_MODELS, model_name)
         node_class = "ThinkingLLM_QwenVL_PromptEnhancer"
         resolved_duration = resolve_video_duration(enhancement_style, duration_seconds)
@@ -455,7 +464,7 @@ class ThinkingLLM_QwenVL_PromptEnhancer(QwenVLBase):
         if quant_cfg:
             load_kwargs["quantization_config"] = quant_cfg
         else:
-            load_kwargs["torch_dtype"] = torch.float16 if device == "cuda" else torch.float32
+            load_kwargs["dtype"] = torch.float16 if device == "cuda" else torch.float32
 
         print(f"[QwenVL] Loading text model {model_name} ({quantization})")
         tokenizer_kwargs = {
@@ -525,7 +534,10 @@ class ThinkingLLM_QwenVL_PromptEnhancer(QwenVLBase):
         # Detect architecture from loaded model config
         hf_model_type = getattr(self.text_model.config, "model_type", None)
         self.hf_model_type = hf_model_type
-        self.is_qwen35 = hf_model_type in ("qwen3_5", "qwen3_5_moe", "qwen3_5_vl") if hf_model_type else "qwen3.5-" in model_name.lower()
+        # AutoModelForCausalLM can expose the nested text config of a VL checkpoint.
+        self.is_qwen35 = hf_model_type in (
+            "qwen3_5", "qwen3_5_text", "qwen3_5_moe", "qwen3_5_moe_text", "qwen3_5_vl",
+        ) if hf_model_type else "qwen3.5-" in model_name.lower()
         self.supports_qwen_soft_think = hf_model_type == "qwen3" if hf_model_type else "qwen3-" in model_name.lower()
         if self.is_qwen35:
             print(f"[QwenVL] Qwen3.5 detected (model_type={hf_model_type}): Will disable thinking in chat template.")

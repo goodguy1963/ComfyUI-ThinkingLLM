@@ -72,6 +72,12 @@ OPENJEV_LLAMA_SYMBOLS = (
     "llama_seq_id",
 )
 OPENJEV_TEXT_SYMBOLS = ("llama_get_logits_ith",)
+D3_TEXT_SYMBOLS = ("llama_get_logits_ith", "llama_set_causal_attn")
+D3_IMAGE_SYMBOLS = (
+    "llama_batch_ext_init", "llama_batch_ext_add_token", "llama_batch_ext_add_embd",
+    "llama_batch_ext_set_pos", "llama_batch_ext_set_output_logits", "llama_batch_ext_free",
+    "llama_process", "llama_model_n_embd_inp",
+)
 OPENJEV_MTMD_SYMBOLS = (
     "mtmd_input_chunks_init",
     "mtmd_input_chunks_size",
@@ -444,7 +450,7 @@ def _probe_systemone_symbols() -> tuple[str, ...]:
         candidates.append(native_library)
 
     found = set()
-    for name in (*DECISION_COMMON_SYMBOLS, *OPENJEV_LLAMA_SYMBOLS, *DECISION_ORDER_SYMBOLS):
+    for name in dict.fromkeys((*DECISION_COMMON_SYMBOLS, *OPENJEV_LLAMA_SYMBOLS, *DECISION_ORDER_SYMBOLS, *D3_IMAGE_SYMBOLS)):
         for candidate in candidates:
             if getattr(candidate, name, None) is not None:
                 found.add(name)
@@ -484,10 +490,16 @@ def _decision_capabilities_from_info(info: dict) -> dict[str, object]:
     missing_openjev_vision.extend(name for name in OPENJEV_HANDLER_METHODS if name not in handler_methods)
     missing_clef_vision = [name for name in CLEF_MTMD_SYMBOLS if name not in mtmd_symbols]
     missing_clef_vision.extend(name for name in OPENJEV_HANDLER_METHODS if name not in handler_methods)
+    missing_d3 = [name for name in D3_TEXT_SYMBOLS if name not in symbols]
+    missing_d3_vision = [name for name in D3_IMAGE_SYMBOLS if name not in symbols] + missing_clef_vision
     has_vision = "MTMDChatHandler" in handlers
 
     return {
         "vision": has_vision,
+        "d3": not missing_d3,
+        "d3_vision": has_vision and not missing_d3 and not missing_d3_vision,
+        "missing_d3_symbols": missing_d3,
+        "missing_d3_vision_symbols": missing_d3_vision,
         "openjev": not missing_openjev,
         "clef": not missing_clef,
         "openjev_vision": has_vision and not missing_openjev and not missing_openjev_vision,
@@ -526,7 +538,18 @@ def ensure_llama_cpp_decision_backend(model_key: str, *, require_vision: bool = 
     if model_key in {"clef_flash", "clef_27b"} and capabilities[clef_capability]:
         return get_last_llama_cpp_backend_info()
 
-    if model_key == "openjev":
+    if model_key in {"d3_lite", "d3_nano", "d3_mini", "d3_flash"}:
+        if capabilities["d3_vision" if require_vision else "d3"]:
+            return get_last_llama_cpp_backend_info()
+        missing_items = capabilities["missing_d3_symbols"]
+        if require_vision:
+            missing_items = [*missing_items, *capabilities["missing_d3_vision_symbols"]]
+        hint = (
+            "d3 needs non-causal llama.cpp inference with final-position logits. "
+            f"Missing: {', '.join(missing_items) or 'MTMDChatHandler'}. "
+            "See docs/LLAMA_CPP_SYSTEMONE_INSTALL.md and restart ComfyUI after updating the backend."
+        )
+    elif model_key == "openjev":
         mode_name = "image" if require_vision else "text"
         missing_items = capabilities["missing_openjev_capabilities"]
         if require_vision:

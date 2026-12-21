@@ -513,6 +513,8 @@ function buildPromptEnhancerPreviewText(node, payload) {
     const customSystemWidget = findWidget(node, "custom_system_prompt");
     const customSystemPrompt = String(customSystemWidget?.inputEl?.value ?? customSystemWidget?.value ?? "").trim();
     const userText = String(promptWidget.inputEl?.value ?? promptWidget.value ?? "").trim();
+    const taskWidget = findWidget(node, "task_prompt");
+    const task = String(taskWidget?.inputEl?.value ?? taskWidget?.value ?? "").trim();
     const systemParts = [customSystemPrompt, stylePrompt].filter(Boolean);
     const lines = ["Prompt preview (before generation)"];
 
@@ -524,7 +526,10 @@ function buildPromptEnhancerPreviewText(node, payload) {
         lines.push("System instructions:\nThe selected style prompt is not available in the preview data.");
     }
 
-    lines.push(`Your text (prompt_text):\n${userText || "Describe a scene vividly. (default because prompt_text is blank)"}`);
+    if (task) {
+        lines.push(`Task Prompt:\n${task}`);
+    }
+    lines.push(`Custom Prompt:\n${userText || (task ? "(empty)" : "Describe a scene vividly. (default when blank)")}`);
     lines.push("This shows the selected instructions and source text; the generated prompt appears after execution.");
     return lines.join("\n\n");
 }
@@ -642,7 +647,7 @@ function hookPromptEnhancerPreviewInputs(node) {
         return;
     }
 
-    for (const widgetName of ["prompt_text", "custom_system_prompt"]) {
+    for (const widgetName of ["prompt_text", "custom_system_prompt", "task_prompt"]) {
         const widget = findWidget(node, widgetName);
         if (!widget?.inputEl || widget._thinkingllmPreviewInputHooked) {
             continue;
@@ -883,6 +888,25 @@ function hookRecommendationUpdates(node) {
 
 const ext = {
     name: "QwenVL.appearance",
+
+    beforeConfigureGraph(graph) {
+        // Some frontends saved the read-only note after the last input, even
+        // with serialize:false. It now occupies the first new prompt's slot.
+        for (const scope of [graph, ...(graph.definitions?.subgraphs ?? [])]) {
+            for (const node of scope.nodes ?? []) {
+                if (!DURATION_INPUT_NODE_NAMES.has(node.type) && node.type !== API_NODE_CLASS) continue;
+                if (node.inputs?.some(input => input.name === "task_prompt")) continue;
+                const values = node.widgets_values;
+                if (!Array.isArray(values)) continue;
+                const note = values.at(-1);
+                if (typeof note !== "string") continue;
+                if (note.startsWith(RECOMMENDATION_PLACEHOLDER) || note.startsWith("Manual settings guide\n")
+                    || note.includes("\nCurrent toggle: thinking ") || note.startsWith("SETUP (one-time):\n")) {
+                    values.pop();
+                }
+            }
+        }
+    },
 
     nodeCreated(node) {
         const nclass = node.comfyClass;

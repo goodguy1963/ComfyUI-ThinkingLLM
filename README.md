@@ -1,6 +1,6 @@
 # ComfyUI-ThinkingLLM
 
-**ThinkingLLM** is a multimodal local-LLM node pack for [ComfyUI](https://github.com/comfyanonymous/ComfyUI). It provides workflows for Qwen, Gemma 4, GGUF, Whisper ASR, prompt enhancement, image/video understanding, audio analysis, local image and text decision routing, and secure OpenAI-compatible providers.
+**ThinkingLLM** brings local Qwen, Gemma 4, LFM3-VL and Whisper models to [ComfyUI](https://github.com/comfyanonymous/ComfyUI). Use them to enhance prompts, analyze images and video, or transcribe audio. Decision nodes can route images and text to different workflow branches. You can also connect an approved OpenAI-compatible provider.
 
 [Watch the demo on YouTube](https://youtu.be/K1JsvnzujOw)
 
@@ -14,7 +14,8 @@
 - Local Transformers/Hugging Face and GGUF inference
 - Image and video understanding with optional mask-focused analysis
 - Gemma 4 audio understanding and Whisper speech-to-text
-- Prompt enhancers for image and video generation workflows
+- Separate System, Task and Custom Prompt fields with built-in template replacement
+- Optional image aspect ratios and direct **Get Image Size** connections on Advanced nodes
 - Thinking-mode control, live terminal streaming, and a separate `RAW_TRACE` output
 - Local image and text decision routing to named, lazily executed workflow branches
 - Typed image and text decision fields with Boolean and bounded Integer outputs
@@ -36,8 +37,20 @@
 cd ComfyUI/custom_nodes
 git clone https://github.com/goodguy1963/ComfyUI-ThinkingLLM.git
 cd ComfyUI-ThinkingLLM
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
+
+### Upgrading an existing installation
+
+After updating the node pack, run `python -m pip install -r requirements.txt` from its directory using ComfyUI's Python environment. The HF nodes now target **Transformers 5.24.1 or later** with `huggingface-hub>=1.31.0,<3.0`. Check for conflicts with other custom nodes using `python -m pip check`.
+
+For Windows portable, run this from the directory containing `python_embeded` and `ComfyUI`:
+
+```powershell
+.\python_embeded\python.exe -m pip install -r .\ComfyUI\custom_nodes\ComfyUI-ThinkingLLM\requirements.txt
+```
+
+Restart ComfyUI and reload the editor. **Existing Task Prompt templates must use `{custom_prompt}` in place of `{input text}`.** See the [prompt example](#system-task-and-user-prompts) for the exact replacement.
 
 For GGUF vision or Gemma 4 audio, also follow the [llama.cpp backend installation guide](docs/LLAMA_CPP_PYTHON_VISION_INSTALL.md).
 
@@ -64,9 +77,33 @@ The Decision Router needs native llama.cpp decision APIs that are not present in
 
 The Transformers/HF nodes are the recommended default when you want the simplest installation. Choose GGUF when you specifically need quantized llama.cpp models or Gemma 4 audio.
 
+### System, task and user prompts
+
+On the four HF and GGUF vision nodes, select **Custom prompt + image (no preset)** to write your own instructions. Put any role or output rules in `system_prompt`. Type your request in `custom_prompt` or connect a text node there. In `task_prompt`, write `{custom_prompt}` wherever that request belongs.
+
+| Field | Example |
+| --- | --- |
+| Custom Prompt | `Make the car red.` |
+| Task Prompt | `Keep the background unchanged. Apply this edit: {custom_prompt}` |
+| Text sent to the model | `Keep the background unchanged. Apply this edit: Make the car red.` |
+
+The node replaces every occurrence automatically. No separate String Replace node is needed. JSON braces and the inserted text stay intact. If the task has no placeholder, the request follows the task. Leave the task blank to use the request directly.
+
+**Upgrading an existing template?** Replace every `{input text}` in the Task Prompt with `{custom_prompt}`. The old placeholder stops generation with a migration message. The text in Custom Prompt needs no changes.
+
+Both text Prompt Enhancers accept the same `task_prompt` alongside `prompt_text` and `custom_system_prompt`. The API node uses `prompt`, `system_prompt` and `task_prompt`.
+
+**Image proportions.** By default, `include_aspect_ratio` sends the exact reduced width-to-height ratio of the incoming image before internal cropping or resizing. For example, 5440 × 3072 becomes `85:48`. With only a video connected, the vision nodes use its frame shape. The API node reads local IMAGE dimensions and never downloads an `image_url` to determine its size.
+
+On either **Advanced** node, connect both INT outputs from **Get Image Size** to `width` and `height`. This pair takes priority even when the switch is off. To omit the metadata, disconnect both and turn the switch off. The reference ratio alone does not set the target size. To explicitly request the same aspect ratio in a MiniMax task, include `User Aspect Ratio Selection: {aspect_ratio}` in the task template. The placeholder becomes `adaptive` when no ratio is available.
+
 ### Decision Router
 
-The separate Image and Text Decision Router nodes classify their input and send each image or text item to one named route. Configure a system prompt plus route names and descriptions for any task, such as subject, document, or product classification. They offer Clef-Flash 9B, Clef 27B, and OpenJev 27B GGUFs. Model files download on first use into `ComfyUI/models/LLM/GGUF`; image routing also downloads the matching vision projector. Local inference runs in-process without a separate llama.cpp server. Each node exposes up to 52 configured route sockets and returns per-item decisions and normalized route probabilities on `decision_json`. The `route_index` output returns one 1-based route-socket number per input item, in original input order (`route_01` → `1`, `route_02` → `2`, and so on); it can drive an integer-controlled Switch. If route slots are skipped, their original numbers are preserved. For batches, use a list-aware Switch with matching input order, or unbatch images or texts so each index stays paired with its input item. Empty route outputs are blocked, so their downstream branches do not execute. `keep_model_loaded` controls whether the model stays resident between runs (off by default); `include_reason` optionally adds a short post-hoc explanation to each JSON decision without changing the route or scores.
+The Image and Text Decision Router nodes send each item to one named route. Provide a system prompt, route names and descriptions. Local options include Clef-Flash 9B, Clef 27B, OpenJev 27B and the [vLLM d3 family](#model-families). On first use, the node downloads the GGUF into `ComfyUI/models/LLM/GGUF` along with the matching projector for image inputs. All local options run in-process with llama.cpp. Enable `keep_model_loaded` to retain the model between runs.
+
+Each node supports up to 52 route sockets. Empty branches stay idle. The `decision_json` output includes per-item decisions and normalized probabilities. The `route_index` output preserves the original 1-based socket numbers, even when you skip slots. For example, `route_03` returns `3`. Use a list-aware Switch for batches or unbatch the inputs to keep each index paired with its item.
+
+**Using d3 in Decision Router or Decision Fields?** Keep the entire request within 2,048 tokens, including the image, instructions and choices. Shorten descriptions or input text if necessary. Clef and OpenJev can add a short explanation with `include_reason`. d3 only scores choices, so requesting an explanation returns `reason: null` and a diagnostic.
 
 You can also select the native **API** backend on either router. It supports OpenAI Decisions (`gpt-6-luna`) and OpenRouter's Decisions API; OpenRouter models are listed according to their text/image capabilities. API credentials stay in server-side profiles/environment variables rather than workflow files. See the [Decision Router API guide](docs/DECISION_ROUTER_API.md) for setup and limits.
 
@@ -103,7 +140,18 @@ For explanations of thinking mode, model guidance, raw traces, audio, masks, and
 
 ## Model families
 
-ThinkingLLM includes curated entries for:
+### Compact models in the Community catalog
+
+| Model | Where to select it | Available formats |
+| --- | --- | --- |
+| Qwen3.5 0.8B and 2B | Vision nodes and text Prompt Enhancers | HF or GGUF in Q4_K_M, Q6_K, Q8_0 and BF16 |
+| LiquidAI LFM3-VL-2B | GGUF vision nodes | Q4_K_M or Q8_0 with the Q8_0 projector |
+| vLLM d3-lite 0.8B and d3-nano 2B | Image and Text Decision Router and Decision Fields | GGUF Q8_0 |
+| vLLM d3-mini 4B and d3-flash 9B | Image and Text Decision Router and Decision Fields | GGUF Q4_K_M |
+
+Keep each Qwen GGUF vision model's `mmproj-BF16.gguf` in its own model directory. Different sizes share the same filename. LFM3-VL requires a llama.cpp build with native `lfm3` support and `GenericMTMDChatHandler`. See [model setup](docs/MODELS_AND_BACKENDS.md) and [d3 runtime requirements](docs/LLAMA_CPP_SYSTEMONE_INSTALL.md) before choosing a build.
+
+### Other supported families and local files
 
 - Qwen3.8, Qwen3.5, Qwen3-VL, Qwen2.5-VL, and Qwen3
 - Gemma 4 vision, text, and audio-capable GGUF variants

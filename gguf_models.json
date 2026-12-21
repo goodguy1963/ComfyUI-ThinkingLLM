@@ -112,6 +112,36 @@
                 "context_length": 32768
             }
         },
+        "Qwen3.5-2B-GGUF (unsloth)": {
+            "author": "unsloth",
+            "repo_name": "Qwen3.5-2B-GGUF",
+            "repo_id": "unsloth/Qwen3.5-2B-GGUF",
+            "commercial_status": "unclear",
+            "model_files": [
+                "Qwen3.5-2B-Q4_K_M.gguf",
+                "Qwen3.5-2B-Q6_K.gguf",
+                "Qwen3.5-2B-Q8_0.gguf",
+                "Qwen3.5-2B-BF16.gguf"
+            ],
+            "defaults": {
+                "context_length": 131072
+            }
+        },
+        "Qwen3.5-0.8B-GGUF (unsloth)": {
+            "author": "unsloth",
+            "repo_name": "Qwen3.5-0.8B-GGUF",
+            "repo_id": "unsloth/Qwen3.5-0.8B-GGUF",
+            "commercial_status": "unclear",
+            "model_files": [
+                "Qwen3.5-0.8B-Q4_K_M.gguf",
+                "Qwen3.5-0.8B-Q6_K.gguf",
+                "Qwen3.5-0.8B-Q8_0.gguf",
+                "Qwen3.5-0.8B-BF16.gguf"
+            ],
+            "defaults": {
+                "context_length": 131072
+            }
+        },
         "Qwen3.5-4B-GGUF [Q4:2.4GB|Q6:3.2GB|Q8:4.2GB|BF16:8GB|VRAM:~5GB]": {
             "author": "unsloth",
             "repo_name": "Qwen3.5-4B-GGUF",
@@ -528,6 +558,67 @@
                 "n_batch": 512,
                 "gpu_layers": -1,
                 "top_k": 20,
+                "pool_size": 4194304
+            }
+        },
+        "Qwen3.5-2B (unsloth)": {
+            "author": "unsloth",
+            "repo_name": "Qwen3.5-2B-GGUF",
+            "repo_id": "unsloth/Qwen3.5-2B-GGUF",
+            "commercial_status": "unclear",
+            "mmproj_file": "mmproj-BF16.gguf",
+            "model_files": [
+                "Qwen3.5-2B-Q4_K_M.gguf",
+                "Qwen3.5-2B-Q6_K.gguf",
+                "Qwen3.5-2B-Q8_0.gguf",
+                "Qwen3.5-2B-BF16.gguf"
+            ],
+            "defaults": {
+                "context_length": 65536,
+                "image_max_tokens": 4096,
+                "n_batch": 512,
+                "gpu_layers": -1,
+                "top_k": 20,
+                "pool_size": 4194304
+            }
+        },
+        "Qwen3.5-0.8B (unsloth)": {
+            "author": "unsloth",
+            "repo_name": "Qwen3.5-0.8B-GGUF",
+            "repo_id": "unsloth/Qwen3.5-0.8B-GGUF",
+            "commercial_status": "unclear",
+            "mmproj_file": "mmproj-BF16.gguf",
+            "model_files": [
+                "Qwen3.5-0.8B-Q4_K_M.gguf",
+                "Qwen3.5-0.8B-Q6_K.gguf",
+                "Qwen3.5-0.8B-Q8_0.gguf",
+                "Qwen3.5-0.8B-BF16.gguf"
+            ],
+            "defaults": {
+                "context_length": 65536,
+                "image_max_tokens": 4096,
+                "n_batch": 512,
+                "gpu_layers": -1,
+                "top_k": 20,
+                "pool_size": 4194304
+            }
+        },
+        "LFM3-VL-2B-GGUF (LiquidAI)": {
+            "author": "LiquidAI",
+            "repo_name": "LFM3-VL-2B-GGUF",
+            "repo_id": "LiquidAI/LFM3-VL-2B-GGUF",
+            "commercial_status": "unclear",
+            "mmproj_file": "mmproj-LFM3-VL-2B-Q8_0.gguf",
+            "model_files": [
+                "LFM3-VL-2B-Q4_K_M.gguf",
+                "LFM3-VL-2B-Q8_0.gguf"
+            ],
+            "defaults": {
+                "context_length": 16384,
+                "image_max_tokens": 4096,
+                "n_batch": 512,
+                "gpu_layers": -1,
+                "top_k": 50,
                 "pool_size": 4194304
             }
         },

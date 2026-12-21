@@ -40,6 +40,7 @@ from thinkingllm_modules.AILab_StreamDisplay import (
     extract_stream_token,
     strip_degenerate_repetition,
 )
+from thinkingllm_core.decision_router import is_d3_decision_file
 from thinkingllm_core.hf_models import ensure_cuda_vram_headroom
 from thinkingllm_core.model_access import (
     download_hf_file_to_path,
@@ -49,6 +50,9 @@ from thinkingllm_core.model_access import (
     resolve_model_catalog_name,
 )
 from thinkingllm_core.prompt_contracts import (
+    CUSTOM_PROMPT_INPUT,
+    TASK_PROMPT_INPUT,
+    render_task_prompt,
     QWEN_MAX_REASONING_BUDGET_TOKENS,
     QWEN_MIN_FINAL_ANSWER_TOKENS,
     QWEN_MIN_REASONING_BUDGET_TOKENS,
@@ -449,7 +453,7 @@ class ThinkingLLM_QwenVL_GGUF_PromptEnhancer:
                 if not gguf_file.is_file():
                     continue
                 # Skip mmproj files — they are vision projectors, not text models
-                if "mmproj" in gguf_file.name.lower():
+                if "mmproj" in gguf_file.name.lower() or is_d3_decision_file(gguf_file.name):
                     continue
                 if gguf_file.name in existing_filenames:
                     continue
@@ -558,7 +562,10 @@ class ThinkingLLM_QwenVL_GGUF_PromptEnhancer:
         return {
             "required": {
                 "model_name": (model_keys, {"default": default_model, "tooltip": GGUF_PROMPT_TOOLTIPS["model_name"]}),
-                "prompt_text": ("STRING", {"default": "", "multiline": True, "tooltip": GGUF_PROMPT_TOOLTIPS["prompt_text"]}),
+                "prompt_text": ("STRING", {
+                    **CUSTOM_PROMPT_INPUT[1],
+                    "tooltip": CUSTOM_PROMPT_INPUT[1]["tooltip"] + " " + GGUF_PROMPT_TOOLTIPS["prompt_text"],
+                }),
                 "preset_system_prompt": (styles, {"default": default_style, "tooltip": GGUF_PROMPT_TOOLTIPS["preset_system_prompt"]}),
                 "custom_system_prompt": ("STRING", {"default": "", "multiline": True, "tooltip": GGUF_PROMPT_TOOLTIPS["custom_system_prompt"]}),
                 "max_tokens": ("INT", {"default": 1024, "min": 32, "max": 16384, "tooltip": GGUF_PROMPT_TOOLTIPS["max_tokens"]}),
@@ -577,6 +584,7 @@ class ThinkingLLM_QwenVL_GGUF_PromptEnhancer:
             },
             "optional": {
                 "duration_seconds": VIDEO_DURATION_INPUT,
+                "task_prompt": TASK_PROMPT_INPUT,
             },
             "hidden": {
                 "unique_id": "UNIQUE_ID",
@@ -1143,7 +1151,9 @@ class ThinkingLLM_QwenVL_GGUF_PromptEnhancer:
         auto_finalization_retry=False,
         hf_token="",
         duration_seconds=5.0,
+        task_prompt="",
     ):
+        prompt_text = render_task_prompt(prompt_text, task_prompt)
         model_name = resolve_model_catalog_name(self.gguf_models.get("models") or {}, model_name)
         node_class = "ThinkingLLM_QwenVL_GGUF_PromptEnhancer"
         resolved_duration = resolve_video_duration(preset_system_prompt, duration_seconds)

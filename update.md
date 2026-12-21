@@ -1,5 +1,27 @@
 # ComfyUI-QwenVL Update Log
 
+## Unreleased - Prompt templates, image proportions and compact models
+
+### Breaking change for existing task templates
+
+Replace **`{input text}` with `{custom_prompt}`** in every Task Prompt, including templates supplied by a connected text node. The old placeholder stops generation before the model runs. For example, change `Apply this edit: {input text}` to `Apply this edit: {custom_prompt}`. Leave the actual request in Custom Prompt unchanged.
+
+- Custom Prompt accepts your request directly or from a connected node. Task Prompt inserts it at each `{custom_prompt}`. Without that placeholder, the request follows the task. A separate String Replace node is unnecessary.
+- The HF and GGUF vision nodes now accept a separate System Prompt. Both text Prompt Enhancers and the OpenAI-compatible API node also support Task Prompt. Existing input keys and connections are preserved.
+- Local image inputs send their exact reduced aspect ratio by default. Switch off `include_aspect_ratio` to omit it. On both Advanced nodes, a connected `width` and `height` pair from Get Image Size overrides the switch. Use `{aspect_ratio}` in a task to insert the ratio or `adaptive` when unavailable.
+
+### New local models
+
+- Choose Qwen3.5 0.8B or 2B for HF and GGUF vision or text prompt enhancement. The HF Prompt Enhancer recognizes the nested Qwen3.5 text configuration so the thinking switch works when Transformers loads only the text model.
+- Use LiquidAI LFM3-VL-2B for GGUF vision with a matching Q8_0 projector. The backend needs native `lfm3` support and `GenericMTMDChatHandler`. Keep identically named Qwen projectors in their respective model directories.
+- Community Image and Text Decision Router and Decision Fields nodes now offer vLLM d3-lite, d3-nano, d3-mini and d3-flash. Each request must fit in 2,048 tokens including image and options. d3 scores choices only. Asking for a reason returns a null reason and a diagnostic.
+
+### Upgrade steps
+
+1. Install the updated `requirements.txt` with ComfyUI's Python. This release raises the Transformers minimum to **5.24.1** and requires `huggingface-hub>=1.31.0,<3.0`.
+2. Check [GGUF model support](docs/MODELS_AND_BACKENDS.md) and [Decision Router runtime requirements](docs/LLAMA_CPP_SYSTEMONE_INSTALL.md) if you use the new native backends.
+3. Restart ComfyUI, reload the editor and update any old Task Prompt placeholders as described above.
+
 ## Version 3.1.5 (2026/12/12) - ComfyUI loader isolation and Qwen GGUF fixes
 
 ### Running ThinkingLLM alongside ComfyUI-QwenVL

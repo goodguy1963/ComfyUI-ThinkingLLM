@@ -56,6 +56,7 @@ from thinkingllm_core.audio_security import (
 )
 
 # Import shared contracts directly; AILab_QwenVL remains a compatibility facade.
+from thinkingllm_core.decision_router import is_d3_decision_file
 from thinkingllm_core.hf_models import ensure_cuda_vram_headroom
 from thinkingllm_core.media import (
     MASK_FOCUS_INSTRUCTION,
@@ -74,6 +75,10 @@ from thinkingllm_core.model_access import (
     resolve_model_catalog_name,
 )
 from thinkingllm_core.prompt_contracts import (
+    CUSTOM_PROMPT_INPUT,
+    prepare_vision_prompt,
+    SIZE_INPUTS,
+    VISION_PROMPT_INPUTS,
     QWEN_MAX_REASONING_BUDGET_TOKENS,
     QWEN_MIN_FINAL_ANSWER_TOKENS,
     QWEN_THINKING_BUDGET_POLICY_VERSION,
@@ -462,7 +467,7 @@ def _scan_local_gguf_models(base_dir: Path, existing_filenames: set[str]) -> dic
     dirs_with_gguf: dict[Path, list[Path]] = {}
     try:
         for gguf_file in base_dir.rglob("*.gguf"):
-            if gguf_file.is_file():
+            if gguf_file.is_file() and not is_d3_decision_file(gguf_file.name):
                 parent = gguf_file.parent
                 dirs_with_gguf.setdefault(parent, []).append(gguf_file)
     except PermissionError:
@@ -776,7 +781,9 @@ def _select_mmproj_handler_class(model_name: str, arch: str | None):
 
     name = (model_name or "").lower()
     architecture = (arch or "").lower()
-    if architecture in ("qwen35", "qwen35moe") or "qwen3.5-" in name:
+    if architecture in ("lfm3", "lfm3vl") or "lfm3-vl" in name:
+        preferred = ("GenericMTMDChatHandler",)
+    elif architecture in ("qwen35", "qwen35moe") or "qwen3.5-" in name:
         preferred = ("Qwen35ChatHandler", "Qwen3VLChatHandler")
     elif "gemma-4" in name or "gemma4" in name or architecture == "gemma4":
         preferred = ("Gemma4ChatHandler",)
@@ -1201,6 +1208,35 @@ def _find_existing_local_file_in_dirs(search_dirs: list[Path], filename: str, al
     return None
 
 
+def _find_existing_mmproj(search_dirs: list[Path], target_dir: Path, author_dir: str,
+                          repo_dir: str, filename: str, aliases: list[str] | None = None,
+                          *, existing_model: Path | None = None) -> Path | None:
+    """Generic projector names are only meaningful inside their repository directory."""
+    candidates = _filename_search_candidates(filename, aliases)
+    repo_dirs = [target_dir, *(root / author_dir / repo_dir for root in search_dirs)]
+    for candidate in candidates:
+        for directory in repo_dirs:
+            path = directory / candidate
+            if path.is_file():
+                return path
+    # A catalog alias may pair a different publisher's model and projector in one folder.
+    if existing_model is not None and aliases:
+        family = re.sub(r"-(?:bf16|f16|f32|q\d(?:_[a-z0-9]+)*)$", "", existing_model.stem, flags=re.IGNORECASE)
+        if existing_model.parent.name.casefold() == f"{family}-GGUF".casefold():
+            for alias in aliases:
+                path = existing_model.with_name(Path(alias).name)
+                if path.is_file():
+                    return path
+    specific = [candidate for candidate in candidates if not re.fullmatch(
+        r"mmproj(?:[-_](?:bf16|f16|f32|q\d(?:_[a-z0-9]+)*))?\.gguf", candidate, re.IGNORECASE
+    )]
+    for candidate in specific:
+        found = _find_existing_local_file_in_dirs(search_dirs, candidate)
+        if found is not None:
+            return found
+    return None
+
+
 def _resolve_model_entry(model_name: str) -> GGUFVLResolved:
     all_models = GGUF_VL_CATALOG.get("models") or {}
     model_name = resolve_model_catalog_name(all_models, model_name)
@@ -1272,7 +1308,8 @@ class QwenVLGGUFBase:
         register_active_gguf_loader(self)
 
     def _uses_chat_template_thinking(self) -> bool:
-        return bool(getattr(self, "uses_qwen_template_thinking", False))
+        return bool(getattr(self, "uses_qwen_template_thinking", False) or
+                    getattr(self, "gguf_arch", None) in ("lfm3", "lfm3vl"))
 
     def _sync_live_chat_template_kwargs(self, enable_thinking: bool) -> None:
         if self.llm is None or not self._uses_chat_template_thinking():
@@ -1428,10 +1465,11 @@ class QwenVLGGUFBase:
                     model_path = model_path
 
             if mmproj_path is not None:
-                existing_mmproj = _find_existing_local_file_in_dirs(
-                    search_dirs,
+                existing_mmproj = _find_existing_mmproj(
+                    search_dirs, target_dir, author_dir, repo_dir,
                     resolved.mmproj_filename,
                     resolved.mmproj_local_filenames,
+                    existing_model=existing_model,
                 )
                 if existing_mmproj is not None:
                     mmproj_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1575,13 +1613,23 @@ class QwenVLGGUFBase:
         if has_mmproj:
             handler_cls = _select_mmproj_handler_class(model_name, arch)
 
-            mmproj_kwargs = {
-                "clip_model_path": str(mmproj_path),
-                "image_min_tokens": 1024,
-                "image_max_tokens": img_max,
-                "force_reasoning": False,
-                "verbose": False,
-            }
+            if handler_cls.__name__ == "GenericMTMDChatHandler":
+                # Resolve the chat template from the loaded GGUF at request time.
+                mmproj_kwargs = {
+                    "chat_format": None,
+                    "mmproj_path": str(mmproj_path),
+                    "image_min_tokens": 1024,
+                    "image_max_tokens": img_max,
+                    "verbose": False,
+                }
+            else:
+                mmproj_kwargs = {
+                    "clip_model_path": str(mmproj_path),
+                    "image_min_tokens": 1024,
+                    "image_max_tokens": img_max,
+                    "force_reasoning": False,
+                    "verbose": False,
+                }
             if is_qwen35:
                 mmproj_kwargs["enable_thinking"] = bool(enable_thinking)
             mmproj_kwargs = _filter_mmproj_handler_kwargs(handler_cls, mmproj_kwargs)
@@ -1612,13 +1660,11 @@ class QwenVLGGUFBase:
         if llama_main_gpu is not None:
             llm_kwargs["main_gpu"] = llama_main_gpu
 
-        # Thinking toggle: for Qwen3.5/4 we control enable_thinking via the chat template kwarg.
-        # For non-Qwen backends (Gemma, LLaMA) the flag is advisory and may be silently ignored.
-        if self.uses_qwen_template_thinking:
+        if self._uses_chat_template_thinking():
             thinking_enabled = bool(enable_thinking)
             llm_kwargs["chat_template_kwargs"] = {"enable_thinking": thinking_enabled}
             state_label = "enabled" if thinking_enabled else "disabled"
-            print(f"[QwenVL] Qwen architecture detected (arch={arch}): Thinking {state_label} via chat template.")
+            print(f"[QwenVL] Thinking {state_label} via chat template (arch={arch}).")
 
         if self.chat_handler is not None:
             llm_kwargs["chat_handler"] = self.chat_handler
@@ -1693,8 +1739,16 @@ class QwenVLGGUFBase:
             warnings=load_warnings,
         )
 
-        with relax_windows_dll_directory_for_long_paths():
-            self.llm = construct_llama_safely(Llama, llm_kwargs_filtered, "QwenVL GGUF")
+        try:
+            with relax_windows_dll_directory_for_long_paths():
+                self.llm = construct_llama_safely(Llama, llm_kwargs_filtered, "QwenVL GGUF")
+        except RuntimeError as exc:
+            if arch not in ("lfm3", "lfm3vl"):
+                raise
+            raise RuntimeError(
+                f"{exc} LFM3-VL requires a llama-cpp-python build with native lfm3 and MTMD support. "
+                "See docs/MODELS_AND_BACKENDS.md for a tested build."
+            ) from exc
         self.current_signature = signature
 
     def _raise_if_unsafe_native_multimodal_path(self, images_b64: list[str], audio_b64: list[str] | None):
@@ -1774,6 +1828,7 @@ class QwenVLGGUFBase:
         top_k: int | None = None,
         preset_name: str = "",
         media_summary: dict[str, int] | None = None,
+        reference_media: str = "",
     ):
         """Returns (cleaned_text, raw_text) tuple."""
         ensure_cuda_vram_headroom("QwenVL GGUF", min_free_gb=1.0, min_free_ratio=0.08)
@@ -1804,6 +1859,7 @@ class QwenVLGGUFBase:
             stage_label: str,
             seed_value: int,
             attempt_enable_thinking: bool | None = None,
+            metadata: str = "",
         ) -> tuple[str, str]:
             current_enable_thinking = enable_thinking if attempt_enable_thinking is None else bool(attempt_enable_thinking)
             handler = self.chat_handler or getattr(self.llm, "chat_handler", None)
@@ -1844,7 +1900,7 @@ class QwenVLGGUFBase:
             if effective_user_prompt is None:
                 effective_user_prompt = user_prompt_text
             if images_for_call or audio_for_call:
-                content = [{"type": "text", "text": effective_user_prompt}]
+                content = [{"type": "text", "text": metadata or effective_user_prompt}]
                 for img in images_for_call:
                     if not img:
                         continue
@@ -1853,6 +1909,8 @@ class QwenVLGGUFBase:
                     if not aud:
                         continue
                     content.append({"type": "input_audio", "input_audio": {"data": aud, "format": "wav"}})
+                if metadata and effective_user_prompt:
+                    content.append({"type": "text", "text": effective_user_prompt})
                 messages = [
                     {"role": "system", "content": system_prompt_text},
                     {"role": "user", "content": content},
@@ -1860,14 +1918,14 @@ class QwenVLGGUFBase:
             else:
                 messages = [
                     {"role": "system", "content": system_prompt_text},
-                    {"role": "user", "content": effective_user_prompt},
+                    {"role": "user", "content": metadata + effective_user_prompt},
                 ]
 
             log_llm_input(
                 "QwenVL GGUF",
                 stage_label,
                 preset_name,
-                effective_user_prompt,
+                metadata + effective_user_prompt,
                 system_text=system_prompt_text,
                 media=(media_summary or {
                     "visual_items": sum(bool(item) for item in images_for_call),
@@ -2035,6 +2093,7 @@ class QwenVLGGUFBase:
             audio_b64 or [],
             stage_label="STREAMING",
             seed_value=seed,
+            metadata=reference_media,
         )
         raw_trace_parts = [f"[STREAMING]\n{raw_text}"]
         best_cleaned = cleaned_text
@@ -2156,8 +2215,16 @@ class QwenVLGGUFBase:
         hf_token="",
         duration_seconds=5.0,
         mask_mode="focus",
+        system_prompt="",
+        task_prompt="",
+        include_aspect_ratio=True,
+        width=None,
+        height=None,
     ):
         model_name = resolve_model_catalog_name(GGUF_VL_CATALOG.get("models") or {}, model_name)
+        custom_prompt, prompt_context = prepare_vision_prompt(
+            custom_prompt, system_prompt, task_prompt, image, video, include_aspect_ratio, width, height,
+        )
         validate_minimax_reference_request(preset_prompt, custom_prompt)
         resolved_duration = resolve_video_duration(preset_prompt, duration_seconds)
         validate_minimax_source_duration(preset_prompt, duration_seconds, custom_prompt)
@@ -2206,6 +2273,7 @@ class QwenVLGGUFBase:
             repetition_penalty=repetition_penalty,
             output_cleaner_version=OUTPUT_CLEANER_VERSION,
             **({"mask_prompt_contract_version": MASK_PROMPT_CONTRACT_VERSION} if mask_hash else {}),
+            **prompt_context,
             **duration_signature,
         )
         requires_audio_input = node_class in {"ThinkingLLM_Gemma4_Audio_GGUF"}
@@ -2253,6 +2321,7 @@ class QwenVLGGUFBase:
             effective_duration_seconds=effective_duration_seconds,
             video_prompt_contract_version=resolved_duration.get("contract_version") if resolved_duration else None,
             mask_prompt_contract_version=MASK_PROMPT_CONTRACT_VERSION if mask_hash else None,
+            **prompt_context,
         )
 
         # TEMPORARILY DISABLED CACHE FOR DEBUGGING
@@ -2265,11 +2334,7 @@ class QwenVLGGUFBase:
 
         print(f"[QwenVL GGUF DEBUG] Cache disabled - proceeding with generation")
 
-        if custom_prompt and custom_prompt.strip():
-            # Combine user input with template - custom prompt first for priority
-            prompt = f"{custom_prompt.strip()}\n\n{prompt_template}" if prompt_template else custom_prompt.strip()
-        else:
-            prompt = prompt_template
+        prompt = "\n\n".join(part for part in ((custom_prompt or "").strip(), prompt_template) if part)
         if mask_hash:
             mask_instruction = (
                 MASK_RECONSTRUCTION_INSTRUCTION
@@ -2278,6 +2343,8 @@ class QwenVLGGUFBase:
             )
             prompt = f"{prompt}\n\n{mask_instruction}".strip()
         prompt = apply_video_duration_context(prompt, preset_prompt, duration_seconds)
+        system_prompt = prompt_context.get("system_prompt", "You are a helpful vision-language assistant.")
+        metadata = prompt_context.get("reference_media", "")
 
         print(f"[QwenVL GGUF DEBUG] Final prompt: {prompt[:100]}...")
 
@@ -2334,7 +2401,8 @@ class QwenVLGGUFBase:
 
                 try:
                     estimated_prompt_tokens = estimate_qwen_text_tokens(
-                        "You are a helpful vision-language assistant.",
+                        system_prompt,
+                        metadata,
                         prompt,
                     ) + len(images_b64) * max(1024, int(attempt_image_max_tokens or 1024)) + len(audio_b64) * 2048
                     available_output, answer_reserve, reasoning_budget = resolve_qwen_output_token_plan(
@@ -2388,12 +2456,10 @@ class QwenVLGGUFBase:
                         print("[QwenVL] Warning: media provided but this model entry has no multimodal handler; media will be ignored")
                     print(f"[QwenVL GGUF DEBUG] Starting generation...")
                     text, raw_trace = self._invoke(
-                        system_prompt=(
-                            "You are a helpful vision-language assistant. "
-                            "Answer directly with the final answer only. No <think> and no reasoning."
-                        ) if not effective_thinking else (
-                            "You are a helpful vision-language assistant."
+                        system_prompt=system_prompt if effective_thinking else (
+                            system_prompt + " Answer directly with the final answer only. No <think> and no reasoning."
                         ),
+                        reference_media=metadata,
                         user_prompt=prompt,
                         images_b64=images_b64 if self.chat_handler is not None else [],
                         audio_b64=audio_b64 if self.chat_handler is not None else [],
@@ -2495,7 +2561,7 @@ class ThinkingLLM_QwenVL_GGUF(QwenVLGGUFBase):
             "required": {
                 "model_name": (model_keys, {"default": default_model, "tooltip": GGUF_TOOLTIPS["model_name"]}),
                 "preset_prompt": (prompts, {"default": default_prompt, "tooltip": "Select 'No preset' to use only the custom prompt or image input."}),
-                "custom_prompt": ("STRING", {"default": "", "multiline": True, "tooltip": "Additional user input that gets combined with the preset template. Leave empty to use only the template."}),
+                "custom_prompt": CUSTOM_PROMPT_INPUT,
                 "max_tokens": ("INT", {"default": 8192, "min": 64, "max": 32768, "tooltip": GGUF_TOOLTIPS["max_tokens"]}),
                 "keep_model_loaded": ("BOOLEAN", {"default": False, "tooltip": GGUF_TOOLTIPS["keep_model_loaded"]}),
                 "seed": ("INT", {"default": 1, "min": 1, "max": 2**32 - 1, "tooltip": GGUF_TOOLTIPS["seed"]}),
@@ -2512,6 +2578,7 @@ class ThinkingLLM_QwenVL_GGUF(QwenVLGGUFBase):
                 "audio": ("AUDIO",),
                 "audio_file_path": ("STRING", {"default": "", "multiline": False, "tooltip": GGUF_TOOLTIPS["audio_file_path"]}),
                 "duration_seconds": VIDEO_DURATION_INPUT,
+                **VISION_PROMPT_INPUTS,
             },
             "hidden": {
                 "unique_id": "UNIQUE_ID",
@@ -2545,6 +2612,9 @@ class ThinkingLLM_QwenVL_GGUF(QwenVLGGUFBase):
         hf_token="",
         duration_seconds=5.0,
         mask_mode="focus",
+        system_prompt="",
+        task_prompt="",
+        include_aspect_ratio=True,
     ):
         result = self.run(
             model_name=model_name,
@@ -2584,6 +2654,9 @@ class ThinkingLLM_QwenVL_GGUF(QwenVLGGUFBase):
             hf_token=hf_token,
             duration_seconds=duration_seconds,
             mask_mode=mask_mode,
+            system_prompt=system_prompt,
+            task_prompt=task_prompt,
+            include_aspect_ratio=include_aspect_ratio,
         )
         hf_token = ""
         return result
@@ -2698,7 +2771,7 @@ class ThinkingLLM_QwenVL_GGUF_Advanced(QwenVLGGUFBase):
                 "model_name": (model_keys, {"default": default_model, "tooltip": GGUF_TOOLTIPS["model_name"]}),
                 "device": (device_options, {"default": "auto", "tooltip": GGUF_TOOLTIPS["device"]}),
                 "preset_prompt": (prompts, {"default": default_prompt, "tooltip": "Select 'No preset' to use only the custom prompt or image input."}),
-                "custom_prompt": ("STRING", {"default": "", "multiline": True, "tooltip": "Additional user input that gets combined with the preset template. Leave empty to use only the template."}),
+                "custom_prompt": CUSTOM_PROMPT_INPUT,
                 "max_tokens": ("INT", {"default": 8192, "min": 64, "max": 32768, "tooltip": GGUF_TOOLTIPS["max_tokens"]}),
                 "temperature": ("FLOAT", {"default": 0.6, "min": 0.0, "max": 2.0, "tooltip": "Sampling randomness. Lower values are more deterministic; higher values are more varied."}),
                 "top_p": ("FLOAT", {"default": 0.9, "min": 0.0, "max": 1.0, "tooltip": "Nucleus sampling cutoff. Lower values restrict token choice; 0.9 is a balanced default."}),
@@ -2733,6 +2806,8 @@ class ThinkingLLM_QwenVL_GGUF_Advanced(QwenVLGGUFBase):
                 "audio": ("AUDIO",),
                 "audio_file_path": ("STRING", {"default": "", "multiline": False, "tooltip": GGUF_TOOLTIPS["audio_file_path"]}),
                 "duration_seconds": VIDEO_DURATION_INPUT,
+                **VISION_PROMPT_INPUTS,
+                **SIZE_INPUTS,
             },
             "hidden": {
                 "unique_id": "UNIQUE_ID",
@@ -2785,6 +2860,11 @@ class ThinkingLLM_QwenVL_GGUF_Advanced(QwenVLGGUFBase):
         hf_token="",
         duration_seconds=5.0,
         mask_mode="focus",
+        system_prompt="",
+        task_prompt="",
+        include_aspect_ratio=True,
+        width=None,
+        height=None,
     ):
         _ = legacy_seed_mode
         _ = legacy_unload_after_run
@@ -2826,6 +2906,11 @@ class ThinkingLLM_QwenVL_GGUF_Advanced(QwenVLGGUFBase):
             hf_token=hf_token,
             duration_seconds=duration_seconds,
             mask_mode=mask_mode,
+            system_prompt=system_prompt,
+            task_prompt=task_prompt,
+            include_aspect_ratio=include_aspect_ratio,
+            width=width,
+            height=height,
         )
         hf_token = ""
         mask_preview, _ = apply_mask_highlight(image, mask, mode=mask_mode)

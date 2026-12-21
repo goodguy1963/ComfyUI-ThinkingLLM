@@ -4,6 +4,7 @@ The ThinkingLLM Decision Router runs inference in the ComfyUI process. It does n
 
 ## Runtime capabilities
 
+- **vLLM d3** works in the Community Image and Text Router and Decision Fields nodes. It reads the final logits of a single non-causal batch. Image mode uses MTMD embeddings and `llama_batch_ext_set_output_logits`. Keep the whole request within 2,048 tokens, including the image, question and options. Shorten route descriptions or input text if necessary. The first 52 codes in these four checkpoints are A through Z and AA through AZ. d3 scores choices only. With `include_reason` enabled, the node returns the decision with a null reason and a diagnostic.
 - **Text routing:** OpenJev 27B needs final-position logits; Clef-Flash 9B and Clef 27B need the native extended decision-batch API (`llama_batch_ext_*`, `llama_process`, and `llama_batch_ext_set_decision_order`). Both read native decision scores without generating an answer string.
 - **Image routing:** OpenJev additionally needs MTMD image evaluation and Clef additionally needs MTMD image embedding APIs. The same native decision heads score the candidate routes after image encoding.
 
@@ -19,12 +20,18 @@ After installing, restart ComfyUI so it loads the replacement native library. If
 
 ## Models and licenses
 
-Model GGUFs download on first use into `ComfyUI/models/LLM/GGUF`. The matching BF16 projector downloads only when an Image Router first uses that model:
+Model GGUFs download on first use into `ComfyUI/models/LLM/GGUF`. Image nodes also download the matching projector (Q8_0 for d3, BF16 for Clef and OpenJev). Text nodes skip the projector.
 
 | Model | Repository | Quantization | License |
 | --- | --- | --- | --- |
 | Clef-Flash 9B | [`ggml-org/Clef-Flash-GGUF`](https://huggingface.co/ggml-org/Clef-Flash-GGUF) | Q4_K_M | Apache-2.0 |
 | Clef 27B | [`ggml-org/Clef-GGUF`](https://huggingface.co/ggml-org/Clef-GGUF) | Q4_K_M | Apache-2.0 |
 | OpenJev 27B | [`ggml-org/OpenJev-GGUF`](https://huggingface.co/ggml-org/OpenJev-GGUF) | Q4_K_M | CC BY-NC-4.0 |
+| d3-lite 0.8B | [`ggml-org/vllm-d3-lite-GGUF`](https://huggingface.co/ggml-org/vllm-d3-lite-GGUF) | Q8_0 | Apache-2.0 |
+| d3-nano 2B | [`ggml-org/vllm-d3-nano-GGUF`](https://huggingface.co/ggml-org/vllm-d3-nano-GGUF) | Q8_0 | Apache-2.0 |
+| d3-mini 4B | [`ggml-org/vllm-d3-mini-GGUF`](https://huggingface.co/ggml-org/vllm-d3-mini-GGUF) | Q4_K_M | Apache-2.0 |
+| d3-flash 9B | [`ggml-org/vllm-d3-flash-GGUF`](https://huggingface.co/ggml-org/vllm-d3-flash-GGUF) | Q4_K_M | Apache-2.0 |
+
+The d3-lite image and text paths were tested with JamePeng 0.4.5+cu130 and 0.4.11+cu130 on Windows. The other three sizes use the same [d3 decision format](https://huggingface.co/vllm-sr/d3-mini/blob/main/decision_config.json).
 
 Commercial builds show the two Clef models only. OpenJev remains unavailable there because its model license is non-commercial. Commercial builds also follow ThinkingLLM's existing policy of requiring cleared models to be preinstalled rather than downloading weights at runtime.

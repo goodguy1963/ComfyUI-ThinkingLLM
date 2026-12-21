@@ -10,6 +10,11 @@ MAX_DECISION_ROUTES = 52
 OPENJEV_LABELS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 
 
+def is_d3_decision_file(filename: str) -> bool:
+    """Keep d3 option-code models and their projectors out of generative GGUF selectors."""
+    return filename.lower().startswith(("vllm-d3-", "mmproj-vllm-d3-"))
+
+
 def normalize_routes(values: Iterable[tuple[str, str]]) -> list[dict[str, object]]:
     """Validate route widget pairs and retain their fixed output-slot indexes."""
     routes: list[dict[str, object]] = []

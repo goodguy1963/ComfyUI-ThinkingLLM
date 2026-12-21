@@ -2064,6 +2064,24 @@ class TestModelRecommendations(unittest.TestCase):
 
 
 class TestPromptEnhancerMetadata(unittest.TestCase):
+    def test_qwen35_text_config_keeps_thinking_control(self):
+        with mock.patch.dict(sys.modules, build_loader_test_stubs(), clear=False):
+            module = load_module_from_file("AILab_QwenVL_PromptEnhancer.py", "thinkingllm_text_config_test")
+        loader = mock.Mock()
+        model = loader.from_pretrained.return_value.eval.return_value
+        with mock.patch.multiple(
+            module, AutoModelForCausalLM=loader, AutoTokenizer=mock.Mock(),
+            ensure_model=mock.Mock(return_value="local"), trust_remote_code_for_snapshot=mock.Mock(return_value=False),
+            ensure_cuda_vram_headroom=mock.Mock(), HF_TEXT_MODELS={"local": {"repo_id": "Qwen/Qwen3.5-2B"}},
+        ):
+            for kind, expected in (("qwen3_5_text", True), ("qwen3_5_moe_text", True), ("qwen3", False)):
+                with self.subTest(model_type=kind):
+                    model.config.model_type = kind
+                    node = module.ThinkingLLM_QwenVL_PromptEnhancer()
+                    node._load_text_model("local", module.Quantization.FP16, "cpu")
+                    self.assertEqual(node.is_qwen35, expected)
+                    self.assertEqual(loader.from_pretrained.call_args.kwargs["dtype"], module.torch.float32)
+
     def test_hf_prompt_enhancer_metadata_matches_runtime(self):
         source = read_source("AILab_QwenVL_PromptEnhancer.py")
         self.assertIn('RETURN_TYPES = ("STRING", "STRING")', source)
@@ -2151,6 +2169,11 @@ class TestSharedComfyUITextEncoders(unittest.TestCase):
                 self.assertEqual([str(PKG / "qwen3vl_8b_fp8_scaled.safetensors")], calls["load"]["ckpt_paths"])
                 self.assertFalse(calls["tokenize"][1]["thinking"])
                 self.assertEqual(7, calls["generate"][1]["seed"])
+                node.generate("edit", torch.zeros((1, 2, 4, 3)), None, 4, 32, 0.7, 0.9, 1, 1.1,
+                              model_name=qwen_name, system_prompt="Return JSON", reference_media="aspect_ratio 2:1\n")
+                self.assertEqual(calls["tokenize"][0], "aspect_ratio 2:1\nedit")
+                self.assertEqual(calls["tokenize"][1]["system_prompt"], "Return JSON")
+                self.assertEqual(len(calls["tokenize"][1]["images"]), 1)
                 calls["decoded_text"] = "  "
                 with self.assertRaisesRegex(RuntimeError, "without producing text"):
                     node.generate("hello", None, None, 4, 32, 0.7, 0.9, 1, 1.1, model_name=qwen_name, seed=8)
@@ -2873,6 +2896,86 @@ class TestLegacyNodeNameCompatibility(unittest.TestCase):
                         self.assertIn(node_type, resolved_types)
 
 
+class TestVisionPromptInputs(unittest.TestCase):
+    def test_hf_processor_receives_distinct_system_and_multimodal_user_turns(self):
+        with mock.patch.dict(sys.modules, build_loader_test_stubs(), clear=False):
+            module = load_module_from_file("AILab_QwenVL.py", "thinkingllm_vision_processor_test")
+        node = module.QwenVLBase()
+        node.model = mock.Mock(config=None)
+        node.processor = mock.Mock()
+        node.processor.apply_chat_template.return_value = "formatted"
+        node.processor.side_effect = InterruptedError("stop before inference")
+        with mock.patch.object(node, "tensor_to_pil", return_value="image"), \
+                mock.patch.dict(node.generate.__globals__, {"ensure_cuda_vram_headroom": mock.Mock()}):
+            with self.assertRaisesRegex(InterruptedError, "stop before inference"):
+                node.generate("edit", torch.zeros((1, 2, 4, 3)), None, 4, 32, 0.7, 0.9, 1, 1.1,
+                              system_prompt="Return JSON", reference_media="aspect_ratio 2:1\n")
+        turns = node.processor.apply_chat_template.call_args.args[0]
+        self.assertEqual([turn["role"] for turn in turns], ["system", "user"])
+        self.assertEqual(turns[0]["content"][0]["text"], "Return JSON")
+        self.assertEqual([part["type"] for part in turns[1]["content"]], ["text", "image", "text"])
+        self.assertEqual(turns[1]["content"][0]["text"], "aspect_ratio 2:1\n")
+        self.assertEqual(turns[1]["content"][2]["text"], "edit")
+        self.assertEqual(node.processor.call_args.kwargs["images"], ["image"])
+
+    def test_nodes_preserve_custom_prompt_and_append_optional_inputs(self):
+        package = load_thinkingllm_loader_subset([
+            "AILab_QwenVL.py", "AILab_QwenVL_GGUF.py",
+            "AILab_QwenVL_PromptEnhancer.py", "AILab_QwenVL_GGUF_PromptEnhancer.py",
+        ])
+        for prefix in ("ThinkingLLM_QwenVL", "ThinkingLLM_QwenVL_GGUF"):
+            for suffix in ("", "_Advanced", "_PromptEnhancer"):
+                with self.subTest(node=prefix + suffix):
+                    cls = package.NODE_CLASS_MAPPINGS[prefix + suffix]
+                    inputs = cls.INPUT_TYPES()
+                    optional = inputs["optional"]
+                    self.assertTrue(optional["task_prompt"][1]["multiline"])
+                    user_field = "prompt_text" if suffix == "_PromptEnhancer" else "custom_prompt"
+                    for field in (inputs["required"][user_field], optional["task_prompt"]):
+                        self.assertIn("{custom_prompt}", field[1]["placeholder"])
+                        self.assertIn("{custom_prompt}", field[1]["tooltip"])
+                    self.assertEqual(inspect.signature(cls.process).parameters["task_prompt"].default, "")
+                    if suffix == "_PromptEnhancer":
+                        self.assertIn("custom_system_prompt", inputs["required"])
+                        self.assertIn("prompt_text", inputs["required"])
+                        self.assertNotIn("include_aspect_ratio", optional)
+                        continue
+                    self.assertIn("custom_prompt", inputs["required"])
+                    self.assertTrue(optional["system_prompt"][1]["multiline"])
+                    self.assertTrue(optional["include_aspect_ratio"][1]["default"])
+                    for dim in ("width", "height"):
+                        if suffix == "_Advanced":
+                            self.assertEqual(optional[dim][0], "INT")
+                            self.assertTrue(optional[dim][1]["forceInput"])
+                        else:
+                            self.assertNotIn(dim, optional)
+
+    def test_gguf_advanced_sends_system_image_and_rendered_task_in_order(self):
+        with mock.patch.dict(sys.modules, build_loader_test_stubs(), clear=False):
+            module = load_module_from_file("AILab_QwenVL_GGUF.py", "thinkingllm_vision_prompt_test")
+        node = module.ThinkingLLM_QwenVL_GGUF_Advanced()
+        args = {key: spec[1]["default"] for key, spec in node.INPUT_TYPES()["required"].items()}
+        args.update(preset_prompt="", custom_prompt="edit", system_prompt="Return JSON",
+                    task_prompt="Selection: {aspect_ratio}\nUser input: {custom_prompt}",
+                    image=torch.zeros((1, 8, 8, 3)), width=5440, height=3072,
+                    include_aspect_ratio=False, keep_model_loaded=True,
+                    enable_thinking=True, max_tokens=8192, ctx=32768, stream_tokens_to_terminal=False)
+        node.llm = mock.Mock()
+        node.chat_handler = object()
+        node.llm.create_chat_completion.return_value = iter([{"choices": [{"delta": {"content": "ok"}}]}])
+        with mock.patch.object(node, "_load_model"), mock.patch.object(node, "_encode_media", return_value=["PNG"]), \
+                mock.patch.object(module, "_resolve_model_entry"), mock.patch.object(module, "PROMPT_CACHE", {}), \
+                mock.patch.object(module, "get_node_saved_prompt_with_seed", return_value=None), \
+                mock.patch.object(module, "set_node_saved_prompt"), mock.patch.object(module, "save_prompt_cache"):
+            self.assertEqual(node.process(**args)[0], "ok")
+        messages = node.llm.create_chat_completion.call_args.kwargs["messages"]
+        self.assertEqual(messages[0], {"role": "system", "content": "Return JSON"})
+        parts = messages[1]["content"]
+        self.assertEqual([part["type"] for part in parts], ["text", "image_url", "text"])
+        self.assertIn("<Picture 1> aspect_ratio 85:48", parts[0]["text"])
+        self.assertEqual(parts[2]["text"], "Selection: 85:48\nUser input: edit")
+
+
 class TestGGUFAdvancedWorkflowCompatibility(unittest.TestCase):
     LEGACY_REQUIRED_PREFIX = [
         "model_name",
@@ -2968,15 +3071,17 @@ class TestGGUFAdvancedWorkflowCompatibility(unittest.TestCase):
             "AILab_QwenVL_GGUF_PromptEnhancer.py",
             "AILab_WhisperASR.py",
         ])
+        vision = {"image", "video", "mask", "duration_seconds", "system_prompt", "task_prompt", "include_aspect_ratio"}
+        gguf = vision | {"mask_mode", "audio", "audio_file_path"}
         expected_optional_inputs = {
-            "ThinkingLLM_QwenVL": {"image", "video", "mask", "duration_seconds"},
-            "ThinkingLLM_QwenVL_Advanced": {"image", "video", "mask", "duration_seconds"},
-            "ThinkingLLM_QwenVL_PromptEnhancer": {"duration_seconds"},
-            "ThinkingLLM_QwenVL_GGUF": {"image", "video", "mask", "mask_mode", "audio", "audio_file_path", "duration_seconds"},
-            "ThinkingLLM_QwenVL_GGUF_Advanced": {"image", "video", "mask", "mask_mode", "audio", "audio_file_path", "duration_seconds"},
+            "ThinkingLLM_QwenVL": vision,
+            "ThinkingLLM_QwenVL_Advanced": vision | {"width", "height"},
+            "ThinkingLLM_QwenVL_PromptEnhancer": {"duration_seconds", "task_prompt"},
+            "ThinkingLLM_QwenVL_GGUF": gguf,
+            "ThinkingLLM_QwenVL_GGUF_Advanced": gguf | {"width", "height"},
             "ThinkingLLM_Gemma4_Audio_GGUF": {"audio", "audio_file_path"},
             "ThinkingLLM_Whisper_ASR": {"audio", "audio_file_path"},
-            "ThinkingLLM_QwenVL_GGUF_PromptEnhancer": {"duration_seconds"},
+            "ThinkingLLM_QwenVL_GGUF_PromptEnhancer": {"duration_seconds", "task_prompt"},
         }
 
         for node_name, expected in expected_optional_inputs.items():

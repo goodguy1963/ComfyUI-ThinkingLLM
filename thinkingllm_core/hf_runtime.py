@@ -46,6 +46,7 @@ from thinkingllm_core.media import (
 from thinkingllm_core.model_access import resolve_model_catalog_name
 from thinkingllm_core.hf_trust import trust_remote_code_for_snapshot
 from thinkingllm_core.prompt_contracts import (
+    prepare_vision_prompt,
     QWEN_THINKING_BUDGET_POLICY_VERSION,
     apply_qwen_soft_thinking_directive,
     apply_video_duration_context,
@@ -302,10 +303,14 @@ class QwenVLBase:
         enable_thinking=True,
         seed=0,
         preset_name="",
+        system_prompt="",
+        reference_media="",
     ):
         model_info = HF_ALL_MODELS.get(model_name, {})
         native_family = model_info.get("native_family")
         if native_family:
+            # Native encoders insert image tokens themselves and accept one text string.
+            prompt_text = reference_media + prompt_text
             if num_beams != 1:
                 raise ValueError("[QwenVL] ComfyUI text encoders support num_beams=1 only")
             if native_family == "gemma3" and video is not None:
@@ -325,6 +330,8 @@ class QwenVLBase:
 
             def _tokenize_native(thinking_enabled: bool):
                 tokenize_kwargs = {"skip_template": False, "thinking": bool(thinking_enabled)}
+                if system_prompt:
+                    tokenize_kwargs["system_prompt"] = system_prompt
                 if native_family == "gemma3":
                     tokenize_kwargs["image"] = image[:1] if image is not None else None
                 else:
@@ -346,6 +353,7 @@ class QwenVLBase:
                 "INITIAL GENERATION",
                 preset_name,
                 prompt_text,
+                system_text=system_prompt,
                 media={
                     "image": 1 if image is not None else 0,
                     "video_frames": max(0, len(native_images) - (1 if image is not None else 0)),
@@ -387,19 +395,25 @@ class QwenVLBase:
                 thinking_enabled,
                 supports_soft_switch=supports_soft_think,
             )
-            conversation = [{"role": "user", "content": []}]
+            content = []
+            conversation = []
+            if system_prompt:
+                conversation.append({"role": "system", "content": [{"type": "text", "text": system_prompt}]})
+            conversation.append({"role": "user", "content": content})
+            if reference_media:
+                content.append({"type": "text", "text": reference_media})
             if image is not None:
                 if image.dim() == 4 and image.shape[0] > 1:
                     print(f"[QwenVL] IMAGE input contains {image.shape[0]} items; using the first item only. Use the video input for multi-frame analysis.")
-                conversation[0]["content"].append({"type": "image", "image": self.tensor_to_pil(image)})
+                content.append({"type": "image", "image": self.tensor_to_pil(image)})
             if video is not None:
                 frames = [self.tensor_to_pil(frame) for frame in video]
                 if len(frames) > frame_count:
                     idx = np.linspace(0, len(frames) - 1, frame_count, dtype=int)
                     frames = [frames[i] for i in idx]
                 if frames:
-                    conversation[0]["content"].append({"type": "video", "video": frames})
-            conversation[0]["content"].append({"type": "text", "text": effective_prompt_text})
+                    content.append({"type": "video", "video": frames})
+            content.append({"type": "text", "text": effective_prompt_text})
 
             chat_kwargs = {}
             if is_qwen35 or supports_soft_think:
@@ -412,8 +426,8 @@ class QwenVLBase:
                 **chat_kwargs
             )
 
-            images = [item["image"] for item in conversation[0]["content"] if item["type"] == "image"]
-            video_frames = [frame for item in conversation[0]["content"] if item["type"] == "video" for frame in item["video"]]
+            images = [item["image"] for item in content if item["type"] == "image"]
+            video_frames = [frame for item in content if item["type"] == "video" for frame in item["video"]]
             videos = [video_frames] if video_frames else None
             processed = self.processor(text=chat, images=images or None, videos=videos, return_tensors="pt")
             return effective_prompt_text, chat, processed, {
@@ -470,7 +484,8 @@ class QwenVLBase:
             "QwenVL HF",
             "INITIAL GENERATION",
             preset_name,
-            effective_prompt_text,
+            reference_media + effective_prompt_text,
+            system_text=system_prompt,
             formatted_text=chat,
             media=media,
         )
@@ -548,8 +563,20 @@ class QwenVLBase:
         cleaned_text = raw_text  # generate() returns raw; caller cleans if needed
         return cleaned_text, raw_text
 
-    def run(self, model_name, quantization, preset_prompt, custom_prompt, image, video, frame_count, max_tokens, temperature, top_p, num_beams, repetition_penalty, seed, keep_model_loaded, attention_mode, use_torch_compile, device, keep_last_prompt=False, unique_id=None, extra_pnginfo=None, node_class="QwenVL", stream_to_terminal=False, enable_thinking=True, hf_token: str | None = None, mask=None, llm_input_preset_name: str | None = None, duration_seconds=5.0):
+    def run(
+        self, model_name, quantization, preset_prompt, custom_prompt, image, video, frame_count, max_tokens,
+        temperature, top_p, num_beams, repetition_penalty, seed, keep_model_loaded, attention_mode,
+        use_torch_compile, device, keep_last_prompt=False,
+        unique_id=None, extra_pnginfo=None,
+        node_class="QwenVL",
+        stream_to_terminal=False, enable_thinking=True, hf_token: str | None = None, mask=None,
+        llm_input_preset_name: str | None = None, duration_seconds=5.0,
+        system_prompt="", task_prompt="", include_aspect_ratio=True, width=None, height=None,
+    ):
         model_name = resolve_model_catalog_name(HF_ALL_MODELS, model_name)
+        custom_prompt, prompt_context = prepare_vision_prompt(
+            custom_prompt, system_prompt, task_prompt, image, video, include_aspect_ratio, width, height,
+        )
         validate_minimax_reference_request(preset_prompt, custom_prompt)
         duration_preset_name = llm_input_preset_name or preset_prompt
         resolved_duration = resolve_video_duration(duration_preset_name, duration_seconds)
@@ -583,6 +610,7 @@ class QwenVLBase:
             top_p=top_p,
             repetition_penalty=repetition_penalty,
             **({"mask_prompt_contract_version": MASK_PROMPT_CONTRACT_VERSION} if mask_hash else {}),
+            **prompt_context,
             **duration_signature,
         )
 
@@ -625,6 +653,7 @@ class QwenVLBase:
             effective_duration_seconds=effective_duration_seconds,
             video_prompt_contract_version=resolved_duration.get("contract_version") if resolved_duration else None,
             mask_prompt_contract_version=MASK_PROMPT_CONTRACT_VERSION if mask_hash else None,
+            **prompt_context,
         )
 
         # Check cache first (only for random mode)
@@ -634,11 +663,7 @@ class QwenVLBase:
                 print(f"[QwenVL] Preset {llm_input_preset_name or preset_prompt}: cache hit for seed {seed}; no LLM call was made.")
                 return (cached_text,)
 
-        if custom_prompt and custom_prompt.strip():
-            # Combine user input with template - custom prompt first for priority
-            prompt = f"{custom_prompt.strip()}\n\n{prompt_template}" if prompt_template else custom_prompt.strip()
-        else:
-            prompt = prompt_template
+        prompt = "\n\n".join(part for part in ((custom_prompt or "").strip(), prompt_template) if part)
         if mask_hash:
             prompt = f"{prompt}\n\n{MASK_FOCUS_INSTRUCTION}".strip()
         prompt = apply_video_duration_context(prompt, duration_preset_name, duration_seconds)
@@ -670,6 +695,7 @@ class QwenVLBase:
                 enable_thinking=enable_thinking,
                 seed=seed,
                 preset_name=llm_input_preset_name or preset_prompt,
+                **prompt_context,
             )
             text = clean_model_output(
                 raw_text,

@@ -44,6 +44,96 @@ VIDEO_DURATION_INPUT = (
 )
 VIDEO_PRESET_METADATA: dict[str, dict] = {}
 
+CUSTOM_PROMPT_INPUT = ("STRING", {
+    "default": "", "multiline": True, "display_name": "Custom Prompt",
+    "placeholder": "Custom Prompt — type your request here, e.g. Make the car red.\nUse {custom_prompt} in the Task Prompt below to insert this text.",
+    "tooltip": "Type your request here or connect a text node. The node replaces each {custom_prompt} in the Task Prompt with this text. Leave the Task Prompt blank to use your request directly.",
+})
+TASK_PROMPT_INPUT = ("STRING", {
+    "default": "", "multiline": True, "dynamicPrompts": False, "display_name": "Task Prompt",
+    "placeholder": "Task Prompt (optional) — put {custom_prompt} where the Custom Prompt above should go.\nExample: Rewrite this request in one sentence: {custom_prompt}",
+    "tooltip": "The node inserts the text from Custom Prompt wherever you write {custom_prompt}. If you omit it, the text is added after the task. {aspect_ratio} inserts the exact W:H or adaptive.",
+})
+ASPECT_RATIO_INPUT = ("BOOLEAN", {
+    "default": True,
+    "tooltip": "Send the exact reduced W:H of the local input as reference metadata. Does not resize the image or force the output shape.",
+})
+VISION_PROMPT_INPUTS = {
+    "system_prompt": ("STRING", {
+        "default": "", "multiline": True, "dynamicPrompts": False, "display_name": "System Prompt",
+        "placeholder": "System Prompt (optional) — role and output rules",
+        "tooltip": "Optional system message. Leave blank for the existing default. Use a no-preset option for your own complete task.",
+    }),
+    "task_prompt": TASK_PROMPT_INPUT,
+    "include_aspect_ratio": ASPECT_RATIO_INPUT,
+}
+SIZE_INPUTS = {
+    name: ("INT", {
+        "forceInput": True, "min": 1,
+        "tooltip": "Connect both width and height from Get Image Size. The pair always overrides automatic detection, even when disabled.",
+    })
+    for name in ("width", "height")
+}
+
+
+def render_task_prompt(prompt: str, task_prompt: str, *, aspect_ratio: str = "", max_chars: int | None = None) -> str:
+    """Perform ComfyUI StringReplace literally, leaving JSON braces and user input alone."""
+    if not isinstance(task_prompt, str):
+        raise ValueError("task_prompt must be a string.")
+    if not task_prompt.strip():
+        return prompt
+    if "{input text}" in task_prompt:
+        raise ValueError("Update the Task Prompt before generating. Replace {input text} with {custom_prompt}.")
+    task_prompt = task_prompt.replace("{aspect_ratio}", aspect_ratio or "adaptive")
+    placeholder = "{custom_prompt}"
+    count = task_prompt.count(placeholder)
+    if max_chars is not None:
+        # Bound expansion before allocating a potentially large repeated user prompt.
+        length = len(task_prompt) + count * (len(prompt) - len(placeholder))
+        if not count and prompt:
+            length += len(prompt) + 2
+        if length > max_chars:
+            raise ValueError(f"Rendered task exceeds max_input_chars={max_chars}.")
+    if count:
+        return task_prompt.replace(placeholder, prompt)
+    return f"{task_prompt}\n\n{prompt}" if prompt else task_prompt
+
+
+def resolve_aspect_ratio(image, include_aspect_ratio: bool, width=None, height=None) -> str:
+    """Read ComfyUI HWC/BHWC geometry before masks or model-specific resizing."""
+    if width is None and height is None:
+        if not include_aspect_ratio or image is None:
+            return ""
+        shape = getattr(image, "shape", ())
+        if len(shape) not in (3, 4):
+            return ""
+        height, width = map(int, shape[-3:-1])
+    if any(type(value) is not int or value <= 0 for value in (width, height)):
+        raise ValueError("Connect both width and height as positive integers, or leave both disconnected.")
+    divisor = math.gcd(width, height)
+    return f"{width // divisor}:{height // divisor}"
+
+
+def reference_media_text(ratio: str) -> str:
+    return f"Reference Media: <Picture 1> aspect_ratio {ratio}\n" if ratio else ""
+
+
+def prepare_vision_prompt(custom_prompt, system_prompt, task_prompt, image, video,
+                          include_aspect_ratio, width, height) -> tuple[str, dict[str, str]]:
+    """Keep the rendered task and optional context identical for generation and both caches."""
+    context = {}
+    if system_prompt.strip():
+        context["system_prompt"] = system_prompt.strip()
+    source = image if image is not None else video
+    ratio = resolve_aspect_ratio(source, include_aspect_ratio, width, height)
+    if ratio:
+        if image is not None:
+            context["reference_media"] = reference_media_text(ratio)
+        else:
+            label = "Video frame aspect_ratio" if video is not None else "Aspect ratio"
+            context["reference_media"] = f"{label}: {ratio}\n"
+    return render_task_prompt(custom_prompt, task_prompt, aspect_ratio=ratio), context
+
 
 def estimate_qwen_text_tokens(*parts):
     """Conservatively estimate prompt tokens when an exact tokenizer is unavailable."""

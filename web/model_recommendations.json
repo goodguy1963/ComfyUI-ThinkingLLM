@@ -2,6 +2,24 @@
   "version": 1,
   "rules": [
     {
+      "id": "lfm3_vl_2b",
+      "priority": 100,
+      "match_any": ["LFM3-VL-2B"],
+      "family_label": "LiquidAI LFM3-VL 2B",
+      "sources": ["https://huggingface.co/LiquidAI/LFM3-VL-2B"],
+      "support_notes": {
+        "hf": "Use the GGUF vision node for this model.",
+        "gguf": "Use the matching LFM3-VL projector and a build with GenericMTMDChatHandler.",
+        "soft_switch": "Use the thinking toggle to control the LFM3 chat template."
+      },
+      "thinking_on": {"temperature": 0.1, "top_p": 1.0, "top_k": 50, "max_tokens": 2048, "ctx_min": 8192},
+      "thinking_off": {"temperature": 0.1, "top_p": 1.0, "top_k": 50, "max_tokens": 2048, "ctx_min": 8192},
+      "notes": [
+        "Ask for visible details, readable text, or the positions of objects in a reference image.",
+        "Start with a short description and increase context when working with multiple frames."
+      ]
+    },
+    {
       "id": "qwen38_blackfrost_27b",
       "priority": 110,
       "match_any": [
