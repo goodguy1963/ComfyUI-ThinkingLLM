@@ -1,31 +1,78 @@
 # ComfyUI-QwenVL Update Log
 
-## Unreleased - Prompt templates, image proportions and compact models
+## Version 3.2.0 (2026/12/21) - Prompt templates, image proportions, OCR and compact models
 
-### Breaking change for existing task templates
+### Breaking change for Task Prompt templates
 
-Replace **`{input text}` with `{custom_prompt}`** in every Task Prompt, including templates supplied by a connected text node. The old placeholder stops generation before the model runs. For example, change `Apply this edit: {input text}` to `Apply this edit: {custom_prompt}`. Leave the actual request in Custom Prompt unchanged.
+**Replace `{input text}` with `{custom_prompt}` in Task Prompt.** This also applies when a connected text node supplies the template. If the old marker reaches Task Prompt, ThinkingLLM stops before inference and tells you what to replace.
 
-- Custom Prompt accepts your request directly or from a connected node. Task Prompt inserts it at each `{custom_prompt}`. Without that placeholder, the request follows the task. A separate String Replace node is unnecessary.
-- The HF and GGUF vision nodes now accept a separate System Prompt. Both text Prompt Enhancers and the OpenAI-compatible API node also support Task Prompt. Existing input keys and connections are preserved.
-- Local image inputs send their exact reduced aspect ratio by default. Switch off `include_aspect_ratio` to omit it. On both Advanced nodes, a connected `width` and `height` pair from Get Image Size overrides the switch. Use `{aspect_ratio}` in a task to insert the ratio or `adaptive` when unavailable.
+| Where | What to enter |
+| --- | --- |
+| Old template | `Keep the background unchanged. Apply this edit: {input text}` |
+| New Task Prompt | `Keep the background unchanged. Apply this edit: {custom_prompt}` |
+| Custom Prompt | `Make the car red.` |
+| Rendered request | `Keep the background unchanged. Apply this edit: Make the car red.` |
 
-### New local models
+**Who needs to migrate?** Update templates that still contain the old marker when you use the built-in Task Prompt field. If your v3.1.5 workflow sends a finished request directly to Custom Prompt, leave Task Prompt blank. The existing `custom_prompt` input and its connections still work. No global search-and-replace is needed in your actual requests.
 
-- Clef routing now supports the typed decision adapter in JamePeng 0.4.11 as well as the older native decision-order interface.
-- Choose Qwen3.5 0.8B or 2B for HF and GGUF vision or text prompt enhancement. The HF Prompt Enhancer recognizes the nested Qwen3.5 text configuration so the thinking switch works when Transformers loads only the text model.
-- Use LiquidAI LFM3-VL-2B for GGUF vision with a matching Q8_0 projector. The backend needs native `lfm3` support and `GenericMTMDChatHandler`. Keep identically named Qwen projectors in their respective model directories.
-- Community Image and Text Decision Router and Decision Fields nodes now offer vLLM d3-lite, d3-nano, d3-mini and d3-flash. Each request must fit in 2,048 tokens including image and options. d3 scores choices only. Asking for a reason returns a null reason and a diagnostic.
+To move an existing **String Replace** setup into ThinkingLLM, connect the original request to **Custom Prompt** and the unmodified template to **Task Prompt**. Change the marker in the template, then bypass the old replacement node. Put role and output rules in **System Prompt**. On a vision node, select **Custom prompt + image (no preset)** to use just your own instructions.
 
-### Image transcription
+### Upgrade checklist
 
-The new **🔤 OCR — Extract Text** preset uses the selected vision model on all four HF and GGUF vision nodes. It keeps document labels, JSON and code fences in the transcription. No Roboflow or docTR installation is needed.
+1. Update ThinkingLLM, then install `requirements.txt` with the Python interpreter that runs ComfyUI. The minimum Transformers version rises from **5.2.0 to 5.24.1**. The supported Hugging Face Hub range is `>=1.31.0,<3.0`.
+2. Run `python -m pip check` in that environment. Other node packs can pin incompatible versions of Transformers, Tokenizers or Hugging Face Hub. Review those constraints before changing a shared installation.
+3. If you use GGUF, check the [backend guide](https://github.com/goodguy1963/ComfyUI-ThinkingLLM/blob/v3.2.0/docs/MODELS_AND_BACKENDS.md) for your model. Close ComfyUI before changing native libraries. Existing compatible builds can stay installed.
+4. Restart ComfyUI and reload the editor. Check the template marker and the new aspect-ratio default before running a saved workflow.
 
-### Upgrade steps
+For Windows portable, run these commands from the folder containing `python_embeded` and `ComfyUI`.
 
-1. Install the updated `requirements.txt` with ComfyUI's Python. This release raises the Transformers minimum to **5.24.1** and requires `huggingface-hub>=1.31.0,<3.0`.
-2. Check [GGUF model support](docs/MODELS_AND_BACKENDS.md) and [Decision Router runtime requirements](docs/LLAMA_CPP_SYSTEMONE_INSTALL.md) if you use the new native backends.
-3. Restart ComfyUI, reload the editor and update any old Task Prompt placeholders as described above.
+```powershell
+.\python_embeded\python.exe -m pip install -r .\ComfyUI\custom_nodes\ComfyUI-ThinkingLLM\requirements.txt
+.\python_embeded\python.exe -m pip check
+```
+
+### Compose prompts inside the node
+
+- The standard and Advanced HF and GGUF vision nodes now separate **System Prompt**, **Task Prompt** and **Custom Prompt**. Both text Prompt Enhancers and the OpenAI-compatible API node also accept Task Prompt. Existing workflow input keys are preserved.
+- Each `{custom_prompt}` in the task is replaced literally. JSON braces and placeholders inside the inserted request stay intact. If a nonempty task has no marker, the request follows the task. An empty task passes the request through directly.
+- The API node checks the expanded request against its input limit. Prompt caching takes the rendered request, system instructions and reference geometry into account. Older saved help text is kept out of the new prompt widgets.
+
+### Image proportions without guessing
+
+- **Enabled by default.** The node calculates the exact reduced width-to-height ratio before cropping or resizing. A 5440 × 3072 image gives `85:48`. With only a video connected, the vision nodes use its frame dimensions. The API node reads local images and does not fetch a remote URL just to determine its size.
+- On both **Advanced** vision nodes, connect the two **Get Image Size** outputs to `width` and `height`. Both values must be positive integers. A connected pair takes priority even when `include_aspect_ratio` is off. To omit the metadata, disconnect both and turn the switch off.
+- The ratio describes the reference image. To request a matching output shape in a MiniMax task, write `User Aspect Ratio Selection: {aspect_ratio}`. The marker becomes `adaptive` when no ratio is available.
+
+### OCR with the selected vision model
+
+Choose **🔤 OCR — Extract Text** on any of the four vision nodes. Connect an image and leave Custom Prompt empty to read the whole page, or narrow it down with a request such as `Only the invoice number and total`. Read the result from `RESPONSE`. No separate OCR service, Roboflow or docTR package is required.
+
+The preset asks the model to preserve the original language, punctuation and line breaks and to mark unreadable spans with `[unclear]`. Document labels, JSON and code fences are preserved during cleanup. Literal model control tags such as `<think>...</think>` can still be filtered out. Check critical numbers against the original.
+
+### New Community models
+
+| Model | Nodes | Formats and requirements |
+| --- | --- | --- |
+| Qwen3.5 0.8B and 2B | HF and GGUF vision nodes and text Prompt Enhancers | HF checkpoints or GGUF Q4_K_M, Q6_K, Q8_0 and BF16 |
+| LiquidAI LFM3-VL-2B | GGUF vision nodes | Q4_K_M or Q8_0 with the matching Q8_0 projector, native `lfm3` support and `GenericMTMDChatHandler` |
+| vLLM d3-lite 0.8B and d3-nano 2B | Image and Text Decision Router and Decision Fields | GGUF Q8_0 |
+| vLLM d3-mini 4B and d3-flash 9B | Image and Text Decision Router and Decision Fields | GGUF Q4_K_M |
+
+Keep each Qwen vision projector in its own model directory. Different sizes share the filename `mmproj-BF16.gguf`. The loader now checks the model directory when matching these files. The HF Prompt Enhancer also recognizes Qwen3.5 text-only configurations so the thinking switch works when Transformers loads the text component.
+
+### Decision routing and llama.cpp compatibility
+
+- d3 runs locally through llama.cpp. It scores 2–52 choices in one batch. Keep the entire request within **2,048 tokens**, including the image, question and options. Shorten route descriptions or input text if necessary.
+- Clef uses the typed `create_decision` interface on JamePeng 0.4.11 and retains the native decision-order path on older compatible builds. The router maps scores back to the configured route names and socket numbers.
+- d3 and the typed Clef and OpenJev adapters in 0.4.11 only score choices. With `include_reason` enabled, routing still completes and returns `reason: null` with a diagnostic. See the [Decision Router runtime guide](https://github.com/goodguy1963/ComfyUI-ThinkingLLM/blob/v3.2.0/docs/LLAMA_CPP_SYSTEMONE_INSTALL.md) for backend requirements.
+
+### Verification
+
+- All **322 Python tests** and **11 JavaScript tests** passed on Windows, including the symlink check. The API model catalog passed validation.
+- Live ComfyUI checks with llama-cpp-python 0.4.11+cu130 verified Gemma 4 E4B transcription of a two-line image with a decimal amount and Clef-Flash 9B routing for text and images. Both Clef tests also verified the explanation diagnostic.
+- The new d3 and LFM3 paths received catalog and backend checks. Full-weight inference for those models was not repeated during final release validation.
+
+[Compare v3.1.5 with v3.2.0](https://github.com/goodguy1963/ComfyUI-ThinkingLLM/compare/v3.1.5...v3.2.0)
 
 ## Version 3.1.5 (2026/12/12) - ComfyUI loader isolation and Qwen GGUF fixes
 

@@ -23,6 +23,10 @@
 - Keep the same version mirrored in the `__init__.py` metadata block and `custom_nodes.json` so local ComfyUI metadata and manager-facing metadata stay aligned.
 - README still contains historical upstream links and changelog references beyond the top-level fork identity; that is acceptable for attribution, but a docs pass should normalize publish-facing instructions before release.
 
+## ThinkingLLM 3.2.0 release record
+
+The three version fields are synchronized at **3.2.0**. Task Prompt templates use `{custom_prompt}` and reject `{input text}`. Keep the migration example and the default reference aspect ratio visible when announcing the release. The [release notes](../update.md) cover the updated HF dependencies, local OCR, compact models, typed Clef adapter and validation scope.
+
 ## ThinkingLLM 3.1.5 release record
 
 Keep the root and nodes/ entry point lists in __init__.py in sync with new nodes. Ship both thinkingllm_modules package files and use qualified imports for helpers, including imports inside functions. See update.md for compatibility and validation details.
