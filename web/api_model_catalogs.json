@@ -1,7 +1,7 @@
 {
   "version": 1,
   "description": "Curated convenience model lists for the ThinkingLLM API node. These are suggestions only and never override a server-side profile allowed_models allowlist. Maintained by hand; validated by tools/check_api_model_catalogs.py on every PR, push, and release.",
-  "updated_at": "2026-12-21",
+  "updated_at": "2026-12-22",
   "profiles": {
     "OpenAI": {
       "provider": "OpenAI",
@@ -310,6 +310,11 @@
         {
           "id": "openai/gpt-6.2-astra:batch",
           "label": "openai/gpt-6.2-astra:batch",
+          "vision": false
+        },
+        {
+          "id": "openai/gpt-6.2-cyber",
+          "label": "openai/gpt-6.2-cyber",
           "vision": false
         },
         {
@@ -733,6 +738,11 @@
           "vision": false
         },
         {
+          "id": "particle-ai/particle-1:free",
+          "label": "particle-ai/particle-1:free",
+          "vision": false
+        },
+        {
           "id": "prime-intellect/intellect-4",
           "label": "prime-intellect/intellect-4",
           "vision": false
@@ -1118,6 +1128,11 @@
           "vision": false
         },
         {
+          "id": "anthropic/claude-opus-5.6:batch",
+          "label": "anthropic/claude-opus-5.6:batch",
+          "vision": false
+        },
+        {
           "id": "anthropic/claude-opus-5:batch",
           "label": "anthropic/claude-opus-5:batch",
           "vision": false
@@ -1155,6 +1170,11 @@
         {
           "id": "anthropic/claude-sonnet-5.6",
           "label": "anthropic/claude-sonnet-5.6",
+          "vision": false
+        },
+        {
+          "id": "anthropic/claude-sonnet-5.6:batch",
+          "label": "anthropic/claude-sonnet-5.6:batch",
           "vision": false
         },
         {
@@ -1588,11 +1608,6 @@
           "vision": false
         },
         {
-          "id": "inclusionai/ling-3.0-flash",
-          "label": "inclusionai/ling-3.0-flash",
-          "vision": false
-        },
-        {
           "id": "inclusionai/ling-3.2-air",
           "label": "inclusionai/ling-3.2-air",
           "vision": false
@@ -1695,11 +1710,6 @@
         {
           "id": "nex-agi/nex-ic",
           "label": "nex-agi/nex-ic",
-          "vision": false
-        },
-        {
-          "id": "nvidia/nemotron-3-nano-30b-a3b",
-          "label": "nvidia/nemotron-3-nano-30b-a3b",
           "vision": false
         },
         {
@@ -2143,11 +2153,6 @@
           "vision": false
         },
         {
-          "id": "nousresearch/hermes-4-405b",
-          "label": "nousresearch/hermes-4-405b",
-          "vision": false
-        },
-        {
           "id": "openai/gpt-oss-120b",
           "label": "openai/gpt-oss-120b",
           "vision": false
@@ -2343,8 +2348,8 @@
           "vision": false
         },
         {
-          "id": "scaledown/toolcall-fast:free",
-          "label": "scaledown/toolcall-fast:free",
+          "id": "scaledown/toolcall-fast",
+          "label": "scaledown/toolcall-fast",
           "vision": false
         },
         {
@@ -3428,18 +3433,23 @@
           "vision": false
         },
         {
+          "id": "OBLITERATUS/Muse-Glimmer-1.5-30B-OBLITERATED",
+          "label": "OBLITERATUS/Muse-Glimmer-1.5-30B-OBLITERATED",
+          "vision": false
+        },
+        {
           "id": "OpenUncensored/Muse-Glimmer-1.5-30B-Uncensored",
           "label": "OpenUncensored/Muse-Glimmer-1.5-30B-Uncensored",
           "vision": false
         },
         {
-          "id": "Qwen/Qwen3-4B-Instruct-2507",
-          "label": "Qwen/Qwen3-4B-Instruct-2507",
+          "id": "Qwen/Qwen2.5-0.5B-Instruct",
+          "label": "Qwen/Qwen2.5-0.5B-Instruct",
           "vision": false
         },
         {
-          "id": "Qwen/Qwen3-VL-8B-Instruct",
-          "label": "Qwen/Qwen3-VL-8B-Instruct",
+          "id": "Qwen/Qwen3-4B-Instruct-2507",
+          "label": "Qwen/Qwen3-4B-Instruct-2507",
           "vision": false
         },
         {
@@ -3455,11 +3465,6 @@
         {
           "id": "Qwen/Qwen3.5-9B",
           "label": "Qwen/Qwen3.5-9B",
-          "vision": false
-        },
-        {
-          "id": "ResembleAI/chatterbox",
-          "label": "ResembleAI/chatterbox",
           "vision": false
         }
       ]
