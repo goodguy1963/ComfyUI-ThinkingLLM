@@ -2,12 +2,12 @@
 
 **ThinkingLLM** brings local Qwen, Gemma 4, LFM3-VL and Whisper models to [ComfyUI](https://github.com/comfyanonymous/ComfyUI). Use them to enhance prompts, analyze images and video, or transcribe audio. Decision nodes can route images and text to different workflow branches. You can also connect an approved OpenAI-compatible provider.
 
-[**Watch One Street, Two Worlds (6:12, 4K MP4)**](docs/thinkingllm-tour.mp4) · [Try the street edit](#live-token-streaming) · [Explore new ideas](#generate-more-ideas-from-one-prompt) · [OCR demo (18 s)](#read-text-from-an-image-ocr) · [Original YouTube walkthrough](https://youtu.be/K1JsvnzujOw)
+[**▶ Watch Your Computer Think on YouTube (6:12)**](https://youtu.be/MPTx_tk1qwU) · [Download the 4K MP4](https://raw.githubusercontent.com/goodguy1963/ComfyUI-ThinkingLLM/main/docs/thinkingllm-tour.mp4) · [Try the street edit](#live-token-streaming) · [Explore new ideas](#generate-more-ideas-from-one-prompt) · [OCR demo (18 s)](#read-text-from-an-image-ocr) · [Original YouTube walkthrough](https://youtu.be/K1JsvnzujOw)
 
-<a href="docs/thinkingllm-tour.mp4">
+<a href="https://youtu.be/MPTx_tk1qwU">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/thinkingllm-tour-poster.jpg">
-    <img src="docs/thinkingllm-tour.gif" alt="One Street, Two Worlds. Compare a medieval market and a cyberpunk city made from one street photograph. Open the 4K walkthrough.">
+    <img src="docs/thinkingllm-tour.gif" alt="One Street, Two Worlds. Compare a medieval market and a cyberpunk city made from one street photograph. Watch ThinkingLLM for ComfyUI on YouTube.">
   </picture>
 </a>
 
@@ -22,32 +22,32 @@ The 4K video includes English narration, optional English subtitles and 26 chapt
 
 | Start | Example |
 | --- | --- |
-| 0:00 | Spot the taxi in a medieval market |
-| 0:06 | Compare the original street with the direct edit |
-| 0:20 | Set the role, task and custom prompt in the standard ThinkingLLM node |
-| 0:43 | Enable streaming and thinking |
-| 0:54 | Watch 20 seconds of recorded tokens at their original speed |
-| 1:14 | Check how the taxi becomes a written instruction |
-| 1:33 | See what the image editor makes of the expanded prompt |
-| 1:46 | Compare two seeds and spot the modern clothing |
-| 2:03 | Route the finished image by what it shows |
-| 2:19 | Change one line and visit the same street in 2150 |
-| 2:35 | Follow the picture to the selected output |
-| 2:47 | Start with five words in Prompt Enhancer |
-| 3:02 | Explore three possible locations with a fixed image seed |
-| 3:19 | Keep the text and change the image seed |
-| 3:29 | Plan a four-shot walk through the tower |
-| 3:43 | Send each line to a separate output with Story Split |
-| 3:57 | Replace the glacier house door using a mask |
-| 4:19 | Pass image dimensions to the Advanced GGUF node |
-| 4:34 | Check the entrance with Decision Fields |
-| 4:46 | Read two lines from a screenshot with OCR |
-| 5:00 | Transcribe a client message and ask about the recording |
-| 5:15 | Route the request for night views to lighting |
-| 5:27 | Save the design rule for a local model or an API |
-| 5:39 | Choose a model for image or text input |
-| 5:51 | Choose a model for decisions or audio |
-| 6:01 | Return to the street |
+| [0:00](https://youtu.be/MPTx_tk1qwU?t=0) | Spot the taxi in a medieval market |
+| [0:06](https://youtu.be/MPTx_tk1qwU?t=6) | Compare the original street with the direct edit |
+| [0:20](https://youtu.be/MPTx_tk1qwU?t=20) | Set the role, task and custom prompt in the standard ThinkingLLM node |
+| [0:43](https://youtu.be/MPTx_tk1qwU?t=43) | Enable streaming and thinking |
+| [0:54](https://youtu.be/MPTx_tk1qwU?t=54) | Watch 20 seconds of recorded tokens at their original speed |
+| [1:14](https://youtu.be/MPTx_tk1qwU?t=74) | Check how the taxi becomes a written instruction |
+| [1:33](https://youtu.be/MPTx_tk1qwU?t=93) | See what the image editor makes of the expanded prompt |
+| [1:46](https://youtu.be/MPTx_tk1qwU?t=106) | Compare two seeds and spot the modern clothing |
+| [2:03](https://youtu.be/MPTx_tk1qwU?t=123) | Route the finished image by what it shows |
+| [2:19](https://youtu.be/MPTx_tk1qwU?t=139) | Change one line and visit the same street in 2150 |
+| [2:35](https://youtu.be/MPTx_tk1qwU?t=155) | Follow the picture to the selected output |
+| [2:47](https://youtu.be/MPTx_tk1qwU?t=167) | Start with five words in Prompt Enhancer |
+| [3:02](https://youtu.be/MPTx_tk1qwU?t=182) | Explore three possible locations with a fixed image seed |
+| [3:19](https://youtu.be/MPTx_tk1qwU?t=199) | Keep the text and change the image seed |
+| [3:29](https://youtu.be/MPTx_tk1qwU?t=209) | Plan a four-shot walk through the tower |
+| [3:43](https://youtu.be/MPTx_tk1qwU?t=223) | Send each line to a separate output with Story Split |
+| [3:57](https://youtu.be/MPTx_tk1qwU?t=237) | Replace the glacier house door using a mask |
+| [4:19](https://youtu.be/MPTx_tk1qwU?t=259) | Pass image dimensions to the Advanced GGUF node |
+| [4:34](https://youtu.be/MPTx_tk1qwU?t=274) | Check the entrance with Decision Fields |
+| [4:46](https://youtu.be/MPTx_tk1qwU?t=286) | Read two lines from a screenshot with OCR |
+| [5:00](https://youtu.be/MPTx_tk1qwU?t=300) | Transcribe a client message and ask about the recording |
+| [5:15](https://youtu.be/MPTx_tk1qwU?t=315) | Route the request for night views to lighting |
+| [5:27](https://youtu.be/MPTx_tk1qwU?t=327) | Save the design rule for a local model or an API |
+| [5:39](https://youtu.be/MPTx_tk1qwU?t=339) | Choose a model for image or text input |
+| [5:51](https://youtu.be/MPTx_tk1qwU?t=351) | Choose a model for decisions or audio |
+| [6:01](https://youtu.be/MPTx_tk1qwU?t=361) | Return to the street |
 
 All new street and architecture images were generated at native 4K or higher in ComfyUI. The original input photo measures 1360 × 768. The terminal excerpt replays recorded model output at its original pace. The router passes the picture to the selected output. The API example shows configuration only.
 

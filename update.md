@@ -1,5 +1,51 @@
 # ComfyUI-QwenVL Update Log
 
+## Version 3.3.0 (2026/12/22) - Vision models, decision routing and cleaner prompts
+
+[Watch Your Computer Think on YouTube](https://youtu.be/MPTx_tk1qwU) · [Try the street edit](https://github.com/goodguy1963/ComfyUI-ThinkingLLM/blob/v3.3.0/README.md#live-token-streaming) · [Model and backend guide](https://github.com/goodguy1963/ComfyUI-ThinkingLLM/blob/v3.3.0/docs/MODELS_AND_BACKENDS.md)
+
+### Breaking change for workflows using VRAM Cleanup
+
+**ThinkingLLM’s cleanup node now uses the ID `ThinkingLLM_VRAMCleanup`.** Another extension registers `VRAMCleanup` with different inputs. Previously, load order could determine which implementation a workflow received.
+
+1. Update ThinkingLLM, restart ComfyUI and reload the editor.
+2. If you used the old **ThinkingLLM** cleanup node, add **ThinkingLLM VRAM Cleanup** from **ThinkingLLM/Utils**. Match the old cleanup mode and reconnect its input and output.
+3. Check the connections before removing the old instance and saving a copy of the workflow. Leave cleanup nodes from other extensions untouched.
+
+There is no automatic alias because the old ID can belong to another extension. Workflows without this utility need no change. ComfyUI still manages memory automatically. You do not need to add a cleanup node to run the examples.
+
+### New vision models
+
+| Model | Backend | What to select |
+| --- | --- | --- |
+| Qwen3-VL 2B Instruct | Transformers and GGUF | For GGUF, choose Q4_K_M, Q8_0 or F16 with the matching Q8_0 projector. |
+| MiniCPM-V 4.7 1B | GGUF | Keep `mmproj-model-f16.gguf` in the matching folder. This variant answers directly regardless of the thinking switch. |
+| Qwen4 35B A3B | GGUF | Choose the first of three shards for Q2_K, Q4_K_M or Q8_0. Use a Qwen4-capable backend with `GenericMTMDChatHandler`. |
+
+For split GGUFs, the selector lists the first shard only. The loader reuses complete local sets, looks for existing parts and checks available space for missing files with known download sizes. Qwen4 Q4_K_M with its projector takes about 33.51 GB on disk.
+
+### Decision Router and Decision Fields
+
+- **Image and text** gain d3-edge 0.6B, LiquidAI d1 2B and Clef 2. **Text only** gains NVIDIA Nemotron 3.5 Decision 8B and Julia 1. Image selectors exclude text-only options. Commercial builds retain the existing model restrictions.
+- Router and Fields share local scoring. The typed adapter matches choices by name, checks the returned probabilities and preserves the order of your output sockets. Generative model menus filter out decision weights.
+- The four new typed models other than d3-edge require `Llama.create_decision` and the matching registered adapter. The installer checks support before downloading weights. Backend checks also preserve live llama.cpp batch classes between requests.
+
+See the [decision backend guide](https://github.com/goodguy1963/ComfyUI-ThinkingLLM/blob/v3.3.0/docs/LLAMA_CPP_SYSTEMONE_INSTALL.md) for adapter names, compatible builds and model-specific requirements.
+
+### Clean answers and predictable model storage
+
+- When a supported Transformers template opens a thinking block inside the prompt, ThinkingLLM separates that prefix from the final answer in both streaming and non-streaming generation. The original model output remains available through `RAW_TRACE`. A cleaner-version change invalidates affected cached results.
+- The text Prompt Enhancer handles the same template behavior so that a reasoning prefix stays out of the downstream image prompt.
+- Model downloads follow the priority of ComfyUI’s configured `LLM` directories. HF snapshots use `Qwen-VL` and GGUF models use `GGUF`. Explicit GGUF catalog overrides take precedence. Existing files in other configured folders and the built-in location remain discoverable.
+
+### Walkthrough and verification
+
+The six-minute [4K walkthrough](https://youtu.be/MPTx_tk1qwU) follows a taxi through a medieval market and a city in 2150. Watch [20 seconds of recorded tokens at original speed](https://youtu.be/MPTx_tk1qwU?t=55), compare two fixed seeds and [route the finished pictures](https://youtu.be/MPTx_tk1qwU?t=123). The README includes the source photo, prompt templates and an OCR example.
+
+Validation covered 342 Python tests, 11 JavaScript tests and the API model catalog. The walkthrough uses Qwen3.5-2B for the street prompt and Clef-Flash 9B for image routing. The new catalog entries have regression coverage. Full-weight inference was not verified for every new model.
+
+[Compare v3.2.0 with v3.3.0](https://github.com/goodguy1963/ComfyUI-ThinkingLLM/compare/v3.2.0...v3.3.0)
+
 ## Version 3.2.0 (2026/12/21) - Prompt templates, image proportions, OCR and compact models
 
 ### Breaking change for Task Prompt templates
