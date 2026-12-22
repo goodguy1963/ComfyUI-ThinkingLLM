@@ -20,7 +20,10 @@ import subprocess
 import sys
 from transformers import AutoModelForCausalLM, AutoProcessor, AutoTokenizer, BitsAndBytesConfig
 
-from thinkingllm_modules.AILab_OutputCleaner import OUTPUT_CLEANER_VERSION, OutputCleanConfig, clean_model_output, prompt_output_guard
+from thinkingllm_modules.AILab_OutputCleaner import (
+    OUTPUT_CLEANER_VERSION, OutputCleanConfig, clean_model_output, prompt_output_guard,
+    remove_implicit_thinking,
+)
 from thinkingllm_modules.AILab_StreamDisplay import TerminalStreamDisplay
 from comfy.model_management import throw_exception_if_processing_interrupted
 
@@ -540,7 +543,7 @@ class ThinkingLLM_QwenVL_PromptEnhancer(QwenVLBase):
         ) if hf_model_type else "qwen3.5-" in model_name.lower()
         self.supports_qwen_soft_think = hf_model_type == "qwen3" if hf_model_type else "qwen3-" in model_name.lower()
         if self.is_qwen35:
-            print(f"[QwenVL] Qwen3.5 detected (model_type={hf_model_type}): Will disable thinking in chat template.")
+            print(f"[QwenVL] Qwen3.5 detected (model_type={hf_model_type}): Thinking controlled by chat template.")
         self.text_signature = signature
 
     def _invoke_text(
@@ -613,6 +616,14 @@ class ThinkingLLM_QwenVL_PromptEnhancer(QwenVLBase):
         if effective_thinking != requested_thinking:
             effective_prompt, formatted_prompt, inputs = _build_inputs(effective_thinking)
 
+        prompt_opens_thinking = bool(
+            (is_qwen35 or supports_soft_think) and effective_thinking and formatted_prompt.rstrip().endswith("<think>")
+        )
+
+        def clean_generated_prompt(raw_text):
+            final = remove_implicit_thinking(raw_text, prompt_opens_thinking=prompt_opens_thinking)
+            return clean_model_output(final, OutputCleanConfig(mode="prompt"))
+
         log_llm_input(
             "QwenVL PromptEnhancer HF",
             "INITIAL GENERATION",
@@ -670,7 +681,7 @@ class ThinkingLLM_QwenVL_PromptEnhancer(QwenVLBase):
                 if not full_streamed.strip():
                     raise RuntimeError("[QwenVL] HF streaming returned empty response")
                 raw_text = full_streamed.strip()
-                result = clean_model_output(raw_text, OutputCleanConfig(mode="prompt"))
+                result = clean_generated_prompt(raw_text)
                 if not result.strip():
                     raise RuntimeError("[QwenVL PromptEnhancer HF] Streaming produced no usable prompt after removing reasoning.")
                 if not keep_model_loaded:
@@ -693,7 +704,7 @@ class ThinkingLLM_QwenVL_PromptEnhancer(QwenVLBase):
         input_length = inputs["input_ids"].shape[1]
         generated_tokens = outputs[0][input_length:]
         raw_text = self.text_tokenizer.decode(generated_tokens, skip_special_tokens=True).strip()
-        result = clean_model_output(raw_text, OutputCleanConfig(mode="prompt"))
+        result = clean_generated_prompt(raw_text)
         if not result.strip():
             raise RuntimeError("[QwenVL PromptEnhancer HF] Generation produced no usable prompt after removing reasoning.")
 

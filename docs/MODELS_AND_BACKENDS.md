@@ -39,10 +39,18 @@ ThinkingLLM ships model metadata in `hf_models.json` and `gguf_models.json`.
 
 ### Qwen vision-language
 
-- **HF** includes Qwen3.5 0.8B/2B/4B/9B, Qwen3-VL 4B/8B/32B and Qwen2.5-VL 3B/7B.
-- **GGUF** includes Qwen3.8 27B, Qwen3.5 0.8B/2B/4B/9B/27B, Qwen3-VL 4B/8B/32B and Qwen2.5-VL 3B/7B.
+- **HF** includes Qwen3.5 0.8B/2B/4B/9B, Qwen3-VL 2B/4B/8B/32B and Qwen2.5-VL 3B/7B.
+- **GGUF** includes Qwen3.8 27B, Qwen3.5 0.8B/2B/4B/9B/27B, Qwen3-VL 2B/4B/8B/32B and Qwen2.5-VL 3B/7B.
 
 Catalog variants include selected Instruct, thinking, abliterated, heretic, unredacted, and uncensored releases.
+
+Community vision nodes include [Qwen3-VL 2B Instruct](https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct) in Transformers and [GGUF](https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct-GGUF). The GGUF catalog pairs Q4_K_M, Q8_0 and F16 with the 2B Instruct Q8_0 projector. The Q4_K_M download including vision takes about 1.55 GB.
+
+For [Qwen4 35B A3B](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF), select the entry ending in `00001-of-00003.gguf` for Q2_K, Q4_K_M or Q8_0. The loader checks space and retrieves the missing parts and Q8_0 projector. Keep all three parts of a quantization together. Q4_K_M with vision takes about 33.51 GB on disk. Use a llama.cpp build with Qwen4 support and `GenericMTMDChatHandler`.
+
+### MiniCPM-V 4.7 1B
+
+The [Community GGUF vision model](https://huggingface.co/openbmb/MiniCPM-V-4.7-1B-gguf) uses the direct-answer template from the repository root. The thinking switch has no effect on these files. Keep `mmproj-model-f16.gguf` in the matching model directory. The loader uses `GenericMTMDChatHandler` and the embedded template.
 
 ### Qwen text-only
 
@@ -78,7 +86,11 @@ The catalog files are the authoritative current list. Dropdown contents can evol
 
 ## Model locations
 
-ThinkingLLM searches configured ComfyUI model paths and common defaults, including:
+ThinkingLLM uses the first configured ComfyUI `LLM` folder for downloads. HF snapshots go into its `Qwen-VL` subfolder. GGUF vision, text and decision models use its `GGUF` subfolder. An explicit custom GGUF catalog base directory still takes precedence.
+
+To select a shared folder in `extra_model_paths.yaml`, put the `LLM` entry in its own section with `is_default: true`. This leaves other model categories unchanged. Restart ComfyUI after changing the configuration. Existing files in other configured folders remain discoverable.
+
+Without a configured `LLM` folder, the standard locations are:
 
 - HF snapshots: `ComfyUI/models/LLM/Qwen-VL/`
 - GGUF models: `ComfyUI/models/LLM/GGUF/`

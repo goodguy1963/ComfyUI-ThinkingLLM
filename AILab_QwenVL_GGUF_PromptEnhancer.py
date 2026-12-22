@@ -40,7 +40,7 @@ from thinkingllm_modules.AILab_StreamDisplay import (
     extract_stream_token,
     strip_degenerate_repetition,
 )
-from thinkingllm_core.decision_router import is_d3_decision_file
+from thinkingllm_core.decision_router import is_decision_file
 from thinkingllm_core.hf_models import ensure_cuda_vram_headroom
 from thinkingllm_core.model_access import (
     download_hf_file_to_path,
@@ -82,6 +82,7 @@ from thinkingllm_core.prompt_state import (
     set_node_saved_prompt,
 )
 from thinkingllm_modules.AILab_QwenVL_GGUF import (
+    _is_gguf_start_shard,
     construct_llama_safely,
     read_gguf_architecture,
     register_active_gguf_loader,
@@ -453,7 +454,7 @@ class ThinkingLLM_QwenVL_GGUF_PromptEnhancer:
                 if not gguf_file.is_file():
                     continue
                 # Skip mmproj files — they are vision projectors, not text models
-                if "mmproj" in gguf_file.name.lower() or is_d3_decision_file(gguf_file.name):
+                if "mmproj" in gguf_file.name.lower() or is_decision_file(gguf_file.name) or not _is_gguf_start_shard(gguf_file.name):
                     continue
                 if gguf_file.name in existing_filenames:
                     continue

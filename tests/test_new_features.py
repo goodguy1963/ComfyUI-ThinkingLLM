@@ -157,6 +157,7 @@ def build_loader_test_stubs() -> dict[str, types.ModuleType]:
             OUTPUT_CLEANER_VERSION=4,
             OutputCleanConfig=output_clean_config,
             clean_model_output=lambda text, *args, **kwargs: text,
+            remove_implicit_thinking=lambda text, *, prompt_opens_thinking: text,
             prompt_output_guard=lambda text, *args, **kwargs: text,
         ),
         "transformers": build_stub_module(
@@ -1885,9 +1886,10 @@ class TestModelRecommendations(unittest.TestCase):
             "ThinkingLLM_Whisper_ASR",
             "ThinkingLLM_QwenVL_GGUF_PromptEnhancer",
             "ThinkingLLM_SystemPromptPreset",
-            "VRAMCleanup",
+            "ThinkingLLM_VRAMCleanup",
             "StorySplitNode",
         ]
+        self.assertNotIn('"VRAMCleanup":', source)
         for node_name in expected_node_names:
             with self.subTest(node_name=node_name):
                 self.assertIn(f'"{node_name}"', source)
@@ -2696,6 +2698,22 @@ class TestNoResidualGlobals(unittest.TestCase):
 
 
 class TestLoaderModuleRegistration(unittest.TestCase):
+    def test_vram_cleanup_leaves_foreign_node_id_unclaimed(self):
+        node_id = "ThinkingLLM_VRAMCleanup"
+        for commercial in ("0", "1"):
+            with self.subTest(commercial=commercial), mock.patch.dict(
+                os.environ, {"THINKINGLLM_COMMERCIAL_RELEASE": commercial}
+            ):
+                package = load_thinkingllm_loader_subset([], ["vram_cleanup.py"])
+                self.assertNotIn("VRAMCleanup", package.NODE_CLASS_MAPPINGS)
+                self.assertNotIn("VRAMCleanup", package.NODE_DISPLAY_NAME_MAPPINGS)
+                self.assertNotIn("VRAMCleanup", package.LEGACY_NODE_REPLACEMENTS)
+                self.assertEqual(package.NODE_DISPLAY_NAME_MAPPINGS[node_id], "ThinkingLLM VRAM Cleanup")
+                node = package.NODE_CLASS_MAPPINGS[node_id]()
+                self.assertEqual(set(node.INPUT_TYPES()["required"]), {"input", "cleanup_mode"})
+                value = object()
+                self.assertIs(getattr(node, node.FUNCTION)(input=value, cleanup_mode="Cache Only")[0], value)
+
     def test_loader_rejects_a_foreign_namespace(self):
         foreign = types.ModuleType("thinkingllm_modules")
         foreign.__file__ = str(PKG.parent / "other_pack" / "thinkingllm_modules" / "__init__.py")
@@ -5048,6 +5066,7 @@ class TestGGUFWindllRuntimeFallback(unittest.TestCase):
             _filter_kwargs_for_callable=lambda func, kwargs: kwargs,
             _find_existing_local_file_in_dirs=lambda *args, **kwargs: None,
             _gguf_search_dirs=lambda *args, **kwargs: [],
+            _is_gguf_start_shard=lambda name: True,
         )
         with mock.patch.dict(sys.modules, stubs, clear=False):
             module = load_module_from_file(
@@ -5332,6 +5351,7 @@ class TestGGUFWindllRuntimeFallback(unittest.TestCase):
             _filter_kwargs_for_callable=lambda func, kwargs: kwargs,
             _find_existing_local_file_in_dirs=lambda *args, **kwargs: None,
             _gguf_search_dirs=lambda *args, **kwargs: [],
+            _is_gguf_start_shard=lambda name: True,
         )
         with mock.patch.dict(sys.modules, stubs, clear=False):
             module = load_module_from_file(
@@ -5423,6 +5443,7 @@ class TestGGUFWindllRuntimeFallback(unittest.TestCase):
             _filter_kwargs_for_callable=lambda func, kwargs: kwargs,
             _find_existing_local_file_in_dirs=lambda *args, **kwargs: None,
             _gguf_search_dirs=lambda *args, **kwargs: [],
+            _is_gguf_start_shard=lambda name: True,
         )
         with mock.patch.dict(sys.modules, stubs, clear=False):
             module = load_module_from_file(

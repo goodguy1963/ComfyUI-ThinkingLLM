@@ -49,6 +49,28 @@ _PROCESSOR_CONFIG_FILENAMES = (
 )
 
 
+def configured_llm_roots(folder_paths) -> list[Path]:
+    """Keep ComfyUI's LLM priority, including is_default, and search the built-in folder last."""
+    try:
+        roots = [Path(path) for path in folder_paths.get_folder_paths("LLM") if path]
+    except (AttributeError, KeyError, TypeError):
+        roots = []
+    return list(dict.fromkeys([*roots, Path(folder_paths.models_dir) / "LLM"]))
+
+
+def gguf_model_dirs(folder_paths, base_dir: str = "LLM/GGUF") -> list[Path]:
+    """Use the first directory for downloads and retain all others for discovery."""
+    base = Path(base_dir)
+    roots = configured_llm_roots(folder_paths)
+    dirs = []
+    if base.as_posix().casefold() != "llm/gguf":
+        # An explicit catalog override takes precedence over ComfyUI's LLM order.
+        dirs.append(base if base.is_absolute() else Path(folder_paths.models_dir) / base)
+    for root in roots:
+        dirs.extend((root / "GGUF", root))
+    return list(dict.fromkeys(dirs))
+
+
 def _format_download_size(num_bytes) -> str:
     if num_bytes is None:
         return "? B"
@@ -498,6 +520,20 @@ def _download_model_snapshot(repo_id: str, target: Path, *, require_processor: b
         download_kwargs.pop("token", None)
         token_for_download = None
     reporter.finish(detail=target.name)
+
+
+def ensure_download_space(directory: Path, required_bytes: int) -> None:
+    """Check all missing parts of large GGUF downloads before starting the first one."""
+    if required_bytes <= 0:
+        return
+    directory = Path(directory).resolve()
+    existing = next(path for path in (directory, *directory.parents) if path.exists())
+    available = shutil.disk_usage(existing).free
+    if available < required_bytes:
+        raise OSError(
+            f"Not enough space in {directory}. The missing model files require "
+            f"{required_bytes / 1e9:.2f} GB and only {available / 1e9:.2f} GB are free."
+        )
 
 
 def download_hf_file_to_path(repo_ids: list[str], filename: str, target_path: Path, *, node_id=None, progress_label: str = "QwenVL GGUF Download", hf_token: str | None = None) -> None:

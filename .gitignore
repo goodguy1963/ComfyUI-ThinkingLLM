@@ -73,6 +73,14 @@ temp/
 *.avi
 *.mov
 *.webm
+!docs/thinkingllm-ocr.mp4
+!docs/thinkingllm-ocr-poster.jpg
+!docs/thinkingllm-tour.mp4
+!docs/thinkingllm-tour-poster.jpg
+
+# Local video production files and the retired room example
+/videos/
+/docs/thinkingllm-room.png
 
 # Docker
 .dockerignore

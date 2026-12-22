@@ -10,9 +10,20 @@ MAX_DECISION_ROUTES = 52
 OPENJEV_LABELS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 
 
-def is_d3_decision_file(filename: str) -> bool:
-    """Keep d3 option-code models and their projectors out of generative GGUF selectors."""
-    return filename.lower().startswith(("vllm-d3-", "mmproj-vllm-d3-"))
+# These models require the typed adapter and have no legacy inference path.
+TYPED_DECISION_MODELS = {
+    "clef_2": "clef",
+    "d1_2b": "lfm3-d1",
+    "nemotron_8b": "nvidia-nemotron-decision",
+    "julia_1": "laya",
+}
+
+
+def is_decision_file(filename: str) -> bool:
+    """Exclude decision weights and projectors from generative GGUF selectors."""
+    return filename.lower().removeprefix("mmproj-").startswith((
+        "vllm-d3-", "clef-", "openjev-", "d1-2b-", "nvidia-nemotron-3.5-decision-", "julia-1-",
+    ))
 
 
 def normalize_routes(values: Iterable[tuple[str, str]]) -> list[dict[str, object]]:

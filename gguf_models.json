@@ -918,6 +918,60 @@
                 "pool_size": 4194304
             }
         },
+        "Qwen3-VL-2B-Instruct-GGUF": {
+            "author": "Qwen",
+            "repo_name": "Qwen3-VL-2B-Instruct-GGUF",
+            "repo_id": "Qwen/Qwen3-VL-2B-Instruct-GGUF",
+            "commercial_status": "unclear",
+            "mmproj_file": "mmproj-Qwen3VL-2B-Instruct-Q8_0.gguf",
+            "model_files": [
+                "Qwen3VL-2B-Instruct-Q4_K_M.gguf",
+                "Qwen3VL-2B-Instruct-Q8_0.gguf",
+                "Qwen3VL-2B-Instruct-F16.gguf"
+            ],
+            "defaults": {"context_length": 32768, "image_max_tokens": 4096}
+        },
+        "MiniCPM-V-4.7-1B-GGUF": {
+            "author": "openbmb",
+            "repo_name": "MiniCPM-V-4.7-1B-gguf",
+            "repo_id": "openbmb/MiniCPM-V-4.7-1B-gguf",
+            "commercial_status": "unclear",
+            "mmproj_file": "mmproj-model-f16.gguf",
+            "model_files": [
+                "MiniCPM-V-4_7-1B-Q4_K_M.gguf",
+                "MiniCPM-V-4_7-1B-Q8_0.gguf",
+                "MiniCPM-V-4_7-1B-F16.gguf"
+            ],
+            "defaults": {"context_length": 32768, "image_max_tokens": 4096}
+        },
+        "Qwen4-35B-A3B-GGUF": {
+            "author": "ggml-org",
+            "repo_name": "Qwen4-35B-A3B-GGUF",
+            "repo_id": "ggml-org/Qwen4-35B-A3B-GGUF",
+            "commercial_status": "unclear",
+            "mmproj_file": "mmproj-Qwen4-35B-A3B-Q8_0.gguf",
+            "model_files": [
+                "Qwen4-35B-A3B-Q2_K-00001-of-00003.gguf",
+                "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+                "Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf"
+            ],
+            "defaults": {
+                "context_length": 32768,
+                "image_max_tokens": 4096,
+                "download_sizes": {
+                    "Qwen4-35B-A3B-Q2_K-00001-of-00003.gguf": 10948256,
+                    "Qwen4-35B-A3B-Q2_K-00002-of-00003.gguf": 23459811904,
+                    "Qwen4-35B-A3B-Q2_K-00003-of-00003.gguf": 4393913760,
+                    "Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf": 10948032,
+                    "Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf": 27989660224,
+                    "Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf": 4897230240,
+                    "Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf": 10948032,
+                    "Qwen4-35B-A3B-Q8_0-00002-of-00003.gguf": 42619392576,
+                    "Qwen4-35B-A3B-Q8_0-00003-of-00003.gguf": 6373625248,
+                    "mmproj-Qwen4-35B-A3B-Q8_0.gguf": 614194208
+                }
+            }
+        },
         "Qwen3-VL-8B-Thinking-GGUF [Q4:5.3GB|Q8:9GB|F16:16GB|VRAM:~10GB]": {
             "author": "Qwen",
             "repo_name": "Qwen3-VL-8B-Thinking-GGUF",

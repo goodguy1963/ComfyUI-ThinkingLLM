@@ -2,6 +2,36 @@
   "version": 1,
   "rules": [
     {
+      "id": "minicpm_v_47_1b",
+      "priority": 100,
+      "match_any": ["MiniCPM-V-4_7-1B", "MiniCPM-V-4.7-1B"],
+      "family_label": "MiniCPM-V 4.7 1B",
+      "sources": ["https://huggingface.co/openbmb/MiniCPM-V-4.7-1B-gguf"],
+      "support_notes": {
+        "hf": "Use the GGUF vision node for this model.",
+        "gguf": "Keep mmproj-model-f16.gguf in the MiniCPM model folder.",
+        "soft_switch": "The catalog uses the direct-answer template. The thinking switch has no effect."
+      },
+      "thinking_on": {"temperature": 0.2, "top_p": 0.9, "top_k": 40, "max_tokens": 2048, "ctx_min": 8192},
+      "thinking_off": {"temperature": 0.2, "top_p": 0.9, "top_k": 40, "max_tokens": 2048, "ctx_min": 8192},
+      "notes": ["Ask for a short caption or a list of visible objects. Crop the image when small details matter."]
+    },
+    {
+      "id": "qwen4_35b_a3b",
+      "priority": 100,
+      "match_any": ["Qwen4-35B-A3B"],
+      "family_label": "Qwen4 35B A3B",
+      "sources": ["https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF", "https://huggingface.co/Qwen/Qwen4-35B-A3B"],
+      "support_notes": {
+        "hf": "Use the GGUF vision node for this model.",
+        "gguf": "Select the first shard. All three shards and the matching projector are required for vision.",
+        "soft_switch": "The thinking switch controls the embedded Qwen4 template."
+      },
+      "thinking_on": {"temperature": 1.0, "top_p": 0.95, "top_k": 20, "max_tokens": 8192, "ctx_min": 16384},
+      "thinking_off": {"temperature": 0.7, "top_p": 0.8, "top_k": 20, "max_tokens": 2048, "ctx_min": 8192},
+      "notes": ["Use thinking for complex scene planning. Turn it off for direct captions and prompt rewrites."]
+    },
+    {
       "id": "lfm3_vl_2b",
       "priority": 100,
       "match_any": ["LFM3-VL-2B"],

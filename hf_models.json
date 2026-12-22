@@ -217,6 +217,14 @@
                 "4bit": 1.5
             }
         },
+        "Qwen3-VL-2B-Instruct": {
+            "repo_id": "Qwen/Qwen3-VL-2B-Instruct",
+            "commercial_status": "unclear",
+            "revision": "89644892e4d85e24eaac8becfd4f463576704203",
+            "default": false,
+            "quantized": false,
+            "vram_requirement": {"full": 5.0, "8bit": 3.0, "4bit": 2.0}
+        },
         "Gemma-4-26B-A4B-Heretic [DL: 51.6GB, VRAM: 42.0GB]": {
             "repo_id": "coder3101/gemma-4-26B-A4B-it-heretic",
             "commercial_status": "unclear",

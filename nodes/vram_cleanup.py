@@ -35,7 +35,7 @@ class VRAMCleanup:
     RETURN_TYPES = ("*",)  # Pass through the input
     RETURN_NAMES = ("output",)
     FUNCTION = "cleanup_vram_memory"
-    CATEGORY = "🔷 QwenVL-Mod/Utils"
+    CATEGORY = "ThinkingLLM/Utils"
     OUTPUT_NODE = True
     
     def cleanup_vram_memory(self, input, cleanup_mode):
@@ -156,13 +156,14 @@ class VRAMCleanup:
         except Exception as e:
             print(f"⚠️ T2V + QwenVL fix warning: {e}")
 
-# Register the node
+# comfyui_memory_cleanup owns "VRAMCleanup" with incompatible inputs.
+# Do not register that ID as an alias or global replacement.
 NODE_CLASS_MAPPINGS = {
-    "VRAMCleanup": VRAMCleanup
+    "ThinkingLLM_VRAMCleanup": VRAMCleanup
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
-    "VRAMCleanup": "VRAM Cleanup"
+    "ThinkingLLM_VRAMCleanup": "ThinkingLLM VRAM Cleanup"
 }
 
 __all__ = ['NODE_CLASS_MAPPINGS', 'NODE_DISPLAY_NAME_MAPPINGS']

@@ -1,6 +1,7 @@
 import json
 import importlib.util
 import sys
+import tempfile
 import unittest
 import ctypes
 from types import SimpleNamespace
@@ -22,7 +23,7 @@ def load_router_module():
 
 from thinkingllm_core.decision_router import (
     MAX_DECISION_ROUTES,
-    is_d3_decision_file,
+    is_decision_file,
     map_route_probabilities,
     normalize_routes,
     route_indices,
@@ -549,17 +550,116 @@ class DecisionRouterPolicyTests(unittest.TestCase):
 
 
 class DecisionRouterNodeTests(unittest.TestCase):
+    def test_configured_llm_order_controls_router_downloads_and_keeps_fallbacks(self):
+        module = load_router_module()
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            primary, secondary = root / "shared", root / "other"
+            fallback = root / "models" / "LLM"
+            module.folder_paths = SimpleNamespace(
+                models_dir=str(fallback.parent),
+                get_folder_paths=lambda key: [str(primary), str(secondary)] if key == "LLM" else [],
+            )
+            entry = module.MODEL_CATALOG["d3_edge"]
+            cached = fallback / "GGUF" / entry["model_file"]
+            cached.parent.mkdir(parents=True)
+            cached.touch()
+            with mock.patch.object(module, "download_hf_file_to_path") as download:
+                weights, projector = module._ensure_model_files("d3_edge", require_vision=True)
+            self.assertEqual(weights, cached)
+            self.assertEqual(projector, primary / "GGUF" / entry["mmproj_file"])
+            self.assertEqual(download.call_count, 1)
+            self.assertEqual(download.call_args.args[2], projector)
+            self.assertIn(secondary / "GGUF", module._model_search_dirs())
+            module.folder_paths.get_folder_paths = mock.Mock(side_effect=KeyError("LLM"))
+            self.assertEqual(module._gguf_base_dir(), fallback / "GGUF")
+
+    def test_new_choices_obey_modality_and_commercial_scope(self):
+        module = load_router_module()
+        for cls, vision in (
+            (module.ThinkingLLMDecisionRouter, True),
+            (module.ThinkingLLMDecisionFieldsImage, True),
+            (module.ThinkingLLMDecisionRouterText, False),
+            (module.ThinkingLLMDecisionFieldsText, False),
+        ):
+            options = cls.INPUT_TYPES()["required"]["decision_model"][0]
+            for key in ("d3_edge", "d1_2b", "clef_2", "nemotron_8b", "julia_1"):
+                model = module.MODEL_CATALOG[key]
+                self.assertEqual(model["display"] in options, not vision or key not in {"nemotron_8b", "julia_1"})
+                self.assertTrue(is_decision_file(model["model_file"]))
+                if "mmproj_file" in model:
+                    self.assertTrue(is_decision_file(model["mmproj_file"]))
+            with mock.patch.object(module, "COMMERCIAL_RELEASE", True):
+                self.assertEqual(cls.INPUT_TYPES()["required"]["decision_model"][0], options[:2])
+        node = module.ThinkingLLMDecisionRouter()
+        with mock.patch.object(node, "_load_model") as load:
+            with self.assertRaisesRegex(ValueError, "unavailable"):
+                node.route_images(torch.zeros((1, 4, 4, 3)), module.MODEL_CATALOG["julia_1"]["display"],
+                                  "Choose", route_01_name="dog", route_02_name="cat")
+            load.assert_not_called()
+
+    def test_typed_adapters_preserve_slots_and_use_images_only_for_vision(self):
+        module = load_router_module()
+        for key, adapter in module.TYPED_DECISION_MODELS.items():
+            for vision in (False, True):
+                model = module.MODEL_CATALOG[key]
+                if vision and not model.get("mmproj_file"):
+                    continue
+                node = module.ThinkingLLMDecisionRouter() if vision else module.ThinkingLLMDecisionRouterText()
+                llm = mock.Mock(decision_type=adapter)
+                llm.create_decision.return_value = {"answers": {"q0": {
+                    "type": "choice", "probabilities": {"cat": 0.9, "dog": 0.1},
+                }}}
+                node.llm = llm
+                node._load_model = mock.Mock()
+                route = node.route_images if vision else node.route_text
+                result = route(torch.zeros((1, 4, 4, 3)) if vision else "cat", model["display"], "Inspect",
+                               route_01_name="dog", route_03_name="cat", include_reason=True)
+                self.assertEqual(result[1], [3])
+                self.assertIn("cannot generate", json.loads(result[0])["decisions"][0]["reason_error"])
+                self.assertEqual("images" in llm.create_decision.call_args.kwargs, vision)
+                if vision:
+                    self.assertTrue(llm.create_decision.call_args.kwargs["images"][0].startswith("data:image/png;"))
+                else:
+                    self.assertEqual(llm.create_decision.call_args.args[0], "cat")
+
+    def test_typed_fields_and_invalid_probability_response(self):
+        module = load_router_module()
+        node = module.ThinkingLLMDecisionFieldsText()
+        node._load_model = mock.Mock()
+        node.llm = mock.Mock(decision_type="laya")
+        payload = {"type": "choice", "probabilities": {"false": 0.2, "true": 0.8}}
+        node.llm.create_decision.return_value = {"answers": {"q0": payload}}
+        args = ("fox", module.MODEL_CATALOG["julia_1"]["display"], "Inspect")
+        kwargs = dict(boolean_01_name="fox", boolean_01_question="Is this a fox?", keep_model_loaded=True)
+        self.assertEqual(node.evaluate_text(*args, **kwargs)[2], [True])
+        payload["probabilities"]["true"] = float("nan")
+        with self.assertRaisesRegex(RuntimeError, "invalid choice probabilities"):
+            node.evaluate_text(*args, **kwargs)
+
+    def test_large_model_space_check_precedes_download(self):
+        module = load_router_module()
+        with (
+            mock.patch.object(module, "_gguf_base_dir", return_value=PACKAGE_ROOT),
+            mock.patch.object(module, "_find_model_file", return_value=None),
+            mock.patch("thinkingllm_core.model_access.shutil.disk_usage", return_value=SimpleNamespace(free=1)),
+            mock.patch.object(module, "download_hf_file_to_path") as download,
+        ):
+            with self.assertRaisesRegex(OSError, "33.63 GB"):
+                module._ensure_model_files("clef_2", require_vision=True)
+            download.assert_not_called()
+
     def test_d3_community_models_and_no_free_text_generation(self):
         module = load_router_module()
         names = module._model_options()
         self.assertEqual(names[0], module.MODEL_CATALOG["clef_flash"]["display"])
-        for size in ("lite", "nano", "mini", "flash"):
+        for size in ("edge", "lite", "nano", "mini", "flash"):
             entry = module.MODEL_CATALOG[f"d3_{size}"]
             self.assertIn(entry["display"], names)
             self.assertEqual(entry["mmproj_file"], f"mmproj-vllm-d3-{size}-Q8_0.gguf")
-            self.assertTrue(is_d3_decision_file(entry["model_file"]))
-            self.assertTrue(is_d3_decision_file(entry["mmproj_file"]))
-        self.assertFalse(is_d3_decision_file("Qwen3.5-2B-Q4_K_M.gguf"))
+            self.assertTrue(is_decision_file(entry["model_file"]))
+            self.assertTrue(is_decision_file(entry["mmproj_file"]))
+        self.assertFalse(is_decision_file("Qwen3.5-2B-Q4_K_M.gguf"))
         name = module.MODEL_CATALOG["d3_mini"]["display"]
         node = module.ThinkingLLMDecisionRouterText()
         node._load_model = mock.Mock()

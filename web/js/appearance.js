@@ -26,7 +26,7 @@ const NODE_COLORS = {
     "ThinkingLLM_QwenVL_GGUF_PromptEnhancer": "Enhancer",
     "ThinkingLLM_SystemPromptPreset": "Tools",
     "AILab_QwenVL_PromptLibrary": "Tools",
-    "VRAMCleanup": "Tools",
+    "ThinkingLLM_VRAMCleanup": "Tools",
     "StorySplitNode": "Tools",
     "ThinkingLLM_OpenAICompatibleAPI": "Api",
 };

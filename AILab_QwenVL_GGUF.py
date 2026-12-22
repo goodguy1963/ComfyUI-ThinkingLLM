@@ -56,7 +56,7 @@ from thinkingllm_core.audio_security import (
 )
 
 # Import shared contracts directly; AILab_QwenVL remains a compatibility facade.
-from thinkingllm_core.decision_router import is_d3_decision_file
+from thinkingllm_core.decision_router import is_decision_file
 from thinkingllm_core.hf_models import ensure_cuda_vram_headroom
 from thinkingllm_core.media import (
     MASK_FOCUS_INSTRUCTION,
@@ -69,6 +69,7 @@ from thinkingllm_core.media import (
 from thinkingllm_core.model_access import (
     download_hf_file_to_path,
     enforce_model_access,
+    gguf_model_dirs,
     mark_catalog_files_installed,
     model_catalog_options,
     normalize_commercial_status,
@@ -379,30 +380,11 @@ class GGUFVLResolved:
     commercial_status: str = "unclear"
     local_filenames: list[str] = field(default_factory=list)
     mmproj_local_filenames: list[str] = field(default_factory=list)
-
-
-def _resolve_base_dir(base_dir_value: str) -> Path:
-    base_dir = Path(base_dir_value)
-    if base_dir.is_absolute():
-        return base_dir
-    return Path(folder_paths.models_dir) / base_dir
+    download_sizes: dict[str, int] = field(default_factory=dict)
 
 
 def _gguf_search_dirs(base_dir_value: str) -> list[Path]:
-    search_dirs: list[Path] = [_resolve_base_dir(base_dir_value)]
-    try:
-        if "LLM" in folder_paths.folder_names_and_paths:
-            for llm_path in folder_paths.get_folder_paths("LLM"):
-                gguf_dir = Path(llm_path) / "GGUF"
-                if gguf_dir not in search_dirs:
-                    search_dirs.append(gguf_dir)
-
-                llm_dir = Path(llm_path)
-                if llm_dir not in search_dirs:
-                    search_dirs.append(llm_dir)
-    except Exception:
-        pass
-    return search_dirs
+    return gguf_model_dirs(folder_paths, base_dir_value)
 
 
 def _safe_dirname(value: str) -> str:
@@ -450,6 +432,43 @@ def _filename_aliases_for(payload, key: str | None) -> list[str]:
     return _as_filename_list(payload.get(key) or payload.get(Path(key).name))
 
 
+_GGUF_SHARD_PATTERN = re.compile(r"^(.*)-(\d{5})-of-(\d{5})(\.gguf)$", re.IGNORECASE)
+
+
+def _is_gguf_start_shard(filename: str) -> bool:
+    match = _GGUF_SHARD_PATTERN.fullmatch(filename)
+    return match is None or int(match.group(2)) == 1
+
+
+def _gguf_shard_names(filename: str) -> list[str]:
+    match = _GGUF_SHARD_PATTERN.fullmatch(filename)
+    if not match:
+        return [filename]
+    index, count = int(match.group(2)), int(match.group(3))
+    if index != 1 or count < 1:
+        raise ValueError(f"GGUF model must start with shard 00001: {filename}")
+    return [f"{match.group(1)}-{i:05d}-of-{count:05d}{match.group(4)}" for i in range(1, count + 1)]
+
+
+def _prepare_split_model(existing_model: Path | None, target: Path, search_dirs: list[Path]) -> Path:
+    """Reuse a complete local split in place. Stage incomplete splits in the managed directory."""
+    names = _gguf_shard_names(target.name)
+    if existing_model is not None and all(existing_model.with_name(name).is_file() for name in names[1:]):
+        return existing_model
+    for name in names:
+        destination = target.with_name(name)
+        if destination.is_file():
+            continue
+        source = existing_model if name == names[0] else _find_existing_local_file_in_dirs(search_dirs, name)
+        if source is not None:
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                destination.hardlink_to(source)
+            except OSError:
+                pass
+    return target
+
+
 def _filename_search_candidates(filename: str, aliases: list[str] | None = None) -> list[str]:
     return _as_filename_list([filename, *(aliases or [])])
 
@@ -468,7 +487,7 @@ def _scan_local_gguf_models(base_dir: Path, existing_filenames: set[str]) -> dic
     dirs_with_gguf: dict[Path, list[Path]] = {}
     try:
         for gguf_file in base_dir.rglob("*.gguf"):
-            if gguf_file.is_file() and not is_d3_decision_file(gguf_file.name):
+            if gguf_file.is_file() and not is_decision_file(gguf_file.name) and _is_gguf_start_shard(gguf_file.name):
                 parent = gguf_file.parent
                 dirs_with_gguf.setdefault(parent, []).append(gguf_file)
     except PermissionError:
@@ -477,7 +496,11 @@ def _scan_local_gguf_models(base_dir: Path, existing_filenames: set[str]) -> dic
     for dir_path, gguf_files in dirs_with_gguf.items():
         # Separate mmproj files from model files
         mmproj_files = [f for f in gguf_files if "mmproj" in f.name.lower()]
-        model_files = [f for f in gguf_files if "mmproj" not in f.name.lower()]
+        model_files = [
+            f for f in gguf_files
+            if "mmproj" not in f.name.lower() and not f.name.lower().startswith("mtp-")
+            and _is_gguf_start_shard(f.name)
+        ]
 
         # Pick the first mmproj file in this directory (if any)
         mmproj_path = mmproj_files[0] if mmproj_files else None
@@ -782,7 +805,9 @@ def _select_mmproj_handler_class(model_name: str, arch: str | None):
 
     name = (model_name or "").lower()
     architecture = (arch or "").lower()
-    if architecture in ("lfm3", "lfm3vl") or "lfm3-vl" in name:
+    if architecture in ("lfm3", "lfm3vl", "qwen4exp") or any(
+        family in name for family in ("lfm3-vl", "minicpm-v-4_7", "minicpm-v-4.7", "qwen4-")
+    ):
         preferred = ("GenericMTMDChatHandler",)
     elif architecture in ("qwen35", "qwen35moe") or "qwen3.5-" in name:
         preferred = ("Qwen35ChatHandler", "Qwen3VLChatHandler")
@@ -1229,7 +1254,7 @@ def _find_existing_mmproj(search_dirs: list[Path], target_dir: Path, author_dir:
                 if path.is_file():
                     return path
     specific = [candidate for candidate in candidates if not re.fullmatch(
-        r"mmproj(?:[-_](?:bf16|f16|f32|q\d(?:_[a-z0-9]+)*))?\.gguf", candidate, re.IGNORECASE
+        r"mmproj(?:[-_]model)?(?:[-_](?:bf16|f16|f32|q\d(?:_[a-z0-9]+)*))?\.gguf", candidate, re.IGNORECASE
     )]
     for candidate in specific:
         found = _find_existing_local_file_in_dirs(search_dirs, candidate)
@@ -1282,6 +1307,7 @@ def _resolve_model_entry(model_name: str) -> GGUFVLResolved:
         local_filenames=_as_filename_list(entry.get("local_filenames") or entry.get("local_model_files")),
         mmproj_filename=str(mmproj_filename) if mmproj_filename else None,
         mmproj_local_filenames=_as_filename_list(entry.get("mmproj_local_filenames") or entry.get("local_mmproj_files")),
+        download_sizes=entry.get("download_sizes") or {},
         context_length=_int("context_length", 32768),
         image_max_tokens=_int("image_max_tokens", 4096),
         n_batch=_int("n_batch", 512),
@@ -1455,7 +1481,9 @@ class QwenVLGGUFBase:
             mmproj_path = target_dir / Path(resolved.mmproj_filename).name if resolved.mmproj_filename else None
 
             existing_model = _find_existing_local_file_in_dirs(search_dirs, resolved.model_filename, resolved.local_filenames)
-            if existing_model is not None:
+            if len(_gguf_shard_names(model_path.name)) > 1:
+                model_path = _prepare_split_model(existing_model, model_path, search_dirs)
+            elif existing_model is not None:
                 model_path.parent.mkdir(parents=True, exist_ok=True)
                 if not model_path.exists():
                     try:
@@ -1487,6 +1515,19 @@ class QwenVLGGUFBase:
                 repo_ids.append(resolved.repo_id)
             repo_ids.extend(resolved.alt_repo_ids)
 
+            if resolved.download_sizes:
+                from thinkingllm_core.model_access import ensure_download_space
+
+                filenames = _gguf_shard_names(Path(resolved.model_filename).name)
+                required = sum(
+                    resolved.download_sizes[name]
+                    for name in filenames
+                    if not model_path.with_name(name).is_file()
+                )
+                if mmproj_path is not None and not mmproj_path.is_file():
+                    required += resolved.download_sizes[Path(resolved.mmproj_filename).name]
+                ensure_download_space(target_dir, required)
+
             if not model_path.exists():
                 if not repo_ids:
                     raise FileNotFoundError(f"[QwenVL] GGUF model not found locally and no repo_id provided: {model_path}")
@@ -1499,6 +1540,15 @@ class QwenVLGGUFBase:
                     progress_label=f"QwenVL GGUF Download: {Path(resolved.model_filename).name}",
                     hf_token=hf_token,
                 )
+
+            for shard_name in _gguf_shard_names(Path(resolved.model_filename).name)[1:]:
+                shard_path = model_path.with_name(shard_name)
+                if not shard_path.exists():
+                    if not repo_ids:
+                        raise FileNotFoundError(f"[QwenVL] Missing GGUF shard: {shard_path}")
+                    enforce_model_access(access_info, resolved.repo_id or resolved.display_name, local_exists=False, hf_token=hf_token)
+                    _download_single_file(repo_ids, shard_name, shard_path, node_id=unique_id,
+                                          progress_label=f"QwenVL GGUF Download: {shard_name}", hf_token=hf_token)
 
             if mmproj_path is not None and not mmproj_path.exists():
                 if not repo_ids:
@@ -1514,6 +1564,10 @@ class QwenVLGGUFBase:
                 )
             enforce_model_access(access_info, resolved.display_name, local_exists=True, hf_token=hf_token)
         hf_token = None
+
+        for shard_name in _gguf_shard_names(model_path.name)[1:]:
+            if not model_path.with_name(shard_name).is_file():
+                raise FileNotFoundError(f"[QwenVL] Missing GGUF shard: {model_path.with_name(shard_name)}")
 
         device_kind = _pick_device(device)
 
@@ -1549,14 +1603,16 @@ class QwenVLGGUFBase:
         # Detect architecture from GGUF metadata before selecting a multimodal handler.
         arch = read_gguf_architecture(model_path)
         self.gguf_arch = arch
-        is_qwen35 = arch in ("qwen35", "qwen35moe") if arch else "qwen3.5-" in model_name.lower()
+        # MiniCPM-V 4.7 uses a qwen35 backbone but its root GGUF template disables thinking.
+        is_minicpm = "minicpm-v-4" in model_name.lower()
+        is_qwen35 = not is_minicpm and (arch in ("qwen35", "qwen35moe") if arch else "qwen3.5-" in model_name.lower())
         self.is_qwen35 = bool(is_qwen35)
         self.supports_qwen_soft_think = (
             bool(is_qwen35 or arch == "qwen3")
             if arch
             else ("qwen3-" in model_name.lower() or "qwen3.5-" in model_name.lower())
         )
-        self.uses_qwen_template_thinking = bool(is_qwen35 or arch == "qwen3" or arch == "qwen")
+        self.uses_qwen_template_thinking = bool(is_qwen35 or arch in ("qwen3", "qwen", "qwen4exp"))
 
         if arch == "gemma4" and has_mmproj:
             original_settings = (n_ctx, n_batch_val, n_ubatch_val, img_max)

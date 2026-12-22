@@ -14,6 +14,32 @@ import thinkingllm_modules.AILab_LlamaCppInstaller as installer
 
 
 class LlamaCppInstallerTests(unittest.TestCase):
+    def test_backend_probe_preserves_live_batch_classes(self):
+        package = SimpleNamespace(Llama=type("Llama", (), {}))
+        batch_module = SimpleNamespace(LlamaBatchExt=type("LlamaBatchExt", (), {}))
+        modules = {"llama_cpp": package, "llama_cpp._internals": batch_module,
+                   "llama_cpp.llama_chat_format": SimpleNamespace()}
+        with (
+            mock.patch.dict(sys.modules, modules),
+            mock.patch.object(installer, "_LAST_BACKEND_INFO", {}),
+            mock.patch.object(installer, "_collect_llama_cpp_backend_info", return_value={}),
+            mock.patch.object(installer, "_print_backend_info"),
+        ):
+            for _ in range(2):
+                self.assertIs(installer._import_llama_cpp_backend(False), package.Llama)
+                self.assertIs(sys.modules["llama_cpp._internals"], batch_module)
+
+    def test_missing_typed_adapter_stops_before_model_download(self):
+        with (
+            mock.patch.object(installer, "ensure_llama_cpp_backend"),
+            mock.patch.object(installer, "get_llama_cpp_decision_capabilities", return_value={"vision": True}),
+            mock.patch.object(installer.importlib, "import_module", return_value=SimpleNamespace(
+                DECISION_ADAPTERS={}, Llama=SimpleNamespace(create_decision=mock.Mock()),
+            )),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "lfm3-d1"):
+                installer.ensure_llama_cpp_decision_backend("d1_2b", require_vision=True)
+
     def test_gpu_probe_registers_dynamic_backends_before_checking_offload(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             package_dir = Path(temp_dir) / "llama_cpp"

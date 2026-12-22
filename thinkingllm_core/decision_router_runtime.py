@@ -337,10 +337,15 @@ def _clef_adapter_probabilities(llm, state, system_prompt, routes, image=None):
     """Use llama.cpp's typed Clef adapter when provided by newer builds."""
     if getattr(llm, "decision_type", None) != "clef" or not callable(getattr(llm, "create_decision", None)):
         return None
+    return typed_choice_probabilities(llm, state, system_prompt, routes, image)
+
+
+def typed_choice_probabilities(llm, state, system_prompt, routes, image=None):
+    """Use the GGUF decision adapter and match the returned scores by route name."""
     ordered = sorted(routes, key=lambda route: str(route["name"]))
     criteria = {str(route["name"]): str(route["description"] or "") for route in ordered}
     if len(criteria) != len(ordered):
-        raise ValueError("Clef route names must be unique.")
+        raise ValueError("Decision route names must be unique.")
     subject = "image" if image else "input text"
     question = {
         "type": "choice",
@@ -351,8 +356,11 @@ def _clef_adapter_probabilities(llm, state, system_prompt, routes, image=None):
     response = llm.create_decision(state, {"q0": question}, **kwargs)
     answer = response["answers"]["q0"]
     if answer.get("type") != "choice" or set(answer.get("probabilities", {})) != set(criteria):
-        raise RuntimeError("Clef returned an unexpected choice response.")
-    return [float(answer["probabilities"][str(route["name"])]) for route in ordered], ordered
+        raise RuntimeError("Decision adapter returned an unexpected choice response.")
+    scores = [float(answer["probabilities"][str(route["name"])]) for route in ordered]
+    if not all(0 <= score <= 1 for score in scores) or not any(scores):
+        raise RuntimeError("Decision adapter returned invalid choice probabilities.")
+    return scores, ordered
 
 
 def clef_text_probabilities(llm, text: str, system_prompt: str, routes: list[dict[str, object]]) -> tuple[list[float], list[dict[str, object]]]:

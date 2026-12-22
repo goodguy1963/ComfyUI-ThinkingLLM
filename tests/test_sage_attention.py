@@ -110,6 +110,10 @@ class TestSageModelPatch(unittest.TestCase):
         self.modules = mock.patch.dict(sys.modules, {
             "thinkingllm_core.hf_models": hf_models,
             "transformers.models.qwen2.modeling_qwen2": qwen2,
+            # This fixture supplies Qwen2 only. Importing the real optional
+            # modules inside patch.dict would re-register native kernels.
+            "transformers.models.qwen3.modeling_qwen3": None,
+            "transformers.models.qwen3_vl.modeling_qwen3_vl": None,
         })
         self.modules.start()
         self.addCleanup(self.modules.stop)

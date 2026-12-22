@@ -25,6 +25,7 @@ except Exception:  # pragma: no cover - ComfyUI supplies this at runtime.
 
 from thinkingllm_core.decision_router import (
     MAX_DECISION_ROUTES,
+    TYPED_DECISION_MODELS,
     map_route_probabilities,
     normalize_routes,
     route_indices,
@@ -45,8 +46,15 @@ from thinkingllm_core.decision_router_runtime import (
     d3_probabilities,
     openjev_probabilities,
     openjev_text_probabilities,
+    typed_choice_probabilities,
 )
-from thinkingllm_core.model_access import COMMERCIAL_RELEASE, download_hf_file_to_path, enforce_model_access
+from thinkingllm_core.model_access import (
+    COMMERCIAL_RELEASE,
+    download_hf_file_to_path,
+    enforce_model_access,
+    ensure_download_space,
+    gguf_model_dirs,
+)
 
 
 MODEL_CATALOG = {
@@ -73,6 +81,7 @@ MODEL_CATALOG = {
     },
 }
 for _variant, _size, _quant in (
+    ("edge", "0.6B", "Q8_0"),
     ("lite", "0.8B", "Q8_0"),
     ("nano", "2B", "Q8_0"),
     ("mini", "4B", "Q4_K_M"),
@@ -85,18 +94,47 @@ for _variant, _size, _quant in (
         "mmproj_file": f"mmproj-vllm-d3-{_variant}-Q8_0.gguf",
         "commercial_status": "unclear",
     }
+MODEL_CATALOG.update({
+    "d1_2b": {
+        "display": "LiquidAI d1 2B · Q4_K_M",
+        "repo_id": "LiquidAI/d1-2B-GGUF",
+        "model_file": "d1-2B-Q4_K_M.gguf",
+        "mmproj_file": "mmproj-d1-2B-Q8_0.gguf",
+        "commercial_status": "unclear",
+    },
+    "clef_2": {
+        "display": "Clef 2 · Q4_K_M",
+        "repo_id": "ggml-org/Clef-2-GGUF",
+        "model_file": "Clef-2-Q4_K_M.gguf",
+        "mmproj_file": "mmproj-Clef-2-Q8_0.gguf",
+        "model_bytes": 33_014_210_912,
+        "mmproj_bytes": 614_194_400,
+        "commercial_status": "unclear",
+    },
+    "nemotron_8b": {
+        "display": "NVIDIA Nemotron 3.5 Decision 8B · Q4_K_M",
+        "repo_id": "ggml-org/NVIDIA-Nemotron-3.5-Decision-8B-GGUF",
+        "model_file": "NVIDIA-Nemotron-3.5-Decision-8B-Q4_K_M.gguf",
+        "commercial_status": "unclear",
+    },
+    "julia_1": {
+        "display": "Julia 1 · Q8_0",
+        "repo_id": "ggml-org/Julia-1-GGUF",
+        "model_file": "Julia-1-Q8_0.gguf",
+        "commercial_status": "unclear",
+    },
+})
 MODEL_KEYS_BY_DISPLAY = {item["display"]: key for key, item in MODEL_CATALOG.items()}
-COMMUNITY_MODEL_OPTIONS = [item["display"] for item in MODEL_CATALOG.values()]
 
 
 def _route_widget_name(index: int, field: str) -> str:
     return f"route_{index + 1:02d}_{field}"
 
 
-def _model_options() -> list[str]:
+def _model_options(*, require_vision: bool = False) -> list[str]:
     if COMMERCIAL_RELEASE:
         return [MODEL_CATALOG["clef_flash"]["display"], MODEL_CATALOG["clef_27b"]["display"]]
-    return COMMUNITY_MODEL_OPTIONS.copy()
+    return [model["display"] for model in MODEL_CATALOG.values() if not require_vision or model.get("mmproj_file")]
 
 
 def _api_profile_options() -> list[str]:
@@ -110,23 +148,13 @@ def _api_profile_options() -> list[str]:
 
 
 def _gguf_base_dir() -> Path:
-    if folder_paths is None:
-        raise RuntimeError("ComfyUI folder_paths is unavailable; the Decision Router must run inside ComfyUI.")
-    return Path(folder_paths.models_dir) / "LLM" / "GGUF"
+    return _model_search_dirs()[0]
 
 
 def _model_search_dirs() -> list[Path]:
-    base = _gguf_base_dir()
-    dirs = [base]
-    try:
-        for llm_dir in folder_paths.get_folder_paths("LLM"):
-            path = Path(llm_dir)
-            for candidate in (path / "GGUF", path):
-                if candidate not in dirs:
-                    dirs.append(candidate)
-    except Exception:
-        pass
-    return dirs
+    if folder_paths is None:
+        raise RuntimeError("ComfyUI folder_paths is unavailable; the Decision Router must run inside ComfyUI.")
+    return gguf_model_dirs(folder_paths)
 
 
 def _find_model_file(filename: str) -> Path | None:
@@ -157,10 +185,17 @@ def _raise_for_model_access(model_key: str, model_path: Path | None, mmproj_path
 
 def _ensure_model_files(model_key: str, *, require_vision: bool, node_id=None) -> tuple[Path, Path | None]:
     model = MODEL_CATALOG[model_key]
+    if require_vision and not model.get("mmproj_file"):
+        raise ValueError(f"{model['display']} supports text decisions only.")
     model_path = _find_model_file(str(model["model_file"]))
     mmproj_path = _find_model_file(str(model["mmproj_file"])) if require_vision else None
     _raise_for_model_access(model_key, model_path, mmproj_path, require_vision=require_vision)
     base_dir = _gguf_base_dir()
+    ensure_download_space(
+        base_dir,
+        (model.get("model_bytes", 0) if model_path is None else 0)
+        + (model.get("mmproj_bytes", 0) if require_vision and mmproj_path is None else 0),
+    )
     if model_path is None:
         model_path = base_dir / str(model["model_file"])
         download_hf_file_to_path(
@@ -292,7 +327,7 @@ class _DecisionRouterBase:
         ) if input_type == "STRING" else (input_type,)
         required = {
             input_name: primary_input,
-            "decision_model": (_model_options(),),
+            "decision_model": (_model_options(require_vision=input_type == "IMAGE"),),
             "keep_model_loaded": (
                 "BOOLEAN",
                 {
@@ -405,9 +440,9 @@ class _DecisionRouterBase:
         with relax_windows_dll_directory_for_long_paths():
             from llama_cpp import Llama
 
-            # d3 attends over the entire input at once. Large batches reserve several
-            # GB of compute buffers even for short prompts on compact checkpoints.
-            capacity = 2048 if model_key.startswith("d3_") else 8192
+            # Bound the compute buffers for models that attend over a single full batch.
+            single_batch = model_key.startswith("d3_") or model_key in {"nemotron_8b", "julia_1"}
+            capacity = 2048 if single_batch else 8192
             kwargs = {
                 "model_path": str(model_path),
                 "n_ctx": capacity,
@@ -418,10 +453,13 @@ class _DecisionRouterBase:
             }
             if self.chat_handler is not None:
                 kwargs["chat_handler"] = self.chat_handler
-            if model_key in {"clef_flash", "clef_27b"}:
+            if model_key in {"clef_flash", "clef_27b", "clef_2", "julia_1"}:
                 kwargs["embeddings"] = True
             try:
                 self.llm = Llama(**kwargs)
+                expected = TYPED_DECISION_MODELS.get(model_key)
+                if expected and getattr(self.llm, "decision_type", None) != expected:
+                    raise ValueError(f"Expected a GGUF with decision type {expected!r}.")
             except Exception as exc:
                 self.clear()
                 raise RuntimeError(
@@ -433,6 +471,28 @@ class _DecisionRouterBase:
             f"[ThinkingLLM Decision Router] Loaded {MODEL_CATALOG[model_key]['display']} in-process "
             f"(llama-cpp-python {backend.get('version', 'unknown')})."
         )
+
+    def _local_probabilities(self, model_key, item, image, prompt, routes):
+        """Keep Router and Fields on the same native scoring path and socket order."""
+        if model_key.startswith("d3_"):
+            scores = d3_probabilities(self.llm, self.chat_handler, image, None if image else item, prompt, routes)
+            return map_route_probabilities(routes, scores)
+        if model_key == "openjev":
+            scores = (
+                openjev_probabilities(self.llm, self.chat_handler, image, prompt, routes)
+                if image else openjev_text_probabilities(self.llm, item, prompt, routes)
+            )
+            return map_route_probabilities(routes, scores)
+        if model_key in TYPED_DECISION_MODELS:
+            scores, ordered = typed_choice_probabilities(
+                self.llm, "Attached image" if image else item, prompt, routes, image,
+            )
+        elif image:
+            scores, ordered = clef_probabilities(self.llm, self.chat_handler, image, prompt, routes)
+        else:
+            scores, ordered = clef_text_probabilities(self.llm, item, prompt, routes)
+        by_name = map_route_probabilities(ordered, scores)
+        return {str(route["name"]): by_name[str(route["name"])] for route in routes}
 
     def _route_items(self, items, decision_model, system_prompt, input_kind: str, **kwargs):
         use_image = input_kind == "image"
@@ -504,7 +564,7 @@ class _DecisionRouterBase:
                 raise ValueError(f"Decision API model {api_model!r} is not an image-capable model.")
         else:
             model_key = MODEL_KEYS_BY_DISPLAY.get(str(decision_model))
-            if model_key is None or decision_model not in _model_options():
+            if model_key is None or decision_model not in _model_options(require_vision=use_image):
                 raise ValueError(f"Decision model is unavailable in this build: {decision_model!r}.")
         include_reason = bool(kwargs.get("include_reason", False))
         api_route_text = "\n".join(
@@ -542,25 +602,10 @@ class _DecisionRouterBase:
                             api_key=api_key,
                             opener=api_opener,
                         )
-                    elif model_key.startswith("d3_"):
-                        probabilities = d3_probabilities(
-                            self.llm, self.chat_handler, image_data_url, None if use_image else items[item_index],
-                            system_prompt, routes,
-                        )
-                        probability_map = map_route_probabilities(routes, probabilities)
-                    elif model_key == "openjev":
-                        if use_image:
-                            probabilities = openjev_probabilities(self.llm, self.chat_handler, image_data_url, str(system_prompt or ""), routes)
-                        else:
-                            probabilities = openjev_text_probabilities(self.llm, items[item_index], str(system_prompt or ""), routes)
-                        probability_map = map_route_probabilities(routes, probabilities)
                     else:
-                        if use_image:
-                            sorted_probabilities, sorted_routes = clef_probabilities(self.llm, self.chat_handler, image_data_url, str(system_prompt or ""), routes)
-                        else:
-                            sorted_probabilities, sorted_routes = clef_text_probabilities(self.llm, items[item_index], str(system_prompt or ""), routes)
-                        sorted_map = map_route_probabilities(sorted_routes, sorted_probabilities)
-                        probability_map = {str(route["name"]): sorted_map[str(route["name"])] for route in routes}
+                        probability_map = self._local_probabilities(
+                            model_key, items[item_index], image_data_url, system_prompt, routes,
+                        )
                     if not api_backend:
                         chosen = selected_route(routes, probability_map)
                 except Exception as exc:
@@ -583,7 +628,7 @@ class _DecisionRouterBase:
                 elif include_reason and model_key.startswith("d3_"):
                     decision["reason"] = None
                     decision["reason_error"] = "d3 scores option codes and cannot generate explanations."
-                elif include_reason and getattr(self.llm, "decision_type", None) in ("clef", "openjev"):
+                elif include_reason and (model_key in TYPED_DECISION_MODELS or getattr(self.llm, "decision_type", None) in ("clef", "openjev")):
                     decision["reason"] = None
                     decision["reason_error"] = "This llama.cpp decision adapter scores choices and cannot generate explanations."
                 elif include_reason:
@@ -727,7 +772,7 @@ def _decision_fields_input_types(input_name: str, input_type: str, prompt_defaul
     required = {
         input_name: primary_input,
         "decision_model": (
-            _model_options(),
+            _model_options(require_vision=input_type == "IMAGE"),
             {
                 "tooltip": "Local mode evaluates every configured field for every input item. More fields and larger batches increase inference time; API mode sends all fields together for each item.",
             },
@@ -912,7 +957,7 @@ class _DecisionFieldsBase(_DecisionRouterBase):
                 raise ValueError(f"Decision API model {api_model!r} is not an image-capable model.")
         else:
             model_key = MODEL_KEYS_BY_DISPLAY.get(str(decision_model))
-            if model_key is None or decision_model not in _model_options():
+            if model_key is None or decision_model not in _model_options(require_vision=use_image):
                 raise ValueError(f"Decision model is unavailable in this build: {decision_model!r}.")
 
         boolean_batches: list[list[bool] | None] = [None] * MAX_BOOLEAN_FIELDS
@@ -964,33 +1009,10 @@ class _DecisionFieldsBase(_DecisionRouterBase):
                         instruction = f"{str(system_prompt or '').strip()}\n\nEvaluate this field: {field['question']}".strip()
                         if api_backend:
                             choice, probability_map, confidence = api_results[str(field["id"])]
-                        elif model_key.startswith("d3_"):
-                            probabilities = d3_probabilities(
-                                self.llm, self.chat_handler, image_data_url, None if use_image else items[item_index],
-                                instruction, routes,
-                            )
-                            probability_map = map_route_probabilities(routes, probabilities)
-                            choice = selected_route(routes, probability_map)
-                            confidence = None
-                        elif model_key == "openjev":
-                            probabilities = (
-                                openjev_probabilities(self.llm, self.chat_handler, image_data_url, instruction, routes)
-                                if use_image
-                                else openjev_text_probabilities(self.llm, items[item_index], instruction, routes)
-                            )
-                            probability_map = map_route_probabilities(routes, probabilities)
-                            choice = selected_route(routes, probability_map)
-                            confidence = None
-                        elif use_image:
-                            probabilities, ordered_routes = clef_probabilities(self.llm, self.chat_handler, image_data_url, instruction, routes)
-                            ordered_map = map_route_probabilities(ordered_routes, probabilities)
-                            probability_map = {str(route["name"]): ordered_map[str(route["name"])] for route in routes}
-                            choice = selected_route(routes, probability_map)
-                            confidence = None
                         else:
-                            probabilities, ordered_routes = clef_text_probabilities(self.llm, items[item_index], instruction, routes)
-                            ordered_map = map_route_probabilities(ordered_routes, probabilities)
-                            probability_map = {str(route["name"]): ordered_map[str(route["name"])] for route in routes}
+                            probability_map = self._local_probabilities(
+                                model_key, items[item_index], image_data_url, instruction, routes,
+                            )
                             choice = selected_route(routes, probability_map)
                             confidence = None
                         result = normalize_field_result(field, choice, probability_map, confidence)

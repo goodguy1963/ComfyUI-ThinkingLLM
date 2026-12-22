@@ -2,12 +2,58 @@
 
 **ThinkingLLM** brings local Qwen, Gemma 4, LFM3-VL and Whisper models to [ComfyUI](https://github.com/comfyanonymous/ComfyUI). Use them to enhance prompts, analyze images and video, or transcribe audio. Decision nodes can route images and text to different workflow branches. You can also connect an approved OpenAI-compatible provider.
 
-[Watch the demo on YouTube](https://youtu.be/K1JsvnzujOw)
+[**Watch One Street, Two Worlds (6:12, 4K MP4)**](docs/thinkingllm-tour.mp4) · [Try the street edit](#live-token-streaming) · [Explore new ideas](#generate-more-ideas-from-one-prompt) · [OCR demo (18 s)](#read-text-from-an-image-ocr) · [Original YouTube walkthrough](https://youtu.be/K1JsvnzujOw)
+
+<a href="docs/thinkingllm-tour.mp4">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/thinkingllm-tour-poster.jpg">
+    <img src="docs/thinkingllm-tour.gif" alt="One Street, Two Worlds. Compare a medieval market and a cyberpunk city made from one street photograph. Open the 4K walkthrough.">
+  </picture>
+</a>
+
+**Who called a cab in the Middle Ages?** The editor added market stalls, but the yellow taxi survived both attempts. At **0:54**, watch the standard **ThinkingLLM** node spot the taxi and suggest a replacement in the token stream. Then compare the edits with the same two seeds. One modern detail still slips through.
+
+At **2:03**, **Decision Router (Image)** sees only the generated picture. Watch the selected branch as the same street travels from a medieval market to the year 2150. At **2:47**, **Prompt Enhancer** explores unusual homes from just five words.
+
+<details>
+<summary>Explore 15 nodes and jump to a chapter</summary>
+
+The 4K video includes English narration, optional English subtitles and 26 chapter markers.
+
+| Start | Example |
+| --- | --- |
+| 0:00 | Spot the taxi in a medieval market |
+| 0:06 | Compare the original street with the direct edit |
+| 0:20 | Set the role, task and custom prompt in the standard ThinkingLLM node |
+| 0:43 | Enable streaming and thinking |
+| 0:54 | Watch 20 seconds of recorded tokens at their original speed |
+| 1:14 | Check how the taxi becomes a written instruction |
+| 1:33 | See what the image editor makes of the expanded prompt |
+| 1:46 | Compare two seeds and spot the modern clothing |
+| 2:03 | Route the finished image by what it shows |
+| 2:19 | Change one line and visit the same street in 2150 |
+| 2:35 | Follow the picture to the selected output |
+| 2:47 | Start with five words in Prompt Enhancer |
+| 3:02 | Explore three possible locations with a fixed image seed |
+| 3:19 | Keep the text and change the image seed |
+| 3:29 | Plan a four-shot walk through the tower |
+| 3:43 | Send each line to a separate output with Story Split |
+| 3:57 | Replace the glacier house door using a mask |
+| 4:19 | Pass image dimensions to the Advanced GGUF node |
+| 4:34 | Check the entrance with Decision Fields |
+| 4:46 | Read two lines from a screenshot with OCR |
+| 5:00 | Transcribe a client message and ask about the recording |
+| 5:15 | Route the request for night views to lighting |
+| 5:27 | Save the design rule for a local model or an API |
+| 5:39 | Choose a model for image or text input |
+| 5:51 | Choose a model for decisions or audio |
+| 6:01 | Return to the street |
+
+All new street and architecture images were generated at native 4K or higher in ComfyUI. The original input photo measures 1360 × 768. The terminal excerpt replays recorded model output at its original pace. The router passes the picture to the selected output. The API example shows configuration only.
+
+</details>
 
 > GPL-3.0 fork of Deaquay/ComfyUI-Qwen3.5-Uncensored, itself derived from huchukato/ComfyUI-QwenVL-Mod and 1038lab/ComfyUI-QwenVL. See [LICENSE](LICENSE).
-
-![ThinkingLLM Demo](docs/DemoThinkingLLM%20(1).gif)
-![Node screenshot](docs/Screenshot%20of%20Notes.png)
 
 ## Highlights
 
@@ -61,10 +107,10 @@ The Decision Router needs native llama.cpp decision APIs that are not present in
 | Node | Backend | Purpose |
 | --- | --- | --- |
 | `ThinkingLLM` | Transformers / HF | Image and video understanding |
-| `ThinkingLLM (Advanced)` | Transformers / HF | Full controls and `MASK_PREVIEW` |
+| `ThinkingLLM Advanced` | Transformers / HF | Full controls and `MASK_PREVIEW` |
 | `ThinkingLLM Prompt Enhancer` | Transformers / HF | Text prompt enhancement |
 | `ThinkingLLM (GGUF)` | llama.cpp | GGUF image and video understanding |
-| `ThinkingLLM (GGUF Advanced)` | llama.cpp | GGUF advanced controls and `MASK_PREVIEW` |
+| `ThinkingLLM Advanced (GGUF)` | llama.cpp | GGUF advanced controls and `MASK_PREVIEW` |
 | `ThinkingLLM Decision Router (Image)` | llama.cpp / OpenAI / OpenRouter | Image decisions routed to named branches |
 | `ThinkingLLM Decision Router (Text)` | llama.cpp / OpenAI / OpenRouter | Text decisions routed to named branches |
 | `ThinkingLLM Decision Fields (Image)` | llama.cpp / OpenAI / OpenRouter | Independent Boolean questions and bounded Integer decisions from images |
@@ -74,12 +120,55 @@ The Decision Router needs native llama.cpp decision APIs that are not present in
 | `ThinkingLLM Prompt Enhancer (GGUF)` | llama.cpp | GGUF prompt enhancement |
 | `ThinkingLLM System Prompt Preset` | Utility | Reusable system prompts as `STRING` |
 | `ThinkingLLM API (OpenAI Compatible)` | Remote API | Approved OpenAI-compatible providers |
+| `Story Split Node` | Utility | Split a story into four prompts for separate shots |
+| `ThinkingLLM VRAM Cleanup` | Utility | Pass data through while clearing GPU cache or unloading models |
+
+**Existing cleanup workflows.** If you used the old ThinkingLLM `VRAMCleanup` node, replace it with **ThinkingLLM VRAM Cleanup** (`ThinkingLLM_VRAMCleanup`) and reconnect its input and output. A different extension can own the old ID. Leave that extension’s own nodes in place.
 
 The Transformers/HF nodes are the recommended default when you want the simplest installation. Choose GGUF when you specifically need quantized llama.cpp models or Gemma 4 audio.
+
+### Live token streaming
+
+1. Download the [original street photo](docs/thinkingllm-street.png). Connect **Load Image** to the standard **ThinkingLLM** node. Choose **Qwen3.5-2B** and **Custom prompt + image (no preset)**.
+2. Enter the three fields below. The node substitutes your request for `{custom_prompt}` in the task. Reuse the system and task prompts when you try a different era.
+3. Enable `stream_tokens_to_terminal` and `enable_thinking`. Turn off `keep_last_prompt` for a fresh run. The recording uses a text seed of `219` and a limit of `4096` tokens.
+4. Connect `RAW_TRACE` and `RESPONSE` to separate **Preview as Text** nodes. Watch the terminal while the workflow runs. Thinking text appears only when the model and backend expose it.
+
+| Field | Street example |
+| --- | --- |
+| System Prompt | You are a photo editor. Write precise instructions for an image editing model based on the reference image. |
+| Task Prompt | Apply this request to the reference photo: `{custom_prompt}` Identify every visible element that would be out of place in the requested era. Explicitly replace each with a plausible counterpart while preserving placement and scale. Keep the same side-on framing. Describe the changes to visible objects and their surroundings. Return only the finished edit prompt in English, at most 160 words. |
+| Custom Prompt | Turn this into a medieval market street. |
+
+**Check the prompt before editing.** What takes the taxi’s place? Are the people still behind it? Does the storefront face the camera? Compare the model’s observations with the finished instructions. Pass only the reviewed edit prompt and the original photo to the image editor.
+
+**Try the comparison yourself.** First send the short request directly to the image editor, bypassing any automatic rewriting. Then run the same editor with the expanded prompt. Keep the image, seed, sampler, steps and resolution fixed. For our two comparison runs we used `673119474135648` and `318492`.
+
+Look closely at the pedestrians, too. Some still wear modern clothes in the expanded edit. You can use a mask for a second pass on those details.
+
+For the second time period, enter `Take this street to a cyberpunk city in 2150.` Connect the generated picture to **Decision Router (Image)** with two routes named **Medieval** and **Cyberpunk**. The router sees the result, so the selected output reflects what the model recognized in the image.
+
+In the recorded run, Clef-Flash 9B sent the market to output 1 (98.6% Medieval) and the city to output 2 (98.9% Cyberpunk). These scores describe the choice between the two supplied routes. The suggested refinements are examples of what you could connect next.
+
+**How the entrance edit works.** The Advanced node’s `MASK_PREVIEW` highlights the area for the language model. We gave the image editor a separate instruction to fit a brass hatch inside the existing doorway, then used ComfyUI’s `ImageCompositeMasked` with the same mask to preserve the rest of the picture.
+
+### Generate more ideas from one prompt
+
+In **ThinkingLLM Prompt Enhancer**, enter `An unusual place to live.` and select **Creative Rewrite**. Set the text seed to **randomize**, leave `keep_last_prompt` off and connect `ENHANCED_OUTPUT` to the image workflow. Keep the image seed fixed at first. The words change between runs, so you can see how each new description shapes the architecture.
+
+To reproduce the creative direction in the film, add this custom system prompt.
+
+> Invent one extraordinary home in a surprising location. Write a single photoreal architectural photography prompt in 45 words. Include a clearly visible entrance door, material details, and dramatic natural light.
+
+When you like the latest design, turn on `keep_last_prompt` and change only the image seed. To plan a sequence, pass the saved description to **ThinkingLLM Prompt Enhancer (GGUF)**, select **Custom Only** and ask for four camera shots of the same home, one per line.
+
+**Story Split Node** takes the written sequence and sends up to four lines to `prompt_1` through `prompt_4`. Check the line breaks before you connect the outputs.
 
 ### System, task and user prompts
 
 On the four HF and GGUF vision nodes, select **Custom prompt + image (no preset)** to write your own instructions. Put any role or output rules in `system_prompt`. Type your request in `custom_prompt` or connect a text node there. In `task_prompt`, write `{custom_prompt}` wherever that request belongs.
+
+![ThinkingLLM in ComfyUI uses a system prompt, a task template and a custom prompt to extract the event name, dates and location from a poster.](docs/thinkingllm-prompts.png)
 
 | Field | Example |
 | --- | --- |
@@ -95,11 +184,18 @@ Both text Prompt Enhancers accept the same `task_prompt` alongside `prompt_text`
 
 **Image proportions.** By default, `include_aspect_ratio` sends the exact reduced width-to-height ratio of the incoming image before internal cropping or resizing. For example, 5440 × 3072 becomes `85:48`. With only a video connected, the vision nodes use its frame shape. The API node reads local IMAGE dimensions and never downloads an `image_url` to determine its size.
 
-On either **Advanced** node, connect both INT outputs from **Get Image Size** to `width` and `height`. This pair takes priority even when the switch is off. To omit the metadata, disconnect both and turn the switch off. The reference ratio alone does not set the target size. To explicitly request the same aspect ratio in a MiniMax task, include `User Aspect Ratio Selection: {aspect_ratio}` in the task template. The placeholder becomes `adaptive` when no ratio is available.
+On either **Advanced** node, connect both INT outputs from **Get Image Size** to `width` and `height`. This pair takes priority even when the switch is off. To omit the metadata, disconnect both and turn the switch off. The reference ratio alone does not set the target size. To request the same proportions, include `Keep the original aspect ratio of {aspect_ratio}.` in the task template. The placeholder becomes `adaptive` when no ratio is available.
 
 ### Read text from an image (OCR)
 
-Connect **Load Image** to a ThinkingLLM vision node and choose **🔤 OCR — Extract Text**. The selected HF or GGUF vision model reads the image directly. No separate OCR package or service is required.
+Load the [ORBIT poster](docs/orbit-poster.png) with **Load Image**, connect it to a ThinkingLLM vision node and choose **🔤 OCR — Extract Text**. The selected HF or GGUF vision model reads the image directly. No separate OCR package or service is required.
+
+<a href="docs/thinkingllm-ocr.mp4">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/thinkingllm-ocr-poster.jpg">
+    <img src="docs/thinkingllm-ocr.gif" alt="18-second demo showing how to connect Load Image to ThinkingLLM, select OCR and read the poster text in Preview as Text with Gemma 4.">
+  </picture>
+</a>
 
 Leave Custom Prompt blank to read the whole page, or enter a scope such as `Only the invoice number and total`. Read the transcription from `RESPONSE`. The preset asks the model to preserve spelling and line breaks, mark unreadable spans with `[unclear]` and return `[no text]` for an empty page. For small print, crop to the relevant region or increase the visual token budget. Verify critical numbers against the original.
 
@@ -186,7 +282,7 @@ See [Models and backends](docs/MODELS_AND_BACKENDS.md) for exact families, model
 | GGUF / llama.cpp installation on Windows and Linux | [llama.cpp backend installation](docs/LLAMA_CPP_PYTHON_VISION_INSTALL.md) |
 | Decision model runtime requirements | [Decision Router llama.cpp requirements](docs/LLAMA_CPP_SYSTEMONE_INSTALL.md) |
 | Native OpenAI and OpenRouter decision APIs | [Decision Router API guide](docs/DECISION_ROUTER_API.md) |
-| Duration-aware LTX and MiniMax H3 prompting | [Duration-aware video prompts](docs/VIDEO_PROMPT_DURATION.md) |
+| Match a video prompt to its duration | [Duration-aware video prompts](docs/VIDEO_PROMPT_DURATION.md) |
 | Video preset recommendations and rationale | [Video preset settings](docs/VIDEO_PRESET_SETTINGS.md) |
 | OpenAI-compatible API node | [API setup and security](docs/OPENAI_COMPATIBLE_API.md) |
 | OpenAI-compatible image inputs | [API image inputs](docs/OPENAI_COMPATIBLE_API_IMAGES.md) |

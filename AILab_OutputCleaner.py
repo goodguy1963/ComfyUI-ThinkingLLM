@@ -2,7 +2,7 @@ import json
 import re
 from dataclasses import dataclass
 
-OUTPUT_CLEANER_VERSION = 5
+OUTPUT_CLEANER_VERSION = 6
 
 
 @dataclass(frozen=True)
@@ -53,6 +53,18 @@ _PLANNING_RE = re.compile(
     r"i\s+should\s+focus\s+on\b"
     r")"
 )
+
+
+def remove_implicit_thinking(text: str, *, prompt_opens_thinking: bool) -> str:
+    """Remove a reasoning prefix only when the rendered prompt opened it."""
+    if not prompt_opens_thinking:
+        return text
+    candidate = text.lstrip()
+    if _THINK_OPEN_RE.match(candidate):
+        # Explicit blocks are handled by clean_model_output.
+        return text
+    closing = _THINK_CLOSE_RE.search(candidate)
+    return candidate[closing.end():].lstrip() if closing else ""
 
 
 def clean_model_output(text: str, config: OutputCleanConfig | None = None) -> str:

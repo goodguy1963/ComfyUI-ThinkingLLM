@@ -6,7 +6,7 @@ import time
 import numpy as np
 import torch
 from PIL import Image
-from thinkingllm_modules.AILab_OutputCleaner import OutputCleanConfig, clean_model_output
+from thinkingllm_modules.AILab_OutputCleaner import OUTPUT_CLEANER_VERSION, OutputCleanConfig, clean_model_output, remove_implicit_thinking
 try:
     from transformers import AutoProcessor, AutoTokenizer
 except ImportError:
@@ -269,7 +269,7 @@ class QwenVLBase:
         self.is_qwen35 = hf_model_type in ("qwen3_5", "qwen3_5_moe", "qwen3_5_vl") if hf_model_type else "qwen3.5-" in model_name.lower()
         self.supports_qwen_soft_think = hf_model_type == "qwen3" if hf_model_type else "qwen3-" in model_name.lower()
         if self.is_qwen35:
-            print(f"[QwenVL] Qwen3.5 detected (model_type={hf_model_type}): Will disable thinking in chat template.")
+            print(f"[QwenVL] Qwen3.5 detected (model_type={hf_model_type}): Thinking controlled by chat template.")
         self.current_signature = signature
 
     @staticmethod
@@ -450,6 +450,10 @@ class QwenVLBase:
         )
         if effective_thinking != requested_thinking:
             effective_prompt_text, chat, processed, media = _build_processed(effective_thinking)
+        # Some Qwen templates open the reasoning block in the prompt itself.
+        prompt_opens_thinking = bool(
+            (is_qwen35 or supports_soft_think) and effective_thinking and chat.rstrip().endswith("<think>")
+        )
         if supports_soft_think:
             directive = "/think" if effective_thinking else "/no_think"
             print(f"[QwenVL] Qwen3 detected: Thinking {'enabled' if effective_thinking else 'disabled'} via chat template and {directive}.")
@@ -515,8 +519,8 @@ class QwenVLBase:
                 stream_display.end_stage()
                 if not full_streamed.strip():
                     raise RuntimeError("[QwenVL] HF streaming returned empty response")
-                cleaned_text = full_streamed.strip()
                 raw_text = full_streamed.strip()
+                cleaned_text = remove_implicit_thinking(raw_text, prompt_opens_thinking=prompt_opens_thinking)
                 return cleaned_text, raw_text
             except ImportError:
                 print("[QwenVL] TextIteratorStreamer not available — falling back to non-streaming")
@@ -561,7 +565,7 @@ class QwenVLBase:
             torch.cuda.synchronize()
         input_len = model_inputs["input_ids"].shape[-1]
         raw_text = self.tokenizer.decode(outputs[0, input_len:], skip_special_tokens=True).strip()
-        cleaned_text = raw_text  # generate() returns raw; caller cleans if needed
+        cleaned_text = remove_implicit_thinking(raw_text, prompt_opens_thinking=prompt_opens_thinking)
         return cleaned_text, raw_text
 
     def run(
@@ -607,6 +611,7 @@ class QwenVLBase:
             device=device,
             enable_thinking=bool(enable_thinking),
             thinking_budget_policy_version=QWEN_THINKING_BUDGET_POLICY_VERSION,
+            output_cleaner_version=OUTPUT_CLEANER_VERSION,
             max_tokens=max_tokens,
             temperature=temperature,
             top_p=top_p,
@@ -652,6 +657,7 @@ class QwenVLBase:
             repetition_penalty=repetition_penalty,
             enable_thinking=enable_thinking,
             thinking_budget_policy_version=QWEN_THINKING_BUDGET_POLICY_VERSION,
+            output_cleaner_version=OUTPUT_CLEANER_VERSION,
             effective_duration_seconds=effective_duration_seconds,
             video_prompt_contract_version=resolved_duration.get("contract_version") if resolved_duration else None,
             mask_prompt_contract_version=MASK_PROMPT_CONTRACT_VERSION if mask_hash else None,
@@ -700,7 +706,7 @@ class QwenVLBase:
                 **prompt_context,
             )
             text = clean_model_output(
-                raw_text,
+                text,
                 OutputCleanConfig(mode="ocr") if preset_prompt == OCR_PRESET else OutputCleanConfig(
                     mode="text",
                     strip_think=True,

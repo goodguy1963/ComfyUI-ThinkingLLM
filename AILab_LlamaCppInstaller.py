@@ -343,7 +343,8 @@ _relax_windows_dll_directory_for_long_paths = relax_windows_dll_directory_for_lo
 
 def _import_llama_cpp_backend(require_vision_handlers: bool):
     global _LAST_BACKEND_INFO
-    _clear_llama_cpp_modules()
+    # Live decision adapters retain LlamaBatchExt instances. Reimporting their
+    # classes on every probe breaks isinstance checks on the next request.
     with relax_windows_dll_directory_for_long_paths():
         llama_cpp = importlib.import_module("llama_cpp")
         llama_class = getattr(llama_cpp, "Llama", None)
@@ -544,8 +545,25 @@ def get_llama_cpp_decision_capabilities() -> dict[str, object]:
 
 def ensure_llama_cpp_decision_backend(model_key: str, *, require_vision: bool = False):
     """Check in-process decision APIs and, for image mode, the required vision path."""
+    from thinkingllm_core.decision_router import TYPED_DECISION_MODELS
+
     ensure_llama_cpp_backend(require_vision_handlers=require_vision)
     capabilities = get_llama_cpp_decision_capabilities()
+    if model_key in TYPED_DECISION_MODELS:
+        kind = TYPED_DECISION_MODELS[model_key]
+        try:
+            adapter = importlib.import_module("llama_cpp.llama_decision").DECISION_ADAPTERS.get(kind)
+            create = getattr(importlib.import_module("llama_cpp").Llama, "create_decision", None)
+        except (ImportError, AttributeError):
+            adapter = create = None
+        if not adapter or not callable(create):
+            raise RuntimeError(
+                f"This model needs the llama.cpp '{kind}' decision adapter. "
+                "Install a compatible llama-cpp-python build such as JamePeng 0.4.11 and restart ComfyUI."
+            )
+        if require_vision and not (capabilities["vision"] and getattr(adapter.capabilities, "images", False)):
+            raise RuntimeError(f"Image routing requires a vision-capable '{kind}' adapter and MTMDChatHandler.")
+        return get_last_llama_cpp_backend_info()
     openjev_capability = "openjev_vision" if require_vision else "openjev"
     clef_capability = "clef_vision" if require_vision else "clef"
     if model_key == "openjev" and capabilities[openjev_capability]:
@@ -553,7 +571,7 @@ def ensure_llama_cpp_decision_backend(model_key: str, *, require_vision: bool = 
     if model_key in {"clef_flash", "clef_27b"} and capabilities[clef_capability]:
         return get_last_llama_cpp_backend_info()
 
-    if model_key in {"d3_lite", "d3_nano", "d3_mini", "d3_flash"}:
+    if model_key in {"d3_edge", "d3_lite", "d3_nano", "d3_mini", "d3_flash"}:
         if capabilities["d3_vision" if require_vision else "d3"]:
             return get_last_llama_cpp_backend_info()
         missing_items = capabilities["missing_d3_symbols"]
@@ -691,6 +709,7 @@ def ensure_llama_cpp_backend(require_vision_handlers: bool = False):
             ) from first_exc
 
         try:
+            _clear_llama_cpp_modules()
             return _import_llama_cpp_backend(require_vision_handlers=require_vision_handlers)
         except Exception as second_exc:
             raise RuntimeError(

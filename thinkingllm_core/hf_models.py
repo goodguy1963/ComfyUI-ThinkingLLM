@@ -21,6 +21,7 @@ from thinkingllm_core.model_access import (
     COMMERCIAL_RELEASE,
     _download_model_snapshot,
     _model_snapshot_has_required_files,
+    configured_llm_roots,
     enforce_model_access,
     normalize_commercial_status,
     resolve_model_catalog_name,
@@ -77,26 +78,13 @@ TOOLTIPS = {
 }
 
 
-def _configured_llm_roots() -> list[Path]:
-    roots: list[Path] = []
-    try:
-        if "LLM" in folder_paths.folder_names_and_paths:
-            roots.extend(Path(path) for path in folder_paths.get_folder_paths("LLM"))
-    except (AttributeError, KeyError, TypeError):
-        pass
-    default_root = Path(folder_paths.models_dir) / "LLM"
-    if default_root not in roots:
-        roots.append(default_root)
-    return roots
-
-
 def _hf_qwen_vl_dirs() -> list[Path]:
-    return [root / "Qwen-VL" for root in _configured_llm_roots()]
+    return [root / "Qwen-VL" for root in configured_llm_roots(folder_paths)]
 
 
 def _hf_catalog_search_dirs() -> list[Path]:
     search_dirs: list[Path] = []
-    for root in _configured_llm_roots():
+    for root in configured_llm_roots(folder_paths):
         for directory in (root / "Qwen-VL", root):
             if directory not in search_dirs:
                 search_dirs.append(directory)
